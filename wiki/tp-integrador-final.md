@@ -116,7 +116,7 @@ El 7/11/2026 el grupo eligió la opción 2 con **Kafka**. La PoC, el README, el 
 
 El enunciado pide dos entregables: el white paper y la PoC, que incluye el despliegue en la nube. [TPIF-2026, p. 6] La exposición no figura como entregable: no hace falta entregar diapositivas.
 
-Para la defensa, el grupo planea 5 minutos de exposición, 5 de demo y 10 de preguntas. El enunciado indica 10, 10 y 10. [TPIF-2026, p. 7] La diferencia está registrada en [Dudas y conflictos](dudas-y-conflictos.md).
+La defensa dura 5 minutos de exposición, 5 de demo y 10 de preguntas, según confirmó el usuario el 19/11. El enunciado indicaba 10, 10 y 10. [TPIF-2026, p. 7] El cambio está registrado en [Dudas y conflictos](dudas-y-conflictos.md).
 
 ### Envío de las credenciales
 
@@ -136,6 +136,5 @@ Queda como **recomendación (inferencia y conocimiento general)**:
 - Qué significa «se requieren credenciales» en el despliegue en la nube. [TPIF-2026, p. 6]
 - Si Flink debe usarse como *single event processing*, según el rótulo del enunciado. [TPIF-2026, p. 4]
 - El enunciado no indica criterios de evaluación, peso en la nota, medio ni hora de entrega, ni quién valida la opción «Otros» y hasta cuándo. [TPIF-2026, p. 4]; [TPIF-2026, p. 6]
-- Si la defensa es de 10 + 10 + 10 minutos, como dice el enunciado, o de 5 + 5 + 10, como informó el grupo. [TPIF-2026, p. 7]
 
-Las cuatro están registradas en [Dudas y conflictos](dudas-y-conflictos.md).
+Las tres están registradas en [Dudas y conflictos](dudas-y-conflictos.md).
