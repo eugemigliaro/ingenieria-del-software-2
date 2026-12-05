@@ -177,3 +177,14 @@ Las preguntas 123–127 preparan la defensa del TPIF; ver [Trabajo práctico int
 125. Kafka aparece en la clase 8 en dos lugares distintos. ¿Cuáles son, y qué papel cumplen los topics en cada uno? [CL08-P, p. 33]; [CL08-P, p. 54]
 126. En los términos de las técnicas cuantitativas de evaluación, ¿la PoC del TPIF es un experimento o un prototipo? ¿Qué hipótesis del producto podría poner a prueba? [TPIF-2026, p. 3]; [CL09-P, p. 18]
 127. La defensa pide justificar el producto y estimar tiempo y recursos humanos y técnicos. ¿Qué herramientas de productos digitales y qué variables de estimación usarías para cada pedido? [TPIF-2026, p. 7]; [CL04-P, p. 3]; [CL05-P, p. 22]
+
+## Final: informe de arquitectura
+
+Las preguntas 128–133 preparan el informe y la defensa del final sobre el sistema 8; ver [Final: informe de arquitectura](../final-informe-de-arquitectura.md).
+
+128. ¿Qué secciones mínimas pide el informe del final? ¿En qué se diferencia su nivel de detalle del de un ejercicio de parcial como el de 2013? [FINAL-2026-12-1, p. 1]; [EJ-2013, p. 1]
+129. ¿Qué restricción impone el final sobre el uso de la nube, qué la motiva y qué pasa si no se cumple? Dá un ejemplo de componente que la viola y de una alternativa que la cumple. [FINAL-2026-12-1, p. 1]
+130. Sistema 8: ¿qué atributo de calidad expresa que las esquinas sigan operando de forma autónoma si se pierde la conexión central? Distinguilo de disponibilidad y de confiabilidad. [FINAL-2026-12-1, p. 3]; [CL07-P, p. 18]; [CL07-P, p. 19]
+131. Sistema 8: clasificá en los tipos de procesamiento de eventos de la clase el pedido de paso de una ambulancia, el flujo de conteos de los bucles magnéticos y la detección de una congestión a partir de cámaras y reportes de navegación. [FINAL-2026-12-1, p. 3]; [CL08-P, p. 54]
+132. Sistema 8: armá los dos primeros niveles del árbol de utilidad y escribí una hoja por atributo con su par [importancia, dificultad]. ¿Dónde ubicás que las esquinas operen de forma «segura»? [FINAL-2026-12-1, p. 3]; [CL09-P, p. 26]; [CL07-P, p. 19]
+133. La resolución de ejemplo describe cada componente con su tecnología, razones, alternativas descartadas y debilidades. Elegí un componente del sistema 8 y escribí esa ficha respetando la restricción IaaS. [FINAL-2026-12-1, p. 1]; [RES-FINAL-2026-07-2E]

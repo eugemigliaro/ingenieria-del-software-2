@@ -1,0 +1,65 @@
+FUENTE: FINAL-2026-07-2E
+TITULO: Final de julio de 2026, segundo llamado especial: informe grupal de arquitectura (copia con solo el sistema 1, liquidación de haberes y RRHH)
+ORIGINAL: material/catedra/practica/final-2026-07-segundo-llamado-especial.pdf
+PAGINAS: 2
+
+===== PAGINA 1 =====
+
+Final de Ingeniería de Software II
+         El final consiste en la elaboración de un informe escrito grupal definiendo la arquitectura a
+utilizarse para el sistema planteado. La defensa oral del trabajo será presencial el 21 a partir de las
+17:30. El informe escrito debe entregarse por e-mail a más tardar a la medianoche del día anterior para
+su revisión.
+
+Contenidos del informe:
+        El informe debe constar de como mínimo:
+             ●​ Carátula
+             ●​ Indice
+             ●​ Breve listado de funcionalidad requerida por el sistema en orden de importancia
+             ●​ Listado de atributos de calidad que se deben garantizar en el sistema, en orden de
+                 importancia, justificando cada ítem
+             ●​ Definición de alto nivel de la arquitectura candidata, explicando cómo resuelve cada
+                 atributo de calidad requerido. Para cada capa/componente de la arquitectura debe
+                 detallar la implementación elegida, razones, debilidades, etc. En los casos que
+                 corresponda, deben presentar las opciones analizadas para cubrir un requerimiento y las
+                 razones de la elección. Justificar con referencias donde sea apropiado.
+             ●​ Detalle de cómo se resolverán los puntos críticos del sistema. Debe incluir la justificación
+                 apropiada. De ser necesario bajar a UML de la implementación.
+             ●​ Vista física del sistema. Utilizar diagramas detallando servidores, protocolos, plataforma,
+                 etc.
+             ●​ Supuestos, riesgos, no riesgos y trade-offs. Deben basarse en justificaciones de negocio
+                 debidamente analizadas.
+
+​       Nótese que se espera un nivel de detalle bastante superior al del parcial, cubriéndose en detalle
+la implementación de puntos críticos del sistema y la vista física. Se espera que el informe entre mucho
+más en detalle de la implementación cubriendo temas como lenguaje, frameworks, librerías,
+metodologías, procesos, etc. Toda decisión debe estar debidamente justificada. Ante cualquier duda del
+nivel de detalle, consultar a la cátedra. Tener en cuenta todo lo visto en clase respecto de cómo
+documentar arquitecturas con 4+1 y C4.
+
+​        La solución planteada, en caso de tener componentes en la nube y optar por usar un proveedor
+público, deberá considerar únicamente el uso de servicios de infraestructura (IaaS) para evitar vendor
+lock-in. Cualquier solución que implique el uso de servicios gestionados por el proveedor de
+cloud, o peor aún servicios privativos, será automáticamente reprobado.
+
+
+Sistema a resolver:
+​       Se presentan a continuación múltiples sistemas posibles. Cada grupo debe elegir uno, y no
+puede haber repetidos. Se respetará en la asignación el orden de llegada de mails al grupo de la materia
+indicando los miembros del equipo y el sistema a resolver.
+
+===== PAGINA 2 =====
+
+Sistema 1 - Sistema de Liquidación de Haberes y RRHH
+
+Una empresa quiere lanzar un servicio SaaS para gestión de nómina. El software debe ser capaz de
+procesar la liquidación mensual de sueldos para miles de empleados, de cientos de empresas,
+considerando variables complejas como: días trabajados, horas extra, vacaciones, bonos por
+desempeño, descuentos impositivos y aportes jubilatorios a lo largo de diversas jurisdicciones.
+
+La consistencia de los datos es absoluta: cualquier error en un cálculo salarial tiene repercusiones
+legales y sindicales inmediatas. El sistema debe integrarse con los bancos para la generación de
+archivos de pago masivo y con los entes reguladores de impuestos para las presentaciones
+obligatorias. Además, debe permitir que los empleados accedan a un portal de autogestión para
+descargar sus recibos de sueldo digitales, firmarlos y solicitar vacaciones.
+
