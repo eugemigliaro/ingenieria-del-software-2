@@ -1,0 +1,137 @@
+# Sistema 8: SCATS y SCOOT como referencia
+
+Notas de investigación para el informe final del sistema 8, control centralizado de semáforos y tráfico urbano. [FINAL-2026-12-1, p. 3] Resumen cómo funcionan los dos sistemas de control adaptativo más difundidos y qué ideas se pueden tomar para la arquitectura. Complementa el [árbol de utilidad](arbol-de-utilidad.md).
+
+## Alcance y calidad de las fuentes
+
+Todo el contenido es **conocimiento externo**, obtenido de la web el 6/12/2026. Ninguna fuente es material de la cátedra ni está en `material/catalogo.tsv`. Las fuentes se identifican con una letra y se listan al final.
+
+- Tres documentos primarios no se pudieron leer: el informe original de TRL sobre SCOOT (LR1014) es un escaneo sin texto, la síntesis NCHRP 403 bloquea la lectura automática y un trabajo sobre SCATS en Dublín ya no está publicado.
+- Lo que sigue sale de Wikipedia, páginas de los fabricantes, una clase universitaria y guías de municipios británicos. Varios datos se tomaron de resúmenes de búsqueda y no del texto completo; están marcados con «(resumen)».
+- **Antes de citar cualquiera de estos datos en el informe, hay que abrir la fuente y verificarlo.**
+
+## Comparación
+
+| | SCATS | SCOOT |
+|---|---|---|
+| Origen | Sídney, mediados de los años setenta; pertenece al estado de Nueva Gales del Sur [A]; [B] | Reino Unido, 1979; desarrollado por TRL [D] |
+| Arquitectura | Jerárquica: controlador local, computadora regional y gestor central [A] | Centralizada: los detectores informan a un controlador central, que calcula los tiempos y los devuelve a la esquina [E] |
+| Qué hace la esquina | Control táctico: asigna el verde y extiende, corta o saltea fases según sus detectores [A] | Aplica los tiempos que recibe del centro [E] |
+| Qué hace el nivel superior | Control estratégico: fija ciclo, reparto y desfase objetivo para cada subsistema [A] | Optimiza reparto, desfase y ciclo con un modelo del tránsito [E] |
+| Tamaño de una zona | Hasta 250 intersecciones por computadora regional (resumen) [J] | Hasta 60 intersecciones por celda [E] |
+| Detectores | En cada carril de la esquina; sobre todo bucles inductivos [A] | Aguas arriba, al inicio de cada acceso (resumen) [D] |
+| Lógica | Reactiva: usa el grado de saturación y ajusta en incrementos chicos, casi ciclo a ciclo [A] | Predictiva: mantiene perfiles cíclicos de flujo, actualizados cada 4 s, y estima colas [E] |
+| Despliegue | Más de 60.000 intersecciones en 200 ciudades y 30 países, según el propietario [B]; Wikipedia da 63.000, 216 y 33 [A] | Más de 350 ciudades, según el propietario [F] |
+
+Las cifras de despliegue y de beneficios vienen de los propios dueños de cada sistema y no tienen verificación independiente en lo leído.
+
+## Modos de operación y respaldo
+
+Ninguno de los dos sistemas trata la pérdida de conexión como una excepción: es un modo de operación más, con una prioridad definida.
+
+### SCATS
+
+| Modo | Qué hace |
+|---|---|
+| Masterlink | Operación adaptativa completa, con la computadora regional. Las fuentes leídas lo nombran, pero no lo describen [A]; [C] |
+| Flexilink | El respaldo habitual. La esquina usa planes y horarios guardados en el controlador local y mantiene la coordinación con las vecinas mediante el reloj; la actuación por detectores sigue funcionando (resumen) [C] |
+| Isolated | La esquina opera solo con sus detectores, según la secuencia y las duraciones máximas configuradas localmente; no hay coordinación (resumen) [C] |
+| Amarillo intermitente | Último modo; también se puede elegir desde el centro (resumen) [C] |
+
+Ante un corte de telecomunicaciones, el controlador de la esquina pasa a modo autónomo y sigue funcionando. [A] El respaldo puede configurarse como Flexilink o como Isolated. (resumen) [C]
+
+### SCOOT
+
+Las guías británicas exigen que cada esquina bajo SCOOT tenga cargados planes de enlace sin cable (*cableless linking facility*, CLF) para cuando se pierde el control central. (resumen) [G] Otras combinaciones de respaldo son un control actuado local (MOVA o VA). (resumen) [G]
+
+La especificación británica de controladores ordena los modos por prioridad: el control central está por encima de CLF, y CLF por encima de la actuación local o el tiempo fijo. La esquina aplica el modo de mayor prioridad que esté pedido y disponible. (resumen) [I]
+
+### Sincronización de relojes
+
+En los dos sistemas, la coordinación sin conexión depende de relojes locales:
+
+- En el Reino Unido, los relojes de los controladores se sincronizan con la frecuencia de 50 Hz de la red eléctrica, con un controlador como referencia. (resumen) [H]
+- En SCATS, el reloj local se basa en la frecuencia de la red o en un cristal, y la computadora regional lo revisa y corrige periódicamente mientras hay conexión. (resumen) [C]
+
+## Ritmo de los ajustes en SCOOT
+
+| Optimizador | Cuándo corre | Tamaño del ajuste |
+|---|---|---|
+| Reparto | En cada cambio de etapa | 1 a 4 s |
+| Desfase | Una vez por ciclo, por nodo | 4 s |
+| Ciclo | Por región, cada 5 min o cada 2,5 min | 4, 8 o 16 s |
+
+[E] El objetivo es minimizar un índice de desempeño que combina demoras, largo de colas y detenciones. [E] El optimizador de ciclo apunta a un 90 % de saturación en el nodo crítico. [E]
+
+## Prioridad
+
+- **SCATS** distingue tres niveles. El alto usa la facilidad *hurry call*: la fase que necesita el vehículo se llama de inmediato y se saltean otras si hace falta; sirve para tranvías y vehículos de emergencia. El medio trabaja con una ventana flexible y es el habitual para colectivos. [A]
+- **SCOOT** ofrece rutas de onda verde para emergencias y prioridad al transporte público y a los peatones. [E]; [F]
+
+## Debilidades conocidas
+
+- **SCOOT:** dificultad con semáforos muy cercanos entre sí, por su configuración de detección; y está pensado para reaccionar a variaciones lentas de la demanda, no a fluctuaciones cortas y aleatorias. [E]
+- **SCATS:** registra que un peatón pulsó el botón, pero no cuenta a los que llegan después ni evalúa la demora peatonal. [A]
+- **Los dos son propietarios.** SCATS pertenece a un estado australiano y SCOOT a TRL. [A]; [F]
+- Londres está reemplazando SCOOT por un sistema nuevo, FUSION, con 4.350 sitios previstos para 2030/31. [D]
+
+## Datos de CABA
+
+Todos salen de resúmenes de búsqueda; ninguna nota se leyó completa.
+
+| Dato | Valor | Fuente |
+|---|---|---|
+| Cruces semaforizados | Entre 3.836 y unos 3.900 | [K]; [L] |
+| Semáforos | 23.609 vehiculares y 16.848 peatonales | Nota de prensa sin enlace verificado |
+| Cruces centralizados | Cerca del 80 %, monitoreados en tiempo real desde el Centro de Gestión de la Movilidad | [K] |
+| Control adaptativo existente | En algunas avenidas de alto caudal, según notas de prensa | Sin enlace verificado |
+| Uso de IA | Un proyecto con Google que sugiere ajustes de tiempos a los ingenieros | [M] |
+
+## Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia** a partir de lo anterior. Son insumos para discutir, no decisiones del grupo.
+
+1. **Escalera de modos.** TOL-1 y TOL-2 del árbol describen lo mismo que Flexilink e Isolated en SCATS, o CLF y VA en el Reino Unido. Conviene redactar el punto crítico como una lista de modos ordenados por prioridad, en la que bajar un escalón nunca requiere al centro.
+2. **Fuente de hora.** La sincronización por frecuencia de red deja de servir durante un corte de energía, que es el escenario TOL-6. Es un argumento para poner una fuente de hora propia en cada gabinete, por ejemplo un receptor GPS.
+3. **Cambios chicos y frecuentes.** Los sistemas reales no reemplazan un plan por otro: corrigen de a pocos segundos por ciclo. PER-3, que pide un plan nuevo en menos de 30 s, podría reescribirse en esos términos.
+4. **Niveles de prioridad.** PER-1 se parece al *hurry call* y PER-2 a las rutas de onda verde. MAN-2, sumar al Metrobus, equivale a agregar un nivel medio.
+5. **Cuadras cortas.** La debilidad de SCOOT con semáforos cercanos pesa en una ciudad con cuadras de unos 100 m. Hay que tenerla en cuenta al elegir dónde van los detectores.
+6. **Diseño abierto.** Que los dos sistemas sean propietarios y que Londres esté migrando sirve para justificar un diseño propio, en línea con la restricción de la consigna contra el *vendor lock-in*. [FINAL-2026-12-1, p. 1]
+7. **Línea de base de la renovación.** Si cerca del 80 % de los cruces ya está centralizado, «renovar» parte de una red existente y de un 20 % de esquinas sin conexión con el centro. Afecta a INT-4.
+8. **Cifra de cruces.** El árbol supone «del orden de 4.000»; las fuentes dan entre 3.836 y 3.900. La cuenta de CON-1, unas 11 esquinas por día, no cambia.
+
+### Niveles de control: decisión abierta
+
+El grupo todavía no decidió entre dos niveles físicos con zonas lógicas y tres niveles físicos con un nodo por zona. La investigación aporta dos cosas:
+
+- **Las zonas existen en los sistemas reales.** SCATS divide la ciudad en regiones de hasta 250 intersecciones. Con unos 3.900 cruces serían unas 16, un número cercano al de las 15 comunas.
+- **La zona no es lo que da la tolerancia a fallos.** Cuando se corta la conexión, la esquina no pasa a depender de la computadora regional, sino de su propio modo de respaldo. El nivel regional sirve para partir el problema de optimización.
+
+No se pudo confirmar en las fuentes si las computadoras regionales de SCATS están repartidas por la ciudad o juntas en un centro de datos.
+
+## Pendiente
+
+- Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
+- Conseguir una copia legible de LR1014 y de NCHRP 403, que son las referencias primarias.
+- Buscar la fuente oficial del Gobierno de la Ciudad para la cantidad de cruces y el porcentaje centralizado.
+- Decidir si las fuentes que se usen en el informe se incorporan a `material/externo/` y al catálogo.
+
+## Fuentes
+
+Consultadas el 6/12/2026.
+
+- **[A]** Wikipedia, «Sydney Coordinated Adaptive Traffic System»: <https://en.wikipedia.org/wiki/Sydney_Coordinated_Adaptive_Traffic_System>
+- **[B]** Transport for NSW, sitio de SCATS: <https://www.scats.nsw.gov.au/>
+- **[C]** Aldridge Traffic Controllers, «The New Generation SCATS 6: Functional Description»: <https://www.aldridgetrafficcontrollers.com.au/ArticleDocuments/230/Introduction_To_New_Generation_Scats_6_5.pdf.aspx>
+- **[D]** Wikipedia, «Split Cycle Offset Optimisation Technique»: <https://en.wikipedia.org/wiki/Split_Cycle_Offset_Optimisation_Technique>
+- **[E]** NPTEL, módulo 7, «Traffic Signal Design», clase sobre SCOOT: <https://archive.nptel.ac.in/content/storage2/courses/105101008/577_ATC_A/point6/point.html>
+- **[F]** TRL Software, página de SCOOT: <https://trlsoftware.com/products/traffic-control/scoot/>
+- **[G]** Essex Highways, «ITS Design and Installation Guidance for Developers», v9: <https://www.essexhighways.org/uploads/downloads/development-management/eh-its-design-and-installation-guidance-for-developers-v9.pdf>
+- **[H]** Traffic Signal Design, «Urban Traffic Control (UTC)»: <https://www.traffic-signal-design.com/urban-traffic-control.htm>
+- **[I]** TOPAS 2500B, «Specification for Traffic Signal Controller»: <https://topasgroup.org.uk/media/TOPAS-2500B.pdf>
+- **[J]** «Automated Road Traffic Congestion Detection and Alarm Systems», arXiv 1606.01010: <https://arxiv.org/pdf/1606.01010>
+- **[K]** Revista Vial, «Centro de Monitoreo. La Ciudad de Buenos Aires en tiempo real»: <https://revistavial.com/centro-de-monitoreo-la-ciudad-de-buenos-aires-en-tiempo-real/>
+- **[L]** Alertas Tránsito, «Más seguridad vial en CABA», enero de 2026: <https://www.alertastransito.com/2026/01/mas-Seguridad-Vial-en-CABA-Semaforos-y-reductores-de-velocidad-para-reducir-accidentes.html>
+- **[M]** La Voz, «Los semáforos de CABA, más inteligentes: Google utilizará IA para agilizar el tránsito»: <https://grupoclarin-la-voz-prod.cdn.arcpublishing.com/ciudadanos/los-semaforos-de-caba-mas-inteligentes-google-utilizara-ia-para-agilizar-el-transito>
+
+No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
