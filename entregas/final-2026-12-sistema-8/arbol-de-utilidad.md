@@ -70,11 +70,14 @@ graph LR
 | Operación sin accidentes | SEG-2 | Falla el software del propio controlador y quedan encendidos dos verdes en conflicto. Un monitor de conflictos independiente pasa la esquina a amarillo intermitente en menos de 0,5 s | (A, B) |
 | Operación sin accidentes | SEG-3 | Toda transición, incluida la de una prioridad de emergencia, respeta el verde mínimo peatonal, el amarillo y el todo rojo configurados en la esquina. Cumple el 100 % de las transiciones | (A, B) |
 | Operación sin accidentes | SEG-7 | Dos vehículos de emergencia piden paso a la misma esquina por accesos que se cruzan. La esquina resuelve con una regla de desempate fija y configurada de antemano: nunca da los dos verdes, y el segundo vehículo pasa apenas termina el despeje del primero | (A, M) |
-| Protección ante ataques | SEG-4 | Un equipo no autorizado, conectado en un gabinete de la vía pública, envía un pedido de prioridad. La esquina lo rechaza por firma inválida y el centro recibe la alerta en menos de 1 min | (A, A) |
+| Protección ante ataques | SEG-4 | Un equipo no autorizado, conectado en un gabinete de la vía pública, envía un pedido de prioridad. La esquina lo rechaza por firma inválida y el centro recibe la alerta en menos de 1 min | (A, B) |
 | Protección ante ataques | SEG-5 | Se compromete un gabinete. El atacante no alcanza otras esquinas ni el centro, y la credencial de ese equipo se revoca en menos de 15 min | (A, A) |
-| Protección ante ataques | SEG-6 | Un operador sin rol de ingeniería de tránsito intenta publicar un plan. Se le deniega y el intento queda registrado | (A, B) |
+| Protección ante ataques | SEG-6 | Una persona sin permiso de configuración, por ejemplo un operador que solo monitorea, intenta cambiar los tiempos de una esquina o forzar un corredor. El sistema se lo deniega y registra el intento con su usuario, fecha y hora | (A, B) |
+| Protección ante ataques | SEG-8 | Un tercero inyecta reportes de navegación falsos que simulan una congestión. El optimizador los contrasta con las cámaras y los bucles de la zona, los descarta si no coinciden y no cambia los tiempos | (A, A) |
 
-**Conocimiento general:** el monitor de conflictos de SEG-2 es un dispositivo de hardware habitual en los controladores de semáforos, que actúa con independencia del software. Por eso SEG-2 tiene dificultad baja: se especifica y se compra, no se desarrolla. Los escenarios SEG-1 a SEG-3 no dependen de los SEG-4 a SEG-6: aunque un atacante tome el centro, la esquina no da verdes en conflicto.
+**Conocimiento general:** el monitor de conflictos de SEG-2 es un dispositivo de hardware habitual en los controladores de semáforos, que actúa con independencia del software. Por eso SEG-2 tiene dificultad baja: se especifica y se compra, no se desarrolla. Los escenarios de operación sin accidentes no dependen de los de protección ante ataques: aunque un atacante tome el centro, la esquina no da verdes en conflicto.
+
+**Inferencia:** el ajuste de los tiempos es automático, así que nadie publica planes a mano. Por eso SEG-6 protege lo que sí hacen las personas: configurar cada esquina y forzar corredores en casos puntuales. SEG-8 cubre el ataque que sale de esa automatización: engañar a los sensores en vez de entrar al sistema.
 
 ### 2. Tolerancia a fallos
 
@@ -140,7 +143,8 @@ graph LR
 
 | Id | Resumen | Punto crítico candidato |
 |---|---|---|
-| SEG-4, SEG-5 | Pedidos de prioridad falsos y gabinetes comprometidos | Identidad de cada equipo de campo, firma de comandos y segmentación de red |
+| SEG-5 | Gabinetes comprometidos | Identidad de cada equipo de campo, revocación de credenciales y segmentación de red |
+| SEG-8 | Reportes de navegación falsos | Validación cruzada de las fuentes antes de que lleguen al optimizador |
 | TOL-1 | La esquina sigue sola sin el centro | Controlador de esquina con modos degradados |
 | PER-2 | Onda verde para una ambulancia | Prioridad de emergencia, centralizada y local a la vez |
 | INT-4 | Convivencia con controladores viejos | Estrategia de migración por zonas |

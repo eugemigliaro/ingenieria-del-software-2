@@ -100,9 +100,9 @@ Todo este apartado es **inferencia** a partir de lo anterior. Son insumos para d
 7. **Línea de base de la renovación.** Si cerca del 80 % de los cruces ya está centralizado, «renovar» parte de una red existente y de un 20 % de esquinas sin conexión con el centro. Afecta a INT-4.
 8. **Cifra de cruces.** El árbol supone «del orden de 4.000»; las fuentes dan entre 3.836 y 3.900. La cuenta de CON-1, unas 11 esquinas por día, no cambia.
 
-### Niveles de control: decisión abierta
+### Niveles de control
 
-El grupo todavía no decidió entre dos niveles físicos con zonas lógicas y tres niveles físicos con un nodo por zona. La investigación aporta dos cosas:
+El grupo discutía entre dos niveles físicos con zonas lógicas y tres niveles físicos con un nodo por zona. El 7/12 eligió los dos niveles; ver la [decisión 5](decisiones.md#decisión-5-niveles-de-control). La investigación aportó dos cosas:
 
 - **Las zonas existen en los sistemas reales.** SCATS divide la ciudad en regiones de hasta 250 intersecciones. Con unos 3.900 cruces serían unas 16, un número cercano al de las 15 comunas.
 - **La zona no es lo que da la tolerancia a fallos.** Cuando se corta la conexión, la esquina no pasa a depender de la computadora regional, sino de su propio modo de respaldo. El nivel regional sirve para partir el problema de optimización.
