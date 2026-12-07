@@ -183,6 +183,45 @@ Todo este apartado es **inferencia**.
 3. **Grabar todo en el centro es desproporcionado.** Con unos 30 Gbps de video y la retención máxima de 60 días [X, art. 9], el centro guardaría unos 20 PB, para una finalidad que el control de tránsito no necesita.
 4. **La ley aplica aunque no se grabe.** El registro de cámaras, los carteles y la publicación de las ubicaciones [X, arts. 11 y 12] conviene cumplirlos igual, porque el sistema capta imágenes en la vía pública.
 
+## Prioridad de emergencia
+
+Verificación del 7/12 para la pregunta 8 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Cómo piden paso los sistemas comerciales
+
+- **Tecnologías.** Hay emisores ópticos, infrarrojos o estroboscópicos, y sistemas con GPS. Los de GPS transmiten por radio de 900 MHz o de 2,4 GHz, o por módem celular. También hay sensores que reconocen la sirena. [AD]
+- **Niveles.** Los emisores ópticos pulsan a 10 Hz para la prioridad baja y a 14 Hz para la alta. Así el equipo distingue un camión de bomberos de un colectivo y atiende primero al de bomberos. [AD]
+- **Radio con GPS.** El vehículo calcula su posición, velocidad y rumbo, agrega un código de agencia, clase y vehículo, y lo transmite. La esquina estima en cuánto tiempo llega por cada acceso, que se mapea de antemano. (resumen, de patentes de Opticom)
+- **Desempate.** Entre pedidos del mismo nivel se atiende al primero que llega. Si dos vehículos se acercan por accesos distintos, gana el primero que entra en rango. (resumen, de patentes de Opticom)
+- **Alcance.** Para el emisor infrarrojo, una patente da más de 2.500 pies, unos 760 m. Para la radio con GPS, un manual de instalación pide ver los accesos sin obstáculos hasta esa misma distancia. (resumen)
+- **CABA.** No se encontró ninguna fuente que diga que la Ciudad da hoy prioridad semafórica a las ambulancias del SAME. (resumen)
+
+### Espectro
+
+- **En Argentina, la banda de 5,850 a 5,925 GHz no aparece atribuida a transporte inteligente.** No se encontró ninguna resolución de ENACOM que lo haga. (resumen) Las bandas de uso compartido, que no requieren licencia, incluyen 915 a 928 MHz y 2.400 a 2.483,5 MHz, y llegan hasta 5.850 MHz. [AE]
+- **En Estados Unidos, la FCC dejó el tramo superior de esa banda, de 5,895 a 5,925 GHz, para C-V2X.** [AF, párr. 2] Les dio a los equipos DSRC dos años para dejar de operar, contados desde la publicación de la orden de noviembre de 2024. [AF, párr. 60] No impuso un estándar técnico. [AF, párr. 14]
+
+### Seguridad de los mensajes
+
+En el esquema habitual de V2X, cada vehículo tiene un certificado de largo plazo y certificados de corta duración, firma cada mensaje y el receptor verifica la firma antes de usarlo. Las credenciales de un vehículo que se porta mal se revocan con una lista de revocación. [AH] Una firma válida prueba quién envió el mensaje, no que su contenido sea cierto: un atacante con credenciales válidas puede enviar información falsa autenticada. [AH] Los certificados de corta duración son seudónimos que existen para proteger la privacidad de los conductores. [AH]
+
+### Peatones durante la prioridad
+
+El manual federal de dispositivos de control de tránsito de Estados Unidos (MUTCD, 11.ª edición) fija dos reglas. [AG, pp. 709-711]
+
+- **Prioridad de emergencia (*preemption*):** el amarillo y el todo rojo que le sigue nunca se acortan ni se omiten. Al entrar en la prioridad sí se permite acortar u omitir el «camine» y el despeje peatonal.
+- **Prioridad de transporte público (*priority*):** el despeje peatonal nunca se acorta.
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **La postura del 7/12 no puede depender de 5,9 GHz.** Usar esa banda exigiría una atribución que ENACOM no hizo. Lo disponible sin licencia son las mismas bandas que usan los sistemas comerciales con GPS: 900 MHz y 2,4 GHz [AD]; [AE].
+2. **La seguridad tiene que estar en el mensaje, no en la radio.** Si el pedido va firmado de punta a punta, se puede cambiar de radio, por ejemplo a C-V2X si algún día se atribuye la banda, sin rediseñar la verificación.
+3. **Los vehículos de emergencia no necesitan seudónimos.** Son vehículos públicos en servicio, así que alcanza con un certificado corto por vehículo. Es más simple que el esquema de V2X para autos particulares [AH].
+4. **El código fijo de los sistemas comerciales no alcanza para SEG-4.** Un código de agencia, clase y vehículo, sin firma ni hora, se puede grabar y repetir.
+5. **SEG-3 es más estricto que la norma estadounidense,** y eso tiene un costo. Respetar el despeje peatonal alarga la transición, y con ella la distancia a la que la esquina tiene que detectar al vehículo.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -227,5 +266,11 @@ Consultadas el 7/12/2026:
 - **[AA]** S. Ranka y otros, «A Vision of Smart Traffic Infrastructure for Traditional, Connected, and Autonomous Vehicles», MetroCAD 2020: <https://par.nsf.gov/servlets/purl/10332878>
 - **[AB]** TRAC, Universidad de Washington, «Cost-Effective Traffic and Roadway Data Collection Using an Edge-Based Comprehensive Sensing System», WA-RD 961.1, 2026: <https://depts.washington.edu/trac/?p=9943>
 - **[AC]** Gobierno de la Ciudad de Buenos Aires, «Centro de Gestión y Monitoreo de la Movilidad de la Ciudad»: <https://buenosaires.gob.ar/infraestructura/centro-de-gestion-y-monitoreo-de-la-movilidad-de-la-ciudad>
+
+- **[AD]** Wikipedia, «Traffic signal preemption»: <https://en.wikipedia.org/wiki/Traffic_signal_preemption>
+- **[AE]** ENACOM, Resolución 1132/2023, que en sus considerandos repite las bandas de uso compartido de la Resolución 581/2018 del ex Ministerio de Modernización: <https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-1132-2023-388440/texto>
+- **[AF]** FCC, «Use of the 5.850-5.925 GHz Band», Second Report and Order, FCC 24-123, ET Docket 19-138, 21/11/2024: <https://docs.fcc.gov/public/attachments/FCC-24-123A1.pdf>
+- **[AG]** FHWA, «Manual on Uniform Traffic Control Devices», 11.ª edición, parte 4, diciembre de 2023, secciones 4F.19 y 4F.20: <https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part4.pdf>
+- **[AH]** M. Khodaei, H. Jin y P. Papadimitratos, «SECMACE: Scalable and Robust Identity and Credential Management Infrastructure in Vehicular Communication Systems», arXiv 1707.05518: <https://arxiv.org/abs/1707.05518>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

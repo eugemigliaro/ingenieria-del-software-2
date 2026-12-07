@@ -15,6 +15,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 5 | Niveles de control | Opción A: dos niveles físicos, centro redundante y esquina inteligente; las zonas son particiones lógicas dentro del centro | El nodo regional no cubre la falla más frecuente ni resuelve la prioridad de emergencia sin el centro, y agrega fronteras, *split brain* y sitios expuestos | [Decisión 5](#decisión-5-niveles-de-control); falta la vista física |
 | 6 | Red de campo | Se usa la red de tránsito que ya tiene la Ciudad, con doble salida por zona donde hay fibra y un módem celular en cada gabinete. Las esquinas solo hablan con el centro. El protocolo es MQTT 5 sobre TLS, con un certificado por equipo, y hay adaptadores en el centro para los controladores viejos | La red ya existe y se renueva con su propio contrato; el celular evita que un corte de fibra deje al centro a ciegas; la segmentación acota SEG-5; ningún estándar del sector es abierto y usado en la región | [Decisión 6](#decisión-6-red-de-campo); falta la vista física |
 | 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. Llega al centro solo cuando un operador lo pide. La esquina guarda los últimos minutos y preserva un clip ante un incidente o a pedido | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
+| 8 | Prioridad de emergencias | El vehículo pide paso por radio con GPS en una banda libre, con un mensaje firmado con un certificado corto. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | 5,9 GHz no está atribuida a transporte inteligente en Argentina; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias) |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -59,14 +60,14 @@ La duda del 7/12: con A, si se cae el centro entero, ¿la ambulancia pierde la p
 - **B no lo resuelve.** El recorrido llega del despacho al centro. Para que B sirva en este caso, cada nodo regional necesitaría su propio enlace con el SAME y con Bomberos, unas 15 integraciones en lugar de una, y coordinarse con sus vecinos sin el centro, porque los recorridos cruzan zonas.
 - **Cómo lo cubre A:**
   1. Que la caída total del centro sea rara: el centro está en dos sitios, y el servicio de prioridad corre separado del optimizador, con su propia redundancia. Es la táctica de aislamiento de TOL-5. DIS-3 ya le pide 99,95 % a la recepción de recorridos.
-  2. Que la detección local alcance para despejar la cola sin ayuda. Con supuestos del grupo (60 km/h, unos 5 s para cerrar la fase en curso y unos 15 s para vaciar la cola), la esquina tiene que detectar al vehículo a unos 330 m, tres o cuatro cuadras en CABA. En cuadras cortas ese rango cubre varias esquinas a la vez, así que la onda verde local sale sola.
+  2. Que la detección local alcance para despejar la cola sin ayuda. Con supuestos del grupo (60 km/h, unos 5 s para cerrar la fase en curso y unos 15 s para vaciar la cola), la esquina tiene que detectar al vehículo a unos 330 m, tres o cuatro cuadras en CABA. En cuadras cortas ese rango cubre varias esquinas a la vez, así que la onda verde local sale sola. **Corregido por la [decisión 8](#decisión-8-prioridad-de-emergencias):** como no se acorta el despeje peatonal, en una avenida ancha la distancia sube a unos 580 m.
   3. Opcional: que la esquina que detecta al vehículo reenvíe el pedido, firmado, a las siguientes en su dirección. Solo hace falta si el alcance de la radio no da. **Descartado por la red de campo:** la [decisión 6](#decisión-6-red-de-campo) no permite tráfico entre esquinas. Si hiciera falta, el reenvío iría por radio.
 
 ### Cómo pide paso el vehículo sin el centro
 
-Adelanta la pregunta 8. Postura al 7/12, sin cerrar.
+Adelanta la pregunta 8. Postura al 7/12, que la [decisión 8](#decisión-8-prioridad-de-emergencias) confirmó con un cambio: la radio no es V2X en 5,9 GHz, sino una radio con GPS en una banda libre.
 
-- **Radio directa, sin destinatario.** El vehículo transmite su posición, rumbo, velocidad y el giro que va a hacer. Cada esquina al alcance lo recibe por su propia antena y decide, con la geometría de sus accesos, si el vehículo viene hacia ella. El pedido no pasa por la red de campo ni por el centro, y el vehículo no necesita saber qué semáforo sigue. Esto deja la inteligencia en la esquina, como TOL-1, y simplifica el equipo que instalan el SAME y Bomberos. **Conocimiento general, sin verificar:** existen radios de vehículo a infraestructura (V2X) en 5,9 GHz, con alcance del orden de cientos de metros en ciudad, y los sistemas comerciales de prioridad suelen funcionar así.
+- **Radio directa, sin destinatario.** El vehículo transmite su posición, rumbo, velocidad y el giro que va a hacer. Cada esquina al alcance lo recibe por su propia antena y decide, con la geometría de sus accesos, si el vehículo viene hacia ella. El pedido no pasa por la red de campo ni por el centro, y el vehículo no necesita saber qué semáforo sigue. Esto deja la inteligencia en la esquina, como TOL-1, y simplifica el equipo que instalan el SAME y Bomberos. ~~**Conocimiento general, sin verificar:** existen radios de vehículo a infraestructura (V2X) en 5,9 GHz, con alcance del orden de cientos de metros en ciudad, y los sistemas comerciales de prioridad suelen funcionar así.~~ La verificación mostró que esa banda no está atribuida a transporte inteligente en Argentina; ver la [decisión 8](#decisión-8-prioridad-de-emergencias).
 - **Firma de clave pública verificada en la esquina.** **Conocimiento general:** es el esquema de seguridad estándar de V2X.
   - Cada vehículo guarda una clave privada en un chip seguro, del que no se puede extraer.
   - Una autoridad certificante de la ciudad, separada del centro de control, firma el certificado de cada vehículo.
@@ -105,6 +106,9 @@ Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](ar
 | TOL-4 | Surge de la decisión 7. Si falla un bucle o una cámara, el acceso sigue con la otra fuente; el plan horario fijo queda para cuando no queda ninguna. La falla se detecta, además, porque las dos fuentes dejan de coincidir |
 | SEG-5 | Surge de la decisión 7. Quien compromete un gabinete obtiene, a lo sumo, los minutos de video del búfer |
 | SEG-6 | Surge de la decisión 7. Un usuario sin permiso intenta ver un clip preservado o abrir una cámara. Se le niega y queda registrado; todo acceso permitido también queda registrado |
+| SEG-3 | Surge de la decisión 8. Reemplazar «respeta el verde mínimo peatonal» por: la transición puede cortar el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo |
+| SEG-7 | Surge de la decisión 8. Fijar la regla: ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos van en un nivel inferior y siempre ceden |
+| PER-1 | Surge de la decisión 8. La distancia mínima de detección es de unos 580 m en una avenida ancha |
 
 ## Decisión 6: red de campo
 
@@ -181,6 +185,42 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 2. **Duración del búfer.** Los 15 minutos son un supuesto: dependen de cuánto tarda hoy en llegar un aviso al centro.
 3. **Detección automática de incidentes.** Qué cuenta como incidente y qué tasa de falsas alarmas se tolera. Una falsa alarma solo preserva un clip de más.
 
+## Decisión 8: prioridad de emergencias
+
+El grupo la decidió el 7/12, después de verificar las fuentes. Los datos están en la sección [Prioridad de emergencia](investigacion-scats-y-scoot.md#prioridad-de-emergencia) de la investigación, y las letras entre corchetes remiten a su lista de fuentes. Define cómo funciona PER-1. PER-2, la onda verde que programa el centro a partir del recorrido que informa el despacho, no cambia.
+
+### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Medio (PER-1) | El vehículo transmite por radio, en 900 MHz o 2,4 GHz, su posición GPS, rumbo, velocidad y el giro que va a hacer. Cada esquina al alcance decide sola si el vehículo viene hacia ella. El formato del mensaje es abierto y lo define la Ciudad | C-V2X en 5,9 GHz: esa banda no está atribuida a transporte inteligente en Argentina (resumen). Infrarrojo: necesita línea de vista y no transmite posición ni giro. Celular vía el centro: sin el centro no habría prioridad, en contra de la decisión 5 |
+| Autenticación (SEG-4) | Cada vehículo firma el pedido con una clave guardada en un chip seguro. Su certificado dura un turno o un día y lo emite una autoridad certificante de la Ciudad, separada del centro de control. La esquina tiene precargada la clave pública de esa autoridad, verifica sola y descarta los pedidos de más de un segundo o de posiciones que no corresponden a sus accesos | Código fijo por vehículo, como los sistemas comerciales: se puede grabar y repetir. Clave compartida por flota: un equipo robado compromete a toda la flota |
+| Desempate (SEG-7) | Ambulancias y bomberos tienen el mismo nivel. Gana el primer pedido válido; el segundo pasa apenas termina el despeje del primero. Los colectivos, si se suman (MAN-2), van en un nivel inferior y siempre ceden ante una emergencia | Por tipo de vehículo: no hay un motivo para ordenar a bomberos y ambulancias. Por menor tiempo de llegada: depende de estimaciones que cambian durante la transición |
+| Peatones (SEG-3) | La transición corta el «camine»: no empieza a cruzar nadie más. Nunca acorta el despeje peatonal, el amarillo ni el todo rojo | Respetar también el «camine» mínimo: alarga la transición sin proteger a nadie que ya esté cruzando. Acortar el despeje peatonal: lo admite la norma estadounidense [AG, p. 710], pero puede dejar peatones en medio de la calzada |
+
+### Por qué
+
+- **La banda libre se puede usar hoy.** Para usar 5,9 GHz, ENACOM primero tendría que destinar la banda a transporte inteligente y autorizar a la Ciudad. En cambio, 900 MHz y 2,4 GHz son de uso compartido, sin licencia [AE], y son las que usan los sistemas comerciales con GPS [AD]. **Inferencia.**
+- **La interferencia no es un riesgo para la seguridad vial.** Si otro equipo interfiere la radio, el vehículo pierde la prioridad y la esquina sigue con su operación normal, que es segura.
+- **La seguridad está en el mensaje, no en la radio.** El pedido va firmado de punta a punta, así que la radio se puede cambiar, por ejemplo a C-V2X si algún día se habilita la banda, sin rediseñar la verificación. **Inferencia.**
+- **No hacen falta seudónimos.** El esquema de V2X para autos particulares usa certificados cortos que cambian para proteger la privacidad del conductor [AH]. Un vehículo de emergencia en servicio no necesita esa protección, así que alcanza con un certificado corto por vehículo. **Inferencia.**
+- **Firma más hora y posición cubren lo que la firma sola no cubre.** Una firma válida prueba quién envió el pedido, no que sea cierto [AH]. La hora descarta los pedidos repetidos y la posición descarta los que vienen de un lugar imposible. El tiempo máximo de prioridad por vehículo acota el daño de un equipo robado.
+- **Primero en pedir es la regla habitual,** y es predecible y fácil de probar (resumen) [AD].
+- **La seguridad está primera en el orden de atributos.** Acortar el despeje peatonal ahorra segundos a costa de peatones que ya están cruzando. La performance es el tercer atributo, así que se acepta una transición más larga. El amarillo y el todo rojo nunca se acortan, igual que en la norma estadounidense [AG, p. 710].
+
+### Consecuencias
+
+- **Distancia de detección.** Con unos 15 s de despeje peatonal en una avenida ancha (supuesto), unos 5 s de amarillo y todo rojo, unos 15 s para vaciar la cola y 60 km/h, la esquina tiene que detectar al vehículo a unos 580 m. Eso corrige los 330 m de la decisión 5. En las avenidas anchas, la anticipación de PER-2 pesa más, y el alcance de la radio hay que validarlo en el terreno. **Inferencia.**
+- **Equipos nuevos.** Cada esquina suma un receptor de radio con su antena. Cada vehículo de emergencia lleva un equipo con GPS, radio y chip seguro, que instalan el SAME y Bomberos.
+- **Autoridad certificante.** Es un componente nuevo, separado del centro de control. Al empezar cada turno, el equipo del vehículo pide un certificado nuevo y se autentica con su clave de largo plazo. Si la autoridad está caída, el vehículo sigue con su certificado hasta que vence; hace falta definir su disponibilidad en la pregunta 11.
+- **Rotación de la clave de la autoridad.** La clave pública precargada en las esquinas se cambia con el mismo mecanismo de actualización por tandas del software de los controladores (MAN-3).
+
+### Qué queda pendiente
+
+1. **Banda concreta.** Elegir entre 900 MHz y 2,4 GHz en la pregunta 12. **Conocimiento general:** la frecuencia más baja suele alcanzar más lejos en una ciudad con edificios, lo que favorece a 900 MHz para los 580 m.
+2. **Despeje peatonal en CABA.** Los 15 s son un supuesto: dependen del ancho de las avenidas y de la velocidad de cruce que use la Ciudad.
+3. **Tiempo máximo de prioridad por vehículo** en una misma esquina.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -197,10 +237,9 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 8 | Prioridad de emergencias | Cómo pide paso el vehículo. PER-1 y PER-2 suponen un mecanismo híbrido, local y central. Regla de desempate. Hay una postura al 7/12 en la [decisión 5](#cómo-pide-paso-el-vehículo-sin-el-centro) | PER-1, PER-2, SEG-4, SEG-7 |
 | 9 | Fuente de hora y energía | Cómo mantiene la hora cada esquina sin el centro y sin energía de red. Si todas las esquinas llevan batería o solo las críticas: hoy en CABA solo los cruces críticos tienen UPS ([P, p. 14] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)) | TOL-2, TOL-6 |
 | 10 | Algoritmo adaptativo | Diseño propio o producto existente. SCATS y SCOOT son propietarios | MAN-1, PER-3 |
-| 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1] | DIS-1, DIS-2 |
+| 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1]. Incluye dónde vive la autoridad certificante de la decisión 8, separada del centro, y qué disponibilidad necesita | DIS-1, DIS-2 |
 | 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6, y el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7 | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
@@ -213,3 +252,5 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 - La regla de desempate de SEG-7 y la autonomía de batería de TOL-6.
 - Qué medio usa hoy cada cruce de CABA y si la fibra de tránsito tiene forma de anillo. La nota de la licitación no lo dice ([O] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)); el pliego de la Licitación Pública 10241-0044-LPU26 podría decirlo.
 - La oferta de APN privado de los operadores distintos de Claro.
+- Que ninguna resolución de ENACOM atribuya 5,850 a 5,925 GHz a transporte inteligente. Habría que leer el Cuadro de Atribución de Bandas de Frecuencias vigente ([AE] de la [investigación](investigacion-scats-y-scoot.md#prioridad-de-emergencia)).
+- El alcance real de una radio de 900 MHz o 2,4 GHz entre edificios de CABA.
