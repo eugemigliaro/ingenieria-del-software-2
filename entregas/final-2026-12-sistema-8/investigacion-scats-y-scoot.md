@@ -4,7 +4,7 @@ Notas de investigación para el informe final del sistema 8, control centralizad
 
 ## Alcance y calidad de las fuentes
 
-Todo el contenido es **conocimiento externo**, obtenido de la web el 6/12/2026. Ninguna fuente es material de la cátedra ni está en `material/catalogo.tsv`. Las fuentes se identifican con una letra y se listan al final.
+Todo el contenido es **conocimiento externo**, obtenido de la web el 6/12/2026, salvo la sección [Red de campo](#red-de-campo), del 7/12. Ninguna fuente es material de la cátedra ni está en `material/catalogo.tsv`. Las fuentes se identifican con una letra y se listan al final.
 
 - Tres documentos primarios no se pudieron leer: el informe original de TRL sobre SCOOT (LR1014) es un escaneo sin texto, la síntesis NCHRP 403 bloquea la lectura automática y un trabajo sobre SCATS en Dublín ya no está publicado.
 - Lo que sigue sale de Wikipedia, páginas de los fabricantes, una clase universitaria y guías de municipios británicos. Varios datos se tomaron de resúmenes de búsqueda y no del texto completo; están marcados con «(resumen)».
@@ -109,6 +109,38 @@ El grupo discutía entre dos niveles físicos con zonas lógicas y tres niveles 
 
 No se pudo confirmar en las fuentes si las computadoras regionales de SCATS están repartidas por la ciudad o juntas en un centro de datos.
 
+## Red de campo
+
+Verificación del 7/12 para la pregunta 6 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### La red de tránsito de CABA
+
+- **La Ciudad tiene fibra óptica propia.** En 2018 anunció que ampliaba su red de 200 a 635 km y de 10 a 100 Gbps, con una inversión de 230 millones de pesos, para conectar escuelas, hospitales, sedes comunales y unas 2.500 cámaras de seguridad. La nota no menciona semáforos ni dice si la red tiene forma de anillo. [N]
+- **Además, tiene una red de comunicaciones específica para tránsito.** En 2026 licitó sus «obras, mantenimiento y actualización»: tendidos de fibra óptica, cableado estructurado, enlaces inalámbricos, equipamiento activo y pasivo, y la adecuación de módems y routers con tecnología 4G o 5G. El contrato dura 60 meses, se divide en dos áreas y suma unos $20.928 millones; es la Licitación Pública 10241-0044-LPU26, autorizada por la Resolución 211/2026 del Ministerio de Movilidad e Infraestructura. [O] La nota no dice qué medio usa cada cruce.
+- **Hoy la pérdida de conexión deja al centro a ciegas.** El manual de la sala de operaciones del Centro de Monitoreo y Gestión de la Movilidad dice que la falla típica es la de comunicación: el centro pierde la conexión con el equipo de la calle y no sabe si el semáforo está apagado o funcionando, así que lo valida con cámaras o agentes. [P, p. 17]
+- **Solo algunos cruces tienen UPS.** Ante un corte de luz, el manual no manda agentes a los «semáforos críticos con UPS». [P, p. 14] Si más del 20 % de los semáforos figura sin conexión, se trata como un posible corte de luz. [P, p. 38]
+
+### Tecnologías de red
+
+| Tema | Qué se verificó | Fuente |
+|---|---|---|
+| Protección de anillo | ERPS es la recomendación ITU-T G.8032. Busca proteger y recuperar el tráfico Ethernet de un anillo en menos de 50 ms. Un anillo necesita al menos tres nodos; la versión 2 admite varios anillos encadenados. La cifra de 50 ms sale de Wikipedia: la sección de desempeño de la recomendación no se pudo leer | [Q]; [R] |
+| NTCIP 1202 | Define los datos que un centro intercambia con un controlador actuado, en formato SNMP. La versión 3 es de 2019; la 4 pasa a SNMPv3 y abandona SNMPv1, y estaba en votación. La desarrollan ITE, AASHTO y NEMA, de Estados Unidos | [S] |
+| OCIT-O | Interfaz entre el centro y los equipos de campo, usada sobre todo en Alemania, Austria y Suiza. La mantiene un consorcio de fabricantes y no siguió un proceso abierto de estandarización (resumen) | [T] |
+| UTMC | Programa británico que estandariza datos compartidos entre sistemas de tránsito. Wikipedia no le atribuye una interfaz con los controladores | [U] |
+| APN privado | Claro Argentina lo ofrece como una «red privada construida sobre la red de Claro» para comunicación entre máquinas, en un caso de 2024. No se verificó la oferta de los demás operadores | [V] |
+| Ancho de banda de una cámara | Para 1080p entre 15 y 30 cuadros por segundo: 1,5 a 2,5 Mbps con H.264 y 1 a 2 Mbps con H.265 | [W] |
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **La red de campo no hay que construirla, sino exigirle condiciones.** CABA ya tiene fibra, enlaces inalámbricos y módems celulares para tránsito [O]. El diseño fija qué tiene que cumplir esa red, que se renueva por su propio contrato: doble salida por zona, segmentación y un respaldo celular por gabinete.
+2. **Ninguno de los estándares sirve como protocolo abierto para la región.** NTCIP es estadounidense, OCIT-O está atado a un consorcio y UTMC no cubre el controlador. Eso respalda definir un formato de mensajes propio, publicado y versionado.
+3. **El caso del manual es un argumento para el informe.** Hoy, cuando se corta la comunicación, el centro no sabe qué hace la esquina [P, p. 17]. Con el respaldo celular y el registro local de CON-4, el centro sigue viendo el estado de la esquina o lo recupera al reconectarse.
+4. **TOL-6 pide más que lo que hay hoy.** El árbol pide batería en todas las esquinas, y hoy solo los cruces críticos tienen UPS [P, p. 14]. Hay que decidir si TOL-6 aplica a todas o solo a las críticas.
+5. **La cuenta de tráfico baja, pero la conclusión se mantiene.** Con unos 2 Mbps por cámara [W], cuatro cámaras por esquina, que es un supuesto, y unos 3.900 cruces, el video crudo sumaría unos 30 Gbps hacia el centro. Sin video, la ciudad entera no llega a 200 Mbps.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -133,5 +165,18 @@ Consultadas el 6/12/2026.
 - **[K]** Revista Vial, «Centro de Monitoreo. La Ciudad de Buenos Aires en tiempo real»: <https://revistavial.com/centro-de-monitoreo-la-ciudad-de-buenos-aires-en-tiempo-real/>
 - **[L]** Alertas Tránsito, «Más seguridad vial en CABA», enero de 2026: <https://www.alertastransito.com/2026/01/mas-Seguridad-Vial-en-CABA-Semaforos-y-reductores-de-velocidad-para-reducir-accidentes.html>
 - **[M]** La Voz, «Los semáforos de CABA, más inteligentes: Google utilizará IA para agilizar el tránsito»: <https://grupoclarin-la-voz-prod.cdn.arcpublishing.com/ciudadanos/los-semaforos-de-caba-mas-inteligentes-google-utilizara-ia-para-agilizar-el-transito>
+
+Consultadas el 7/12/2026:
+
+- **[N]** Gobierno de la Ciudad de Buenos Aires, «La Ciudad tendrá su propia red de fibra óptica para mejorar los servicios», 14/2/2018: <https://buenosaires.gob.ar/noticias/la-ciudad-tendra-su-propia-red-de-fibra-optica-para-mejorar-los-servicios>
+- **[O]** Andrés Sanguinetti, «La Ciudad abre un negocio millonario para modernizar la red que controla el tránsito», iProfesional, 7/7/2026: <https://www.iprofesional.com/negocios/459391-la-ciudad-abre-un-negocio-millonaria-para-modernizar-la-red-que-controla-el-transito>
+- **[P]** Gobierno de la Ciudad de Buenos Aires, «Manual de sala de operaciones. Centro de Monitoreo y Gestión de la Movilidad Urbana», CGM-002, vigente desde 08-2022, publicado como anexo IF-2023-10762993-GCABA-SSGMO; las páginas son las del PDF: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MJGGC-SSGMO-641-23-ANX.pdf>
+- **[Q]** Wikipedia, «Ethernet Ring Protection Switching»: <https://en.wikipedia.org/wiki/Ethernet_Ring_Protection_Switching>
+- **[R]** ITU-T, Recomendación G.8032/Y.1344 (03/2020), índice: <https://www.itu.int/dms_pubrec/itu-t/rec/g/T-REC-G.8032-202003-I!!TOC-HTM-E.htm>
+- **[S]** ITE, «NTCIP 1202 v04 Actuated Signal Control (ASC)»: <https://ite.org/technical-resources/topics/standards/ntcip-1202-v04-actuated-signal-control-asc>
+- **[T]** ARC-IT, «EU: OCIT-O Signal Control»: <https://arc-it.net/arc-it/html/comm/solution18450.html> (rechazó la lectura; se usó el resumen de búsqueda)
+- **[U]** Wikipedia, «Urban Traffic Management and Control»: <https://en.wikipedia.org/wiki/Urban_Traffic_Management_and_Control>
+- **[V]** Claro Argentina, caso de éxito Silstech: <https://landing.claro.com.ar/p/casos-de-exito/caso-silstech.pdf>
+- **[W]** Video Experts Group, «Recommended bitrate settings»: <https://help.videoexpertsgroup.com/kb/recommended-bitrate-settings>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
