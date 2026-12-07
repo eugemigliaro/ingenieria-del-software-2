@@ -141,6 +141,48 @@ Todo este apartado es **inferencia**.
 4. **TOL-6 pide más que lo que hay hoy.** El árbol pide batería en todas las esquinas, y hoy solo los cruces críticos tienen UPS [P, p. 14]. Hay que decidir si TOL-6 aplica a todas o solo a las críticas.
 5. **La cuenta de tráfico baja, pero la conclusión se mantiene.** Con unos 2 Mbps por cámara [W], cuatro cámaras por esquina, que es un supuesto, y unos 3.900 cruces, el video crudo sumaría unos 30 Gbps hacia el centro. Sin video, la ciudad entera no llega a 200 Mbps.
 
+## Cámaras
+
+Verificación del 7/12 para la pregunta 7 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Cámaras frente a bucles
+
+- **Un estudio para el Departamento de Transporte de Oregón y la FHWA**, de 2017, comparó detectores que no van en el pavimento con bucles ubicados en la misma zona, con buen tiempo. Recomienda usar esas fuentes con cautela para alimentar el control adaptativo, porque funcionan distinto de los bucles. También encontró que, a lo largo de su vida útil, cuestan mucho más que los bucles. [Z, p. i]
+- **El mismo estudio encontró fallas en más de la mitad de los bucles relevados**, y recomienda monitorear de forma continua la salud de los detectores, cualquiera sea la tecnología. [Z, p. i]
+- **El análisis de video en la esquina ya funciona en investigación aplicada.** Un proyecto de la Universidad de Washington para el Departamento de Transporte de Washington, de 2026, clasifica vehículos con cámaras y cómputo junto a la calle, con hasta un 97,9 % de acierto, de día, de noche y con lluvia. [AB] Clasifica vehículos: no mide el acierto para actuar un semáforo.
+- **Los problemas conocidos del video** son la noche, en la que a veces solo detecta los faros, y los vehículos grandes que tapan a otros. Vienen de evaluaciones estatales de Estados Unidos de 2001 a 2016. (resumen)
+
+### Procesar en la esquina
+
+Un trabajo de la Universidad de Florida con la ciudad de Gainesville propone procesar el video en cada intersección y enviar al nivel central solo trayectorias. [AA, p. 1] Le atribuye dos ventajas:
+
+- Alcanza con guardar unos pocos minutos de video, así que no se almacena información que identifique personas.
+- Lo que viaja al nivel central entra en enlaces de poco ancho de banda, cableados o inalámbricos.
+
+### Video en CABA hoy
+
+- El Centro de Gestión y Monitoreo de la Movilidad recibe imágenes de cámaras en «más de 2.400 puntos de la Ciudad». [AC] Sus operadores las usan para confirmar las fallas de los semáforos. [P, p. 17]
+- No se encontró ninguna fuente que diga que el centro cuenta vehículos con esas cámaras. Una nota de 2018 atribuye la medición del flujo a sensores. (resumen)
+
+### Normativa
+
+- **Ley 2602 de la Ciudad, texto consolidado** [X]. Regula las videocámaras que el Poder Ejecutivo usa para grabar en lugares públicos.
+  - Admite su uso para «la utilización pacífica de las vías y espacios públicos» y para la planificación urbana, bajo un principio de «intervención mínima», que obliga a ponderar la finalidad contra la intimidad de las personas. (art. 2)
+  - Prohíbe captar sonido, salvo en los dispositivos de emergencia. (art. 4)
+  - Restringe el acceso a las grabaciones a los funcionarios designados y prohíbe cederlas o copiarlas. (art. 8)
+  - Ordena destruirlas a los 60 días corridos, salvo que estén vinculadas a una infracción, una investigación o un procedimiento abierto. (art. 9)
+  - Exige un registro de todas las cámaras (art. 11), carteles que las anuncien y publicar sus ubicaciones en la web de la Ciudad. (art. 12)
+- **Disposición 10/2015 de la Dirección Nacional de Protección de Datos Personales** [Y]. Considera que una imagen es un dato personal cuando permite identificar a una persona. Exige que la captación no sea desproporcionada, que las imágenes no se usen para otra finalidad y que se borren al vencer su plazo de utilidad. Su alcance declarado es el tratamiento de imágenes con fines de seguridad.
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **Los bucles siguen siendo la detección principal.** Las cámaras complementan lo que el bucle no ve: la longitud de la cola, los giros, los peatones y los incidentes. Además, sirven para contrastar los bucles. Eso ayuda a SEG-8 y a TOL-4, y responde a la recomendación de monitorear la salud de los detectores [Z, p. i].
+2. **Analizar en la esquina es lo que pide la ley.** Si solo salen de la esquina conteos y eventos, el sistema aplica la «intervención mínima» de la Ley 2602 [X, art. 2] sin tener que argumentarlo.
+3. **Grabar todo en el centro es desproporcionado.** Con unos 30 Gbps de video y la retención máxima de 60 días [X, art. 9], el centro guardaría unos 20 PB, para una finalidad que el control de tránsito no necesita.
+4. **La ley aplica aunque no se grabe.** El registro de cámaras, los carteles y la publicación de las ubicaciones [X, arts. 11 y 12] conviene cumplirlos igual, porque el sistema capta imágenes en la vía pública.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -178,5 +220,12 @@ Consultadas el 7/12/2026:
 - **[U]** Wikipedia, «Urban Traffic Management and Control»: <https://en.wikipedia.org/wiki/Urban_Traffic_Management_and_Control>
 - **[V]** Claro Argentina, caso de éxito Silstech: <https://landing.claro.com.ar/p/casos-de-exito/caso-silstech.pdf>
 - **[W]** Video Experts Group, «Recommended bitrate settings»: <https://help.videoexpertsgroup.com/kb/recommended-bitrate-settings>
+
+- **[X]** Ciudad de Buenos Aires, Ley 2602 (Ley Q - N° 2.602), texto consolidado del Digesto: <https://digesto.buenosaires.gob.ar/documento/download/Ley%20Ciudad-2602__2df60de6c1be8eaa593eb8991634fdb48b1d5b86.pdf>
+- **[Y]** Dirección Nacional de Protección de Datos Personales, Disposición 10/2015: <https://www.argentina.gob.ar/normativa/nacional/243335/texto>
+- **[Z]** E. J. Smaglik y otros, «Improving Adaptive/Responsive Signal Control Performance: Implications of Non-Invasive Detection and Legacy Timing Practices», SPR 781, Departamento de Transporte de Oregón y FHWA, febrero de 2017: <https://www.oregon.gov/odot/Programs/ResearchDocuments/SPR781_Adaptive_Responsive_Signal.pdf>
+- **[AA]** S. Ranka y otros, «A Vision of Smart Traffic Infrastructure for Traditional, Connected, and Autonomous Vehicles», MetroCAD 2020: <https://par.nsf.gov/servlets/purl/10332878>
+- **[AB]** TRAC, Universidad de Washington, «Cost-Effective Traffic and Roadway Data Collection Using an Edge-Based Comprehensive Sensing System», WA-RD 961.1, 2026: <https://depts.washington.edu/trac/?p=9943>
+- **[AC]** Gobierno de la Ciudad de Buenos Aires, «Centro de Gestión y Monitoreo de la Movilidad de la Ciudad»: <https://buenosaires.gob.ar/infraestructura/centro-de-gestion-y-monitoreo-de-la-movilidad-de-la-ciudad>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

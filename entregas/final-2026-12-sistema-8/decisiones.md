@@ -14,6 +14,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 4 | Atributos descartados | Escalabilidad, testeabilidad, gestionabilidad y auditabilidad no entran al ranking; reaparecen como no riesgo, táctica o decisión de diseño | Discusión del grupo | Árbol de utilidad |
 | 5 | Niveles de control | Opción A: dos niveles físicos, centro redundante y esquina inteligente; las zonas son particiones lógicas dentro del centro | El nodo regional no cubre la falla más frecuente ni resuelve la prioridad de emergencia sin el centro, y agrega fronteras, *split brain* y sitios expuestos | [Decisión 5](#decisión-5-niveles-de-control); falta la vista física |
 | 6 | Red de campo | Se usa la red de tránsito que ya tiene la Ciudad, con doble salida por zona donde hay fibra y un módem celular en cada gabinete. Las esquinas solo hablan con el centro. El protocolo es MQTT 5 sobre TLS, con un certificado por equipo, y hay adaptadores en el centro para los controladores viejos | La red ya existe y se renueva con su propio contrato; el celular evita que un corte de fibra deje al centro a ciegas; la segmentación acota SEG-5; ningún estándar del sector es abierto y usado en la región | [Decisión 6](#decisión-6-red-de-campo); falta la vista física |
+| 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. Llega al centro solo cuando un operador lo pide. La esquina guarda los últimos minutos y preserva un clip ante un incidente o a pedido | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -101,6 +102,9 @@ Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](ar
 | SEG-4 | Sumar la repetición: un pedido válido, grabado y repetido después, también se rechaza |
 | SEG-4 o uno nuevo | Un mismo vehículo no sostiene la prioridad en una esquina más de un tiempo máximo |
 | TOL nuevo | Surge de la decisión 6. Se corta la fibra de un tramo. Sus esquinas pasan al enlace celular y el centro no deja de ver su estado por más de 1 min |
+| TOL-4 | Surge de la decisión 7. Si falla un bucle o una cámara, el acceso sigue con la otra fuente; el plan horario fijo queda para cuando no queda ninguna. La falla se detecta, además, porque las dos fuentes dejan de coincidir |
+| SEG-5 | Surge de la decisión 7. Quien compromete un gabinete obtiene, a lo sumo, los minutos de video del búfer |
+| SEG-6 | Surge de la decisión 7. Un usuario sin permiso intenta ver un clip preservado o abrir una cámara. Se le niega y queda registrado; todo acceso permitido también queda registrado |
 
 ## Decisión 6: red de campo
 
@@ -111,7 +115,7 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
 | Medio y topología | Se usa la red de comunicaciones para tránsito que ya tiene la Ciudad, que combina fibra, enlaces inalámbricos y módems 4G o 5G y se renueva con un contrato propio [O]. El sistema le exige doble salida por zona donde hay fibra, con nodos de agregación con UPS que lleguen a los dos sitios del centro. Cada gabinete suma un módem celular con APN privado: de respaldo donde hay fibra y como enlace principal donde no | Solo celular: una caída del operador corta toda la ciudad y las antenas se apagan en los cortes de luz. Solo la red existente: un corte de fibra deja al centro a ciegas |
-| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Un firewall entre la red de campo y el centro deja pasar únicamente MQTT hacia el broker. La red de campo no tiene salida a Internet | Permitir tráfico entre vecinas: ampliaría lo que alcanza un atacante desde un gabinete comprometido |
+| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Un firewall entre la red de campo y el centro deja pasar únicamente MQTT hacia el broker y, desde la [decisión 7](#decisión-7-cámaras), el video a pedido y los clips hacia sus servicios del centro. Todas las conexiones las abre la esquina hacia el centro. La red de campo no tiene salida a Internet | Permitir tráfico entre vecinas: ampliaría lo que alcanza un atacante desde un gabinete comprometido |
 | Protocolo | MQTT 5 sobre TLS, con un certificado por equipo. La Ciudad publica y versiona el formato de los mensajes, y lo incluye en el pliego de cada licitación de controladores. Los controladores viejos conservan su protocolo: un adaptador por familia de equipos, en el centro, lo traduce a los mismos tópicos | NTCIP 1202: estándar estadounidense basado en consultas SNMP [S]. OCIT-O: atado a un consorcio de fabricantes alemanes (resumen) [T]. Protocolo de cada fabricante: *lock-in* |
 
 ### Por qué
@@ -127,13 +131,55 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 - **Revocación de SEG-5.** El broker bloquea la identidad del equipo y el firewall bloquea su dirección. No hace falta que la esquina comprometida se entere.
 - **Entrega repetida.** Los eventos y los planes viajan con QoS 1, que garantiza al menos una entrega. La esquina descarta un plan repetido por su identificador.
 - **Opción 3 de la decisión 5.** Queda descartado el reenvío del pedido de prioridad entre esquinas por la red de campo.
-- **Dependencia con la pregunta 7.** Si el video se procesa en la esquina, la ciudad entera mueve menos de 200 Mbps. Si viaja crudo al centro, unos 30 Gbps, con cuatro cámaras por esquina, que es un supuesto, y unos 2 Mbps por cámara [W]. Solo el primer caso permite el celular como enlace principal.
+- **Dependencia con la pregunta 7.** Si el video se procesa en la esquina, la ciudad entera mueve menos de 200 Mbps. Si viaja crudo al centro, unos 30 Gbps, con cuatro cámaras por esquina, que es un supuesto, y unos 2 Mbps por cámara [W]. Solo el primer caso permite el celular como enlace principal. La [decisión 7](#decisión-7-cámaras) eligió el primero.
 
 ### Qué queda pendiente
 
-1. **Vista física.** Dibujar los gabinetes, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall y el broker en los dos sitios del centro.
+1. **Vista física.** Dibujar los gabinetes, con su computadora de análisis de video, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall, el broker y los servicios de video en los dos sitios del centro.
 2. **Broker MQTT.** Elegir uno *open source* y *self-hosted* en la pregunta 12.
 3. **Formato de los mensajes.** Definir los tópicos y los mensajes principales: plan, conteo, estado, evento y pedido de prioridad. Puede ir como UML en los puntos críticos.
+
+## Decisión 7: cámaras
+
+El grupo la decidió el 7/12, después de verificar las fuentes. Los datos están en la sección [Cámaras](investigacion-scats-y-scoot.md#cámaras) de la investigación, y las letras entre corchetes remiten a su lista de fuentes. Las cifras suponen cuatro cámaras por esquina y unos 2 Mbps por cámara [W].
+
+### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Papel de las cámaras | Los bucles siguen siendo la detección principal de la esquina. Las cámaras miden lo que el bucle no ve: la cola, los giros, los peatones y los incidentes. Además, sirven para contrastar los bucles | Que las cámaras reemplacen a los bucles: el estudio de Oregón y la FHWA recomienda usarlas con cautela para el control adaptativo y las encontró más caras en su vida útil [Z, p. i]. Usar una u otra según el acceso: son dos comportamientos para probar y mantener |
+| Dónde se analiza el video | En una computadora del gabinete, con software del sistema. Lee el video estándar de cualquier cámara y publica por MQTT solo conteos y eventos | En la cámara: el algoritmo y su calidad cambiarían con cada licitación. En el centro: unos 30 Gbps, fibra obligatoria en todas las esquinas, en contra de la decisión 6, y video que identifica personas concentrado en un solo lugar |
+| Video en el centro | Solo cuando un operador lo pide, para confirmar una falla o un incidente, como hace hoy el centro de la Ciudad [P, p. 17]. La esquina envía un flujo de baja resolución mientras alguien mira | Nunca: los operadores perderían la confirmación visual que usan hoy. Siempre: unos 30 Gbps |
+| Grabación | La esquina guarda los últimos minutos, unos 15 como supuesto, y va pisando lo más viejo. Un clip se preserva si la esquina detecta un incidente o si un operador lo pide mientras sigue en el búfer. Los clips preservados van al centro | Días en la esquina: un gabinete comprometido expondría días de video. Solo en vivo: se perdería siempre lo previo al aviso. 60 días en el centro: unos 20 PB, desproporcionado |
+
+### Por qué
+
+- **Cada fuente hace lo que mejor sabe.** El bucle es la detección probada para actuar el semáforo, y el video aporta lo que el bucle no mide. El mismo estudio encontró fallas en más de la mitad de los bucles y recomienda monitorear su salud [Z, p. i]: tener dos fuentes por acceso permite detectar cuándo una falla. **Inferencia.**
+- **Analizar en la esquina sostiene las decisiones 5 y 6.** La esquina conserva su detección por video sin el centro (TOL-1), y lo que envía cabe en un enlace celular. Procesar en cada intersección y enviar solo datos derivados es la propuesta de Ranka y otros [AA, p. 1].
+- **Cumple la ley sin forzarla.** La Ley 2602 de la Ciudad pide intervención mínima [X, art. 2]. Si de la esquina solo salen conteos y eventos, y el video llega al centro únicamente cuando un operador lo pide, la intromisión es la menor posible para la finalidad. **Inferencia.**
+- **Lo que hizo el semáforo se reconstruye sin video.** El registro de fases, planes y pedidos de prioridad, con la hora GPS de TOL-2, dice qué luz mostraba cada semáforo en cada instante. Si un juez pide video al día siguiente y el clip no se preservó, ese video saldría del sistema de cámaras de seguridad de la Ciudad, que es otro sistema. **Inferencia.**
+
+### Cómo funciona el video a pedido
+
+**Inferencia y conocimiento general.**
+
+1. El operador elige una cámara en su consola. El centro publica por MQTT la orden de abrir el video de esa cámara.
+2. La esquina abre una conexión cifrada hacia un servicio de video del centro y envía un flujo de baja resolución. La esquina nunca acepta conexiones entrantes: el firewall de la [decisión 6](#decisión-6-red-de-campo) solo deja pasar conexiones que abre la esquina.
+3. El flujo se corta cuando el operador cierra la consola o cuando vence un tiempo máximo.
+4. Para un clip, el operador pide un rango de minutos que todavía esté en el búfer, o la esquina lo preserva sola al detectar un incidente. La esquina sube el clip a un almacenamiento del centro.
+
+### Consecuencias
+
+- **Ley 2602.** Los clips se destruyen a los 60 días corridos, salvo que estén vinculados a una infracción, una investigación o un procedimiento abierto [X, art. 9]. Solo los ven los funcionarios designados, y no se ceden ni se copian [X, art. 8]. No se capta audio [X, art. 4]. Hace falta un registro de cámaras, carteles en la vía pública y publicar las ubicaciones en la web de la Ciudad [X, arts. 11 y 12]. El inventario de equipos del sistema puede cumplir el registro.
+- **Hardware del gabinete.** Cada esquina suma una computadora capaz de analizar video, que tiene que soportar el calor del gabinete en verano. Son unos 3.900 equipos más para mantener.
+- **Actualización de modelos.** Los modelos de análisis de video se despliegan por tandas, con el mismo mecanismo que el software de los controladores (MAN-3, CON-3).
+- **Red de campo.** El firewall suma el video a pedido y la subida de clips. Un flujo de baja resolución entra en el enlace celular: **supuesto a validar**.
+
+### Qué queda pendiente
+
+1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*.
+2. **Duración del búfer.** Los 15 minutos son un supuesto: dependen de cuánto tarda hoy en llegar un aviso al centro.
+3. **Detección automática de incidentes.** Qué cuenta como incidente y qué tasa de falsas alarmas se tolera. Una falsa alarma solo preserva un clip de más.
 
 ## Datos sobre el tamaño de la ciudad
 
@@ -151,12 +197,11 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 7 | Cámaras | Si el video se procesa en la esquina o viaja al centro. El árbol ya supone que se procesa en la esquina. La decisión 6 usa el celular como enlace principal donde no hay fibra, y eso solo alcanza sin video crudo | PER-3, no riesgo de escalabilidad |
 | 8 | Prioridad de emergencias | Cómo pide paso el vehículo. PER-1 y PER-2 suponen un mecanismo híbrido, local y central. Regla de desempate. Hay una postura al 7/12 en la [decisión 5](#cómo-pide-paso-el-vehículo-sin-el-centro) | PER-1, PER-2, SEG-4, SEG-7 |
 | 9 | Fuente de hora y energía | Cómo mantiene la hora cada esquina sin el centro y sin energía de red. Si todas las esquinas llevan batería o solo las críticas: hoy en CABA solo los cruces críticos tienen UPS ([P, p. 14] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)) | TOL-2, TOL-6 |
 | 10 | Algoritmo adaptativo | Diseño propio o producto existente. SCATS y SCOOT son propietarios | MAN-1, PER-3 |
 | 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1] | DIS-1, DIS-2 |
-| 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6 | Todos |
+| 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6, y el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7 | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
