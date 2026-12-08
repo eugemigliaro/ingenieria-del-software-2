@@ -255,6 +255,34 @@ Todo este apartado es **inferencia**.
 4. **La decisión 8 también depende de la hora.** La esquina descarta los pedidos de más de un segundo comparando su hora con la del vehículo, que también sale del GPS.
 5. **En CABA los cortes son frecuentes y masivos.** Un corte por zona apaga decenas o cientos de esquinas a la vez, y hoy solo las críticas tienen respaldo.
 
+## Algoritmo adaptativo
+
+Verificación del 7/12 para la pregunta 10 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Alternativas abiertas a SCATS y SCOOT
+
+- **Max-pressure.** Es un controlador descentralizado. En cada intersección usa solo información local, y en teoría maximiza el caudal de la red mientras la demanda esté dentro de ciertos límites. No necesita conocer la demanda media ni la futura, pero sí la proporción de giros y el flujo de saturación de cada movimiento. [AO] Lo propuso Varaiya en 2013. (resumen)
+- **SURTRAC.** Desarrollado en la Universidad Carnegie Mellon, funciona totalmente descentralizado. Cada intersección calcula su propio programa a partir de los vehículos que le llegan, y la coordinación surge de enviar a las vecinas de aguas abajo los flujos que les va a mandar. En un piloto de nueve intersecciones en Pittsburgh, mejoró todas las métricas medidas entre un 20 % y un 40 % frente a planes coordinados y actuados optimizados fuera de línea. [AP] Es un piloto chico, medido con recorridos de prueba antes y después.
+- **Método de Webster. Conocimiento general:** es la fórmula clásica para el ciclo óptimo de una intersección aislada. Reparte el verde en proporción a la demanda crítica de cada fase, y pierde precisión cerca de la saturación.
+
+### Qué recomienda la FHWA
+
+Los documentos modelo de la FHWA para sistemas centrales de semáforos definen un sistema adaptativo como uno que modifica algunos o todos sus parámetros de tiempos. También proponen dos requisitos: que el sistema le devuelva el control a la operación local, que sigue su propio horario, y que funcione de forma no adaptativa si falla el equipamiento adaptativo. [AN]
+
+### Cómo se prueba un algoritmo
+
+- **SUMO** es un simulador microscópico de tránsito. Admite semáforos de tiempos fijos, actuados por intervalos entre vehículos o por demora acumulada, y con la lógica de fases NEMA. Desde un programa externo, mediante su interfaz TraCI, se puede fijar la fase, cambiar la duración restante o cargar un plan completo. [AQ] Es *open source*, con licencia EPL 2.0. (resumen)
+- **La materia.** Los *feature flags* permiten lanzamientos graduales, y CI/CD reduce el *lead time* de despliegue. [CL04-A, p. 5]; [CL11-INT, p. 14]
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **La estructura de dos niveles ya está decidida.** La esquina hace el control táctico: actuado, prioridad y seguridad. El centro, el estratégico: ciclo, reparto y desfase por zona. Es lo que hacen SCATS y SCOOT, y lo que pide la FHWA como respaldo.
+2. **Lo descentralizado choca con la decisión 6.** Max-pressure y SURTRAC necesitan datos de las vecinas, y las esquinas no se hablan entre sí. Esos datos tendrían que pasar por el centro, o habría que reabrir la segmentación.
+3. **El algoritmo se puede cambiar si queda detrás de una interfaz.** Si el centro solo publica parámetros por zona, un algoritmo propio puede reemplazarse más adelante por otro, como max-pressure, sin tocar la ingesta ni los controladores (MAN-1).
+4. **SUMO cubre la táctica de prueba de MAN-1.** Es la que el árbol dejó en «Lo que quedó fuera», como testeabilidad.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -311,5 +339,10 @@ Consultadas el 7/12/2026:
 - **[AK]** Antonio Rossi, «Cortes de luz: qué zonas de Capital Federal y el conurbano sufrirán más este verano», iProfesional, 20/10/2025, sobre la auditoría semestral 57 del ENRE: <https://www.iprofesional.com/negocios/439934-cortes-de-luz-que-zonas-de-capital-federal-y-el-conurbano-sufriran-mas-este-verano>
 - **[AL]** Chequeado, «Cortes de luz: más de 3 millones de usuarios de AMBA afectados por una falla en una subestación de Edenor», 15/1/2026: <https://chequeado.com/el-explicador/cortes-de-luz-mas-de-3-millones-de-usuarios-de-amba-afectados-por-una-falla-en-una-subestacion-de-edenor/>
 - **[AM]** USDOT, ITS Knowledge Resources, registro 2017-SC00383, sobre relojes GPS en semáforos del programa PASS: <https://www.itskrs.its.dot.gov/2017-sc00383> (rechazó la lectura; se usó el resumen de búsqueda)
+
+- **[AN]** FHWA, «Model Systems Engineering Documents for Central Traffic Signal Systems», FHWA-HOP-19-019, apéndice A: <https://ops.fhwa.dot.gov/publications/fhwahop19019/appa.htm>
+- **[AO]** A. Kouvelas, J. Lioris, S. A. Fayazi y P. Varaiya, «Max-pressure Controller for Stabilizing the Queues in Signalized Arterial Networks», presentado al TRB Annual Meeting 2014: <https://connected-corridors.berkeley.edu/sites/default/files/Max-Pressure%20Controller%20for%20Stabilizing%20Queues%20in%20Signalized%20Arterial%20Networks.pdf>
+- **[AP]** S. F. Smith, G. J. Barlow, X.-F. Xie y Z. B. Rubinstein, «SURTRAC: Scalable Urban Traffic Control», TRB 2013 Annual Meeting: <https://publications.ri.cmu.edu/storage/publications/pub_files/2013/1/13-0315.pdf>
+- **[AQ]** Documentación de Eclipse SUMO, «Traffic Lights»: <https://sumo.dlr.de/docs/Simulation/Traffic_Lights.html>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

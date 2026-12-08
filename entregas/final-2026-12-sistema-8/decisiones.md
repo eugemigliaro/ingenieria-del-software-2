@@ -17,6 +17,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. Llega al centro solo cuando un operador lo pide. La esquina guarda los últimos minutos y preserva un clip ante un incidente o a pedido | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
 | 8 | Prioridad de emergencias | El vehículo pide paso por radio con GPS en una banda libre, con un mensaje firmado con un certificado corto. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | 5,9 GHz no está atribuida a transporte inteligente en Argentina; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias) |
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
+| 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -113,6 +114,8 @@ Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](ar
 | TOL-2 | Surge de la decisión 9. Sin el centro, las ondas verdes se mantienen sin límite de tiempo, con la hora satelital. Si además falta la señal satelital, el reloj local sostiene un desfasaje de menos de 1 s entre esquinas vecinas durante al menos 24 h |
 | TOL-6 | Surge de la decisión 9. La autonomía es de 4 a 6 h en las esquinas críticas y de 2 h en el resto. Al volver la energía, la esquina completa su secuencia de arranque antes de atender un pedido de prioridad |
 | SEG nuevo | Surge de la decisión 9. Alguien falsifica la señal satelital en una zona. Cada esquina detecta el salto de hora o la diferencia con la hora del centro, pasa a su reloj local y avisa al centro |
+| PER-3 | Surge de la decisión 10. Se detecta una congestión en una zona. El centro empieza a corregir el reparto y el desfase desde el ciclo siguiente, con ajustes de pocos segundos por ciclo, sin saltos bruscos |
+| MAN-1 | Surge de la decisión 10. Antes de su aprobación, el algoritmo nuevo pasa por el simulador con datos grabados y por el modo sombra. Después se activa zona por zona, y si las métricas empeoran se vuelve atrás sin desplegar nada |
 
 ## Decisión 6: red de campo
 
@@ -258,6 +261,42 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 2. **Vista física.** Sumar al gabinete el receptor satelital y las baterías, y la autonomía de los nodos de agregación.
 3. **Tabla de criticidad.** Confirmar qué criterios usa la Ciudad. El manual la menciona, pero no la describe [P, p. 32].
 
+## Decisión 10: algoritmo adaptativo
+
+El grupo la decidió el 7/12, después de verificar las fuentes. Los datos están en la sección [Algoritmo adaptativo](investigacion-scats-y-scoot.md#algoritmo-adaptativo) de la investigación, y las letras entre corchetes remiten a su lista de fuentes.
+
+### Qué se decidió
+
+La estructura de dos niveles ya venía de la decisión 5. La esquina hace el control táctico: extiende, corta o saltea fases con sus bucles, atiende la prioridad y aplica las reglas de seguridad. El centro hace el control estratégico: fija el ciclo, el reparto del verde y el desfase de cada zona y de cada corredor. Esta decisión define el nivel estratégico.
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Quién pone el algoritmo | El equipo lo implementa con métodos publicados: Webster como punto de partida para el ciclo y el reparto, y ajustes por zona y por corredor. Queda detrás de una interfaz: recibe conteos agregados, ya validados por SEG-8, y publica parámetros por zona. Así se puede reemplazar, por ejemplo por max-pressure, sin tocar la ingesta ni los controladores | Licenciar SCATS o SCOOT: son propietarios [A]; [F], traen sus propios protocolos y controladores, en contra de las decisiones 6 y 7, y atan la ciudad a un proveedor. Descentralizado, como max-pressure [AO] o SURTRAC [AP]: necesita datos de las vecinas, que tendrían que pasar por el centro o reabrir la decisión 6, y no garantiza las ondas verdes de las avenidas |
+| Ritmo (PER-3) | Ajustes chicos y frecuentes, como SCOOT: el reparto cambia de a pocos segundos por ciclo, el desfase una vez por ciclo y el ciclo cada pocos minutos [E] | Reemplazar el plan completo: los saltos bruscos chocan con la transición gradual de TOL-3. Elegir entre planes guardados: menos adaptativo de lo que pide la consigna |
+| Validación (MAN-1) | Primero, el simulador SUMO con datos grabados de la ciudad [AQ]. Segundo, el modo sombra: el algoritmo nuevo calcula pero no aplica, y sus planes se comparan con los vigentes. Tercero, se activa zona por zona con un *feature flag*, y si las métricas empeoran se vuelve atrás | Pasar del simulador a una zona piloto sin modo sombra. Probar directo en una zona real, sin simulador |
+
+### Por qué
+
+- **Un algoritmo propio mantiene coherentes las decisiones anteriores.** El centro publica parámetros por MQTT con el formato de la Ciudad (decisión 6), y la esquina corre software propio (decisión 7). Un producto propietario traería su propia lógica de esquina y su protocolo. **Inferencia.**
+- **La interfaz convierte la elección en reversible.** Si después se quiere un algoritmo descentralizado, alcanza con implementar la misma interfaz y pasarlo por la misma validación. Es lo que pide MAN-1.
+- **Lo descentralizado choca con la segmentación.** Max-pressure y SURTRAC necesitan datos de las esquinas vecinas [AO]; [AP], y la decisión 6 no deja que se hablen entre sí. Además, el objetivo de la consigna es descongestionar las avenidas principales [FINAL-2026-12-1, p. 3], y para eso hace falta coordinar corredores enteros. **Inferencia.**
+- **Ajustes chicos, como los sistemas reales.** SCOOT corrige de a pocos segundos [E], y un cambio brusco de plan es justo lo que TOL-3 quiere evitar.
+- **La validación en tres pasos es la práctica de la materia.** Los *feature flags* permiten lanzamientos graduales [CL04-A, p. 5]. El modo sombra mide el algoritmo con tránsito real sin que los conductores sufran sus errores. **Inferencia.**
+- **El respaldo coincide con lo que pide la FHWA.** Si el algoritmo falla o se desactiva, cada esquina sigue con los últimos parámetros y después con su horario local, como piden los documentos modelo de la FHWA [AN].
+
+### Consecuencias
+
+- **Historial de conteos.** Para simular con datos grabados y para comparar en modo sombra hay que guardar los conteos por acceso. La clase propone bases por columnas para telemetría [CL11-P, p. 24]; la elección concreta queda para la pregunta 12.
+- **Métricas de comparación.** Tiempo de viaje, demora, detenciones y largo de cola, medidas con bucles, cámaras y reportes de navegación. Son las mismas que usó la evaluación de SURTRAC [AP].
+- **Zonas lógicas.** Como las zonas viven en el centro (decisión 5), un corredor que cruza varias zonas se coordina sin fronteras físicas, y el *feature flag* se puede aplicar por zona o por corredor.
+- **Capacidad del centro.** En modo sombra corren dos algoritmos a la vez. Con unos 3.900 cruces es poco cómputo. **Inferencia.**
+
+### Qué queda pendiente
+
+1. **Interfaz del algoritmo.** Definir qué entra (conteos por acceso, estado de los detectores) y qué sale (ciclo, reparto y desfase por zona). Puede ir como UML en los puntos críticos.
+2. **Umbrales de vuelta atrás.** Qué empeoramiento en qué métrica desactiva un algoritmo en una zona.
+3. **Red de SUMO.** Cómo se arma el modelo de CABA, por ejemplo a partir de OpenStreetMap, y cómo se calibra con los conteos.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -274,7 +313,6 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 10 | Algoritmo adaptativo | Diseño propio o producto existente. SCATS y SCOOT son propietarios | MAN-1, PER-3 |
 | 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1]. Incluye dónde vive la autoridad certificante de la decisión 8, separada del centro, y qué disponibilidad necesita | DIS-1, DIS-2 |
 | 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6, y el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7 | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
