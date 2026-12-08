@@ -201,6 +201,16 @@ Verificación del 7/12 para la pregunta 8 del [registro de decisiones](decisione
 - **En Argentina, la banda de 5,850 a 5,925 GHz no aparece atribuida a transporte inteligente.** No se encontró ninguna resolución de ENACOM que lo haga. (resumen) Las bandas de uso compartido, que no requieren licencia, incluyen 915 a 928 MHz y 2.400 a 2.483,5 MHz, y llegan hasta 5.850 MHz. [AE]
 - **En Estados Unidos, la FCC dejó el tramo superior de esa banda, de 5,895 a 5,925 GHz, para C-V2X.** [AF, párr. 2] Les dio a los equipos DSRC dos años para dejar de operar, contados desde la publicación de la orden de noviembre de 2024. [AF, párr. 60] No impuso un estándar técnico. [AF, párr. 14]
 
+### V2X en Buenos Aires
+
+Agregado el 8/12. Las dos notas se leyeron completas.
+
+- **Hay una prueba de V2X en la calle.** Kapsch TrafficCom anunció el 17/9/2026 una prueba de concepto en la Ciudad. Los dispositivos de vía usan 5,9 GHz, y las unidades de a bordo, 5,9 GHz, LTE y Bluetooth. Una plataforma central monitorea, configura y controla las unidades de vía. [AV]
+- **Qué se prueba.** Alertas por obras o cierres de carriles, vehículos detenidos y condiciones peligrosas. El plan incluye casos de prioridad semafórica basados en franjas horarias o en condiciones definidas desde la plataforma central, y una etapa futura con datos de flotas y de transporte público. [AV]
+- **Qué no dice.** Ninguna de las dos notas dice qué variante de radio usa la prueba, en qué calles se hace, cuántos equipos participan ni con qué autorización se usa la banda. [AV]; [AW] Kapsch la presenta como la primera en un entorno urbano real de América Latina; esa afirmación es de la empresa y no tiene verificación independiente. [AW]
+- **Contexto.** El 28/10/2026, el ministro de Movilidad e Infraestructura porteño recibió a un responsable de ASFINAG, la empresa estatal austríaca de autopistas, que opera sistemas de este tipo. No se anunció ningún convenio, contrato ni inversión. [AW]
+- **Europa.** Según la nota, la Unión Europea desarrolló especificaciones comunes para que estos servicios sean interoperables y no dependan de un único fabricante. [AW]
+
 ### Seguridad de los mensajes
 
 En el esquema habitual de V2X, cada vehículo tiene un certificado de largo plazo y certificados de corta duración, firma cada mensaje y el receptor verifica la firma antes de usarlo. Las credenciales de un vehículo que se porta mal se revocan con una lista de revocación. [AH] Una firma válida prueba quién envió el mensaje, no que su contenido sea cierto: un atacante con credenciales válidas puede enviar información falsa autenticada. [AH] Los certificados de corta duración son seudónimos que existen para proteger la privacidad de los conductores. [AH]
@@ -216,11 +226,12 @@ El manual federal de dispositivos de control de tránsito de Estados Unidos (MUT
 
 Todo este apartado es **inferencia**.
 
-1. **La postura del 7/12 no puede depender de 5,9 GHz.** Usar esa banda exigiría una atribución que ENACOM no hizo. Lo disponible sin licencia son las mismas bandas que usan los sistemas comerciales con GPS: 900 MHz y 2,4 GHz [AD]; [AE].
+1. **La postura del 7/12 no puede depender de 5,9 GHz.** Usar esa banda exigiría una atribución que ENACOM no hizo. Lo disponible sin licencia son las mismas bandas que usan los sistemas comerciales con GPS: 900 MHz y 2,4 GHz [AD]; [AE]. **Revisado el 8/12:** la prueba de Kapsch muestra que la banda se usa, al menos, de forma experimental [AV]. La [decisión 8](decisiones.md#decisión-8-prioridad-de-emergencias) pasó a V2X en 5,9 GHz, dejó la banda libre como plan alternativo y registró la falta de atribución como riesgo.
 2. **La seguridad tiene que estar en el mensaje, no en la radio.** Si el pedido va firmado de punta a punta, se puede cambiar de radio, por ejemplo a C-V2X si algún día se atribuye la banda, sin rediseñar la verificación.
 3. **Los vehículos de emergencia no necesitan seudónimos.** Son vehículos públicos en servicio, así que alcanza con un certificado corto por vehículo. Es más simple que el esquema de V2X para autos particulares [AH].
 4. **El código fijo de los sistemas comerciales no alcanza para SEG-4.** Un código de agencia, clase y vehículo, sin firma ni hora, se puede grabar y repetir.
 5. **SEG-3 es más estricto que la norma estadounidense,** y eso tiene un costo. Respetar el despeje peatonal alarga la transición, y con ella la distancia a la que la esquina tiene que detectar al vehículo.
+6. **La prueba de Kapsch no demuestra el caso de PER-1.** Su prioridad semafórica se define desde la plataforma central [AV]. PER-1 necesita que la esquina resuelva sola, con el centro caído.
 
 ## Hora y energía
 
@@ -389,5 +400,10 @@ Consultadas el 7/12/2026:
 - **[AS]** AWS, «Available Local Zones»: <https://docs.aws.amazon.com/local-zones/latest/ug/available-local-zones.html>
 - **[AT]** Diego Cabot, «Cortes y polémica: por qué Edesur se convirtió en la oveja negra de las eléctricas», La Nación, 19/2/2023: <https://www.lanacion.com.ar/economia/cortes-y-polemica-por-que-edesur-se-convirtio-en-la-oveja-negra-de-las-electricas-nid18022023/>
 - **[AU]** La Nación, «Cortes de luz en Chacarita, Palermo y Colegiales: semáforos apagados, un choque y críticas por los aumentos», 7/3/2025: <https://www.lanacion.com.ar/sociedad/cortes-de-luz-en-chacarita-palermo-y-colegiales-semaforos-apagados-un-choque-y-criticas-por-los-nid07032025/>
+
+Consultadas el 8/12/2026:
+
+- **[AV]** Kapsch TrafficCom, «Kapsch lleva la tecnología V2X a las calles de Buenos Aires en una prueba pionera», nota de prensa, 17/9/2026: <https://www.kapsch.net/es/prensa/notas/ktc-20260917-es>
+- **[AW]** Tageblatt, «Buenos Aires: cómo es el modelo austríaco de tránsito inteligente que analizan implementar en la Ciudad», 3/11/2026: <https://tageblatt.com.ar/buenos-aires-modelo-austriaco-transito-inteligente-analizan-implementar/>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
