@@ -16,6 +16,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 6 | Red de campo | Se usa la red de tránsito que ya tiene la Ciudad, con doble salida por zona donde hay fibra y un módem celular en cada gabinete. Las esquinas solo hablan con el centro. El protocolo es MQTT 5 sobre TLS, con un certificado por equipo, y hay adaptadores en el centro para los controladores viejos | La red ya existe y se renueva con su propio contrato; el celular evita que un corte de fibra deje al centro a ciegas; la segmentación acota SEG-5; ningún estándar del sector es abierto y usado en la región | [Decisión 6](#decisión-6-red-de-campo); falta la vista física |
 | 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. Llega al centro solo cuando un operador lo pide. La esquina guarda los últimos minutos y preserva un clip ante un incidente o a pedido | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
 | 8 | Prioridad de emergencias | El vehículo pide paso por radio con GPS en una banda libre, con un mensaje firmado con un certificado corto. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | 5,9 GHz no está atribuida a transporte inteligente en Argentina; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias) |
+| 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -109,6 +110,9 @@ Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](ar
 | SEG-3 | Surge de la decisión 8. Reemplazar «respeta el verde mínimo peatonal» por: la transición puede cortar el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo |
 | SEG-7 | Surge de la decisión 8. Fijar la regla: ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos van en un nivel inferior y siempre ceden |
 | PER-1 | Surge de la decisión 8. La distancia mínima de detección es de unos 580 m en una avenida ancha |
+| TOL-2 | Surge de la decisión 9. Sin el centro, las ondas verdes se mantienen sin límite de tiempo, con la hora satelital. Si además falta la señal satelital, el reloj local sostiene un desfasaje de menos de 1 s entre esquinas vecinas durante al menos 24 h |
+| TOL-6 | Surge de la decisión 9. La autonomía es de 4 a 6 h en las esquinas críticas y de 2 h en el resto. Al volver la energía, la esquina completa su secuencia de arranque antes de atender un pedido de prioridad |
+| SEG nuevo | Surge de la decisión 9. Alguien falsifica la señal satelital en una zona. Cada esquina detecta el salto de hora o la diferencia con la hora del centro, pasa a su reloj local y avisa al centro |
 
 ## Decisión 6: red de campo
 
@@ -221,6 +225,39 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 2. **Despeje peatonal en CABA.** Los 15 s son un supuesto: dependen del ancho de las avenidas y de la velocidad de cruce que use la Ciudad.
 3. **Tiempo máximo de prioridad por vehículo** en una misma esquina.
 
+## Decisión 9: hora y energía
+
+El grupo la decidió el 7/12, después de verificar las fuentes. Los datos están en la sección [Hora y energía](investigacion-scats-y-scoot.md#hora-y-energía) de la investigación, y las letras entre corchetes remiten a su lista de fuentes.
+
+### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Hora (TOL-2) | Cada gabinete tiene un receptor satelital de varias constelaciones, con la antena arriba del poste y un diagrama que bloquea lo que llega desde el horizonte. Un oscilador compensado en temperatura (TCXO) sostiene la hora si falta la señal. Mientras hay conexión, la esquina compara la hora satelital con la del centro | Solo la hora del centro y un reloj local: si la esquina se reinicia durante un corte de luz y sin el centro, arranca sin hora. Frecuencia de la red eléctrica: desaparece justo en los cortes de TOL-6 |
+| Energía (TOL-6) | Todas las esquinas llevan batería. Las críticas, según la tabla de criticidad que ya usa la Ciudad [P, p. 32], tienen de 4 a 6 h de autonomía; el resto, 2 h. Con batería, la esquina apaga el análisis de video y mantiene el controlador, las lámparas, el receptor de prioridad, el receptor satelital y el módem | Todas con 2 h: las esquinas críticas quedarían igual de cubiertas que el resto. Solo las críticas, como hoy: un corte por zona apaga decenas de esquinas y obliga a mandar agentes |
+
+### Por qué
+
+- **El GPS cubre los dos casos difíciles a la vez.** Da la hora sin el centro y sin la red eléctrica. Así TOL-2 deja de depender del centro, y una esquina que se reinicia después de un corte recupera la hora sola. **Inferencia.**
+- **Es la misma hora que la del vehículo.** La esquina descarta los pedidos de prioridad de más de un segundo comparando su hora con la del vehículo, que también sale del GPS (decisión 8).
+- **Dos fuentes y un reloj local, como recomienda el DHS.** Las prácticas para usos críticos piden un reloj que sostenga la hora si falta la señal, fuentes distintas para detectar manipulaciones y antenas que bloqueen lo que llega desde el suelo. [AI, pp. 13-14] Un TCXO deriva menos de 0,1 s por día, frente a 1,7 s de un cuarzo común (**conocimiento general**).
+- **En CABA los cortes son frecuentes y masivos.** Cada usuario de Edesur estuvo en promedio 7,37 h sin luz en un semestre [AK], y un solo corte dejó sin luz a unos 923.000 usuarios del AMBA [AL]. Hoy solo los cruces críticos tienen UPS [P, p. 14].
+- **La autonomía según criticidad gasta las baterías donde más rinden.** En las esquinas críticas una esquina apagada es más peligrosa, y hoy son las que necesitan agentes. Las 4 a 6 h son el rango habitual con lámparas LED [AJ]. **Inferencia.**
+
+### Consecuencias
+
+- **Detección de falsificaciones.** Si la hora satelital salta o se aleja de la del centro más allá de un umbral, la esquina deja de usarla, sigue con su reloj local y avisa al centro. Sin el centro, solo puede detectar los saltos.
+- **Arranque después de un corte.** La esquina completa su secuencia de arranque antes de atender un pedido de prioridad, una de las opciones que da el MUTCD [AG, p. 709].
+- **Lámparas LED.** El manual de Texas exige que la intersección sea LED para tener respaldo de batería [AJ]. Queda como supuesto que los semáforos de CABA ya lo son.
+- **Nodos de agregación.** Sus UPS de la decisión 6 tienen que durar al menos lo mismo que las esquinas críticas, de 4 a 6 h, para que esas esquinas no pierdan la conexión. **Inferencia.**
+- **Gabinete.** Cada esquina suma un receptor satelital con su antena, un TCXO y un banco de baterías dimensionado según su criticidad.
+
+### Qué queda pendiente
+
+1. **Umbral de falsificación.** Cuánta diferencia entre la hora satelital y la del centro dispara la alarma.
+2. **Vista física.** Sumar al gabinete el receptor satelital y las baterías, y la autonomía de los nodos de agregación.
+3. **Tabla de criticidad.** Confirmar qué criterios usa la Ciudad. El manual la menciona, pero no la describe [P, p. 32].
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -237,7 +274,6 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 9 | Fuente de hora y energía | Cómo mantiene la hora cada esquina sin el centro y sin energía de red. Si todas las esquinas llevan batería o solo las críticas: hoy en CABA solo los cruces críticos tienen UPS ([P, p. 14] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)) | TOL-2, TOL-6 |
 | 10 | Algoritmo adaptativo | Diseño propio o producto existente. SCATS y SCOOT son propietarios | MAN-1, PER-3 |
 | 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1]. Incluye dónde vive la autoridad certificante de la decisión 8, separada del centro, y qué disponibilidad necesita | DIS-1, DIS-2 |
 | 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6, y el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7 | Todos |
@@ -249,7 +285,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 - Fuentes públicas para los datos de CABA.
 - Las fuentes de la investigación marcadas con «(resumen)».
 - Los umbrales numéricos del árbol, que son supuestos del grupo.
-- La regla de desempate de SEG-7 y la autonomía de batería de TOL-6.
+- Si los semáforos de CABA ya son LED, que es la condición para el respaldo de batería ([AJ] de la [investigación](investigacion-scats-y-scoot.md#hora-y-energía)).
 - Qué medio usa hoy cada cruce de CABA y si la fibra de tránsito tiene forma de anillo. La nota de la licitación no lo dice ([O] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)); el pliego de la Licitación Pública 10241-0044-LPU26 podría decirlo.
 - La oferta de APN privado de los operadores distintos de Claro.
 - Que ninguna resolución de ENACOM atribuya 5,850 a 5,925 GHz a transporte inteligente. Habría que leer el Cuadro de Atribución de Bandas de Frecuencias vigente ([AE] de la [investigación](investigacion-scats-y-scoot.md#prioridad-de-emergencia)).

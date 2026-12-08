@@ -222,6 +222,39 @@ Todo este apartado es **inferencia**.
 4. **El código fijo de los sistemas comerciales no alcanza para SEG-4.** Un código de agencia, clase y vehículo, sin firma ni hora, se puede grabar y repetir.
 5. **SEG-3 es más estricto que la norma estadounidense,** y eso tiene un costo. Respetar el despeje peatonal alarga la transición, y con ella la distancia a la que la esquina tiene que detectar al vehículo.
 
+## Hora y energía
+
+Verificación del 7/12 para la pregunta 9 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Hora de cada esquina
+
+- **Relojes GPS en controladores.** Un programa del Área de la Bahía de San Francisco instaló relojes GPS en 50 semáforos, para que los controladores sincronizaran sus relojes y cambiaran de plan al mismo tiempo. (resumen) [AM] Otras fuentes de hora conocidas son la frecuencia de la red eléctrica y la corrección periódica desde el nivel regional, en SCATS. [H]; [C]
+- **El reloj por satélite tiene amenazas propias.** El Departamento de Seguridad Nacional de Estados Unidos recomienda cuatro prácticas para los usos críticos de esa hora. [AI, pp. 13-14]
+  - Tener una capacidad de *holdover*: un reloj local que sostenga la hora mientras falta la señal.
+  - Combinar fuentes distintas, para sobrevivir a la falla de cualquiera de ellas y detectar manipulaciones.
+  - Usar señales modernas y varias frecuencias, que resisten mejor la interferencia y la falsificación (*spoofing*).
+  - Usar antenas que bloqueen lo que llega desde el horizonte, porque la interferencia y la falsificación suelen emitirse desde el suelo.
+- **Deriva de un reloj local. Conocimiento general:** un cristal de cuarzo común tiene una tolerancia del orden de ±20 ppm, unos 1,7 s por día. Un oscilador compensado en temperatura (TCXO) ronda ±1 ppm, menos de 0,1 s por día.
+
+### Energía
+
+- **Respaldo de batería en semáforos.** Según el manual de semáforos de Texas, una intersección con lámparas LED consume de 400 a 600 W y cuatro baterías de 12 V la sostienen de cuatro a seis horas. Para tener respaldo, la intersección tiene que ser LED. [AJ]
+- **Arranque después de un corte.** Si una esquina vuelve de un corte y recibe un pedido de prioridad, el MUTCD recomienda evitar indicaciones que confundan. Una de las opciones es completar la secuencia normal de arranque antes de atender el pedido. [AG, p. 709]
+- **Cortes de luz en CABA.**
+  - Una auditoría del ENRE midió que, entre septiembre de 2024 y febrero de 2025, cada usuario de Edesur estuvo en promedio 7,37 h sin luz, contra una meta de 3,81 h. Las comunas 9, 7, 4 y 8 son las de más horas de corte. [AK]
+  - El 15/1/2026, una falla en una subestación dejó sin luz a unos 923.000 usuarios del AMBA, entre ellos barrios del norte de la Ciudad. [AL]
+- **Hoy solo los cruces críticos tienen UPS** [P, p. 14], y que más del 20 % de los semáforos quede sin conexión se trata como un posible corte de luz [P, p. 38].
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **Con un reloj GPS, TOL-2 deja de depender del centro.** El GPS da la hora sin el centro y sin la red eléctrica. Las 24 h de TOL-2 pasan a medir otra cosa: cuánto aguanta el reloj local si falta la señal satelital.
+2. **La frecuencia de la red no sirve.** Desaparece justo en el corte de luz de TOL-6.
+3. **La hora del centro sirve como segunda fuente.** Mientras hay conexión, la diferencia entre la hora satelital y la del centro delata una falsificación. Es la combinación de fuentes que recomienda el DHS [AI, p. 13].
+4. **La decisión 8 también depende de la hora.** La esquina descarta los pedidos de más de un segundo comparando su hora con la del vehículo, que también sale del GPS.
+5. **En CABA los cortes son frecuentes y masivos.** Un corte por zona apaga decenas o cientos de esquinas a la vez, y hoy solo las críticas tienen respaldo.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -272,5 +305,11 @@ Consultadas el 7/12/2026:
 - **[AF]** FCC, «Use of the 5.850-5.925 GHz Band», Second Report and Order, FCC 24-123, ET Docket 19-138, 21/11/2024: <https://docs.fcc.gov/public/attachments/FCC-24-123A1.pdf>
 - **[AG]** FHWA, «Manual on Uniform Traffic Control Devices», 11.ª edición, parte 4, diciembre de 2023, secciones 4F.19 y 4F.20: <https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/part4.pdf>
 - **[AH]** M. Khodaei, H. Jin y P. Papadimitratos, «SECMACE: Scalable and Robust Identity and Credential Management Infrastructure in Vehicular Communication Systems», arXiv 1707.05518: <https://arxiv.org/abs/1707.05518>
+
+- **[AI]** DHS Science and Technology Directorate, «Best Practices for Resilient PNT Supporting Critical Infrastructure», septiembre de 2024: <https://dhs.gov/sites/default/files/2025-02/25_0220_st_pnt_best_practices_ci.pdf>
+- **[AJ]** TxDOT, «Traffic Signals Manual», sección 5, «Uninterruptible Power Supply/Battery Back-up (UPS/BBU) System»: <https://www.txdot.gov/manuals/trf/tff/traffic_signal_projects/ups_bbs-i1014036.html>
+- **[AK]** Antonio Rossi, «Cortes de luz: qué zonas de Capital Federal y el conurbano sufrirán más este verano», iProfesional, 20/10/2025, sobre la auditoría semestral 57 del ENRE: <https://www.iprofesional.com/negocios/439934-cortes-de-luz-que-zonas-de-capital-federal-y-el-conurbano-sufriran-mas-este-verano>
+- **[AL]** Chequeado, «Cortes de luz: más de 3 millones de usuarios de AMBA afectados por una falla en una subestación de Edenor», 15/1/2026: <https://chequeado.com/el-explicador/cortes-de-luz-mas-de-3-millones-de-usuarios-de-amba-afectados-por-una-falla-en-una-subestacion-de-edenor/>
+- **[AM]** USDOT, ITS Knowledge Resources, registro 2017-SC00383, sobre relojes GPS en semáforos del programa PASS: <https://www.itskrs.its.dot.gov/2017-sc00383> (rechazó la lectura; se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
