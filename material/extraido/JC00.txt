@@ -1,0 +1,65 @@
+FUENTE: JC00
+TITULO: Comisión del jefe de cátedra, clase 0: objetivos, evaluación y conocimientos previos
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-00-presentacion-de-la-materia.pdf
+PAGINAS: 6
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+ITBA
+
+===== PAGINA 2 =====
+
+Cátedra
+
+Ing. Guido Mogni - gmogni@itba.edu.ar
+
+Ing. Thomas Mizrahi - tmizrahi@itba.edu.ar
+
+Ing. Juan Martín Sotuyo Dodero - jsotuyod@itba.edu.ar - +54 9 11 3684 5544
+
+===== PAGINA 3 =====
+
+Objetivos
+
+●   ¿Qué vieron en Ingeniería de Software 1?
+●   ¿Qué esperan ver en esta materia?
+
+===== PAGINA 4 =====
+
+Objetivos
+
+Responder dos preguntas:
+
+●   ¿Cómo se diseñan sistemas de software?
+●   ¿Qué hace que un diseño sea correcto?
+
+Es una materia práctica. Vamos a analizar casos reales.
+
+Vamos a practicar resolviendo Katas de Arquitectura.
+
+===== PAGINA 5 =====
+
+Evaluación
+
+Responder dos preguntas:
+
+●   Parcial (en aprox 10-11 semanas) – 70%
+     ○   Recuperable
+●   TP (teórico / práctico) – 30%
+●   Final (escrito y oral)
+     ○   Trabajo grupal, deben anotarse e indicar su equipo lo antes posible. Tienen ~1 semana
+         para desarrollarlo.
+     ○   Si alguno se recibe con esta materia, podemos coordinar una mesa presencial ad-hoc.
+
+===== PAGINA 6 =====
+
+Conocimientos Previos
+
+Esta es la materia más holística de la carrera.
+
+Todo conocimiento previo es útil.
+
+●   Correlativas o no
+●   Experiencia Profesional
+

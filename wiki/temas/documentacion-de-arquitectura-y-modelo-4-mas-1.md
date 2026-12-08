@@ -1,16 +1,18 @@
 # Documentación de arquitectura y modelo 4+1
 
-> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuentes: primera mitad de la clase 8 (`CL08-P`, pp. 1–23), el paper de Kruchten (`B01`), indicado en clase como lectura para el hogar y como bibliografía recomendada [CL08-P, p. 5]; [CL08-P, p. 59], y el paper de Robal, Viies y Kruus (`B02`). Las páginas de `B01` y `B02` siguen la numeración del PDF: la página 1 de cada uno es una portada de ResearchGate.
+> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuentes: primera mitad de la clase 8 (`CL08-P`, pp. 1–23), el paper de Kruchten (`B01`), indicado en clase como lectura para el hogar y como bibliografía recomendada [CL08-P, p. 5]; [CL08-P, p. 59], y el paper de Robal, Viies y Kruus (`B02`). Las páginas de `B01` y `B02` siguen la numeración del PDF: la página 1 de cada uno es una portada de ResearchGate. De la comisión del jefe de cátedra se suma la clase 3, `JC03`, que agrega el modelo C4. Ante diferencias prevalece la serie `JC`: es la comisión del jefe de cátedra, que corrige los trabajos prácticos y el final (decisión del usuario del 8/12/2026).
 
 ## Para qué documentar una arquitectura
 
-Una descripción de arquitectura es un conjunto de artefactos que permite a los stakeholders entender, validar y criticar la arquitectura, y proponer mejoras. [CL08-P, p. 2] Debe ayudar a responder preguntas como cuáles son los elementos funcionales principales, cómo interactúan, qué información se maneja, persiste y presenta, qué software y hardware hacen falta, qué capacidades operacionales se prevén y qué ambientes de desarrollo, prueba, soporte y capacitación se necesitan. [CL08-P, p. 3]
+Una descripción de arquitectura es un conjunto de artefactos que permite a los stakeholders entender, validar y criticar la arquitectura, y proponer mejoras. [CL08-P, p. 2] La clase 3 del jefe de cátedra agrega un quinto propósito: que la organización pueda **implementarla**. [JC03, p. 2] Debe ayudar a responder preguntas como cuáles son los elementos funcionales principales, cómo interactúan, qué información se maneja, persiste y presenta, qué software y hardware hacen falta, qué capacidades operacionales se prevén y qué ambientes de desarrollo, prueba, soporte y capacitación se necesitan. [CL08-P, p. 3]; [JC03, p. 3]
 
-Describir una arquitectura implica documentar decisiones sobre código, performance, flujos de datos, estilo y funcionalidad, entre otras. [CL08-P, p. 9] El nivel de detalle debe ser el adecuado —visión general, detalle particular y suficiente para validar y desarrollar—, y conviene evitar una descripción que incluya todo. [CL08-P, p. 4] Kruchten ilustra el problema: un único diagrama de cajas y flechas suele mezclar programas en ejecución, código fuente, computadoras y agrupamientos lógicos, y sus flechas pueden ser dependencias, flujo de control o flujo de datos a la vez. [B01, p. 2] **Inferencia:** separar las preocupaciones en vistas es la respuesta a ese exceso de carga en un solo diagrama.
+Describir una arquitectura implica documentar decisiones sobre código, performance, flujos de datos, estilo y funcionalidad, entre otras. [CL08-P, p. 9]; [JC03, p. 4] El nivel de detalle debe ser el adecuado —visión general, detalle particular y suficiente para validar y desarrollar—, y conviene evitar una descripción que incluya todo. [CL08-P, p. 4]; [JC03, p. 5]
+
+La clase 3 del jefe de cátedra explica por qué. Los artefactos son documentos vivos que deben actualizarse a medida que la arquitectura madura, y cuanto más detalle tienen, más probable es que necesiten cambios constantes. Su extensión atenta contra el foco y hace fácil omitir detalles. **El nivel de detalle correcto es el mínimo necesario**, y usar patrones y prácticas estándar reduce lo que hay que detallar. [JC03, p. 6] Kruchten ilustra el problema: un único diagrama de cajas y flechas suele mezclar programas en ejecución, código fuente, computadoras y agrupamientos lógicos, y sus flechas pueden ser dependencias, flujo de control o flujo de datos a la vez. [B01, p. 2] **Inferencia:** separar las preocupaciones en vistas es la respuesta a ese exceso de carga en un solo diagrama.
 
 ## Vistas, viewpoints y estándares
 
-Existen varios «estándares» para documentar —views and viewpoints, Views and Beyond, el modelo 4+1 e IEEE 1471— y todos se parecen: usan distintas vistas y cada una tiene un foco distinto. [CL08-P, p. 5]
+Existen varios «estándares» para documentar —views and viewpoints, Views and Beyond, el modelo 4+1 e IEEE 1471— y todos se parecen: usan distintas vistas y cada una tiene un foco distinto. [CL08-P, p. 5]; [JC03, p. 7] Las dos series toman el 4+1 como referencia. [JC03, p. 7]
 
 - **View:** representación de la arquitectura hecha con un objetivo y para un grupo de interés. **Viewpoint:** plantilla o «receta» que define cómo construir una vista: notación, elementos incluidos y destinatarios. Ejemplo: el diagrama de clases del sistema de ventas es una vista; «uso UML, muestro clases de dominio, omito infraestructura, destinado a desarrolladores» es el viewpoint. [CL08-P, p. 6]
 - **Views and Beyond:** método práctico que propone tres categorías de vistas —módulo, componente y conector, y asignación— y agrega información más allá de las vistas: escenarios, decisiones arquitectónicas y justificaciones. [CL08-P, p. 7]
@@ -30,17 +32,26 @@ Las decisiones se organizan en cuatro vistas y se ilustran con algunos casos de 
 | Física | ¿Dónde y cómo se ejecuta sobre la infraestructura? | Ingenieros de sistemas | Topología, comunicaciones, escalabilidad, performance, disponibilidad |
 | Escenarios (+1) | ¿Qué comportamientos clave muestran que las demás vistas funcionan juntas? | Usuario final, desarrollador | Comprensibilidad y validación |
 
-Las preguntas provienen de [CL08-P, p. 14], [CL08-P, p. 15] y [CL08-P, p. 16]; los stakeholders y preocupaciones, de [CL08-P, p. 11], [B01, p. 3] y [B01, p. 16].
+Las preguntas provienen de [CL08-P, p. 14], [CL08-P, p. 15] y [CL08-P, p. 16]; los stakeholders y preocupaciones, de [CL08-P, p. 11], [B01, p. 3] y [B01, p. 16]. El diagrama de la clase 3 del jefe de cátedra asigna los mismos stakeholders y preocupaciones, y ubica los escenarios en el centro, superpuestos a las cuatro vistas. [JC03, p. 12]
 
-| Vista | Componentes | Conectores | Contenedores | Diagramas UML indicados en clase |
+La clase 3 del jefe de cátedra resume qué documenta cada vista: [JC03, p. 8]
+
+- **Lógica:** modelo de dominio y modelo de persistencia.
+- **Procesos:** concurrencia y sincronización.
+- **Desarrollo:** organización estática del software en desarrollo y librerías.
+- **Física:** mapeo entre software y hardware, y distribución del hardware.
+
+Cada vista ataca un problema particular, le habla a stakeholders distintos y admite un diagrama distinto. [JC03, p. 9]
+
+| Vista | Componentes | Conectores | Contenedores | Diagramas UML según el jefe de cátedra |
 |---|---|---|---|---|
-| Lógica | Clase | Asociación, herencia, contención | Categoría de clases | Clases; modelo de dominio o DER |
-| Procesos | Tarea | Rendezvous, mensaje, broadcast, RPC | Proceso | Actividad, y según otra diapositiva también secuencia y comunicación |
+| Lógica | Clase | Asociación, herencia, contención | Categoría de clases | Clases; DER |
+| Procesos | Tarea | Rendezvous, mensaje, broadcast, RPC | Proceso | Actividad, secuencia, colaboración/comunicación |
 | Desarrollo | Módulo, subsistema | Dependencia de compilación, cláusulas `with`/`include` | Subsistema (biblioteca) | Paquetes y componentes |
 | Física | Nodo | Medio de comunicación: LAN, WAN, bus | Subsistema físico | Despliegue |
-| Escenarios | Paso, script | — | — | Casos de uso o secuencia |
+| Escenarios | Paso, script | — | — | Casos de uso o secuencia, según la clase 8 |
 
-Los elementos de notación resumen la tabla de Kruchten [B01, p. 15]; [B01, p. 16]. La columna de diagramas combina [CL08-P, p. 10], [CL08-P, p. 12], [CL08-P, p. 14], [CL08-P, p. 15] y [CL08-P, p. 16]. **Advertencia:** la asignación de diagramas de secuencia y comunicación no es uniforme entre fuentes; ver [Dudas y conflictos](../dudas-y-conflictos.md).
+Los elementos de notación resumen la tabla de Kruchten [B01, p. 15]; [B01, p. 16]. Los diagramas de las cuatro vistas siguen a [JC03, p. 9]; los de escenarios, a [CL08-P, p. 10] y [CL08-P, p. 16]. **Advertencia:** la clase 8 y los apuntes de la clase 2 ubican secuencia y comunicación en la vista lógica en una diapositiva y en la de procesos en otra. Se sigue al jefe de cátedra, que los ubica en procesos. Ver [Dudas y conflictos](../dudas-y-conflictos.md).
 
 ### Vista lógica
 
@@ -60,7 +71,7 @@ Atiende sobre todo requerimientos no funcionales: disponibilidad, confiabilidad 
 
 ### Escenarios: el «+1»
 
-Un conjunto reducido de escenarios importantes —instancias de casos de uso más generales— muestra que los elementos de las cuatro vistas trabajan juntos; para cada escenario se describe un script de interacciones entre objetos y entre procesos. [B01, p. 10] La vista es redundante respecto de las otras —de ahí el «+1»—, pero cumple dos propósitos: **guiar el descubrimiento** de elementos arquitectónicos durante el diseño y **validar e ilustrar** la arquitectura una vez diseñada, como punto de partida de las pruebas del prototipo. [B01, p. 10] En la clase se resume así: usa, por ejemplo, casos de uso, valida la arquitectura y explica cómo interactúan objetos y procesos en un caso típico. [CL08-P, p. 13]
+Un conjunto reducido de escenarios importantes —instancias de casos de uso más generales— muestra que los elementos de las cuatro vistas trabajan juntos; para cada escenario se describe un script de interacciones entre objetos y entre procesos. [B01, p. 10] La vista es redundante respecto de las otras —de ahí el «+1»—, pero cumple dos propósitos: **guiar el descubrimiento** de elementos arquitectónicos durante el diseño y **validar e ilustrar** la arquitectura una vez diseñada, como punto de partida de las pruebas del prototipo. [B01, p. 10] En la clase se resume así: usa, por ejemplo, casos de uso, valida la arquitectura y explica cómo interactúan objetos y procesos en un caso típico. [CL08-P, p. 13]; [JC03, p. 11]
 
 ### Correspondencia entre vistas
 
@@ -71,9 +82,15 @@ Las vistas no son ortogonales: los elementos de una se conectan con los de otras
 - **Procesos → física:** procesos y grupos de procesos se asignan al hardware en distintas configuraciones de prueba o despliegue. [B01, p. 13]
 - **Escenarios:** se relacionan sobre todo con la vista lógica y con la de procesos cuando la interacción involucra más de un hilo de control. [B01, p. 13]
 
+La clase 3 del jefe de cátedra resume las mismas interacciones en tres pares: [JC03, p. 10]
+
+- **Lógica y procesos:** la vista lógica dice qué hacen las clases y la de procesos, con qué nivel de concurrencia.
+- **Lógica y desarrollo:** clases que interactúan entre sí pueden provenir de distintos módulos o librerías.
+- **Procesos y física:** un mismo proceso puede pasar por distintos servidores, algo muy común en la web.
+
 ### Adaptación del modelo
 
-No toda arquitectura necesita las cinco vistas. Puede omitirse la vista física si hay un solo procesador, y la de procesos si hay un solo proceso; en sistemas muy pequeños, la vista lógica y la de desarrollo pueden coincidir. Los escenarios son útiles siempre. [B01, p. 14] La clase agrega que el modelo se adapta a cada caso suprimiendo o combinando vistas y usando distintos diagramas, que la descripción evoluciona junto con la arquitectura y que las vistas, complejas e interrelacionadas, no deben contradecirse. [CL08-P, p. 17]
+No toda arquitectura necesita las cinco vistas. Puede omitirse la vista física si hay un solo procesador, y la de procesos si hay un solo proceso; en sistemas muy pequeños, la vista lógica y la de desarrollo pueden coincidir. Los escenarios son útiles siempre. [B01, p. 14] La clase agrega que el modelo se adapta a cada caso suprimiendo o combinando vistas y usando distintos diagramas, que la descripción evoluciona junto con la arquitectura y que las vistas, complejas e interrelacionadas, no deben contradecirse. [CL08-P, p. 17]; [JC03, p. 13]
 
 ### Proceso iterativo guiado por escenarios
 
@@ -90,6 +107,34 @@ Los escenarios críticos son las funciones más importantes, las de mayor frecue
 El diseño arquitectónico produce dos documentos: el **Software Architecture Document**, organizado según las vistas 4+1, y las **Software Design Guidelines**, que registran las decisiones que deben respetarse para mantener la integridad arquitectónica. [B01, p. 15] El esqueleto propuesto incluye alcance, referencias, arquitectura, objetivos y restricciones arquitectónicas, una sección por cada vista, escenarios, tamaño y performance, calidad y apéndices. [B01, p. 15]; [CL08-P, p. 18]
 
 Otros conjuntos de vistas suelen poder plegarse sobre estas cuatro: una vista de costos y cronograma cabe en la de desarrollo, una de datos en la lógica y una de ejecución en la combinación de procesos y física. [B01, p. 15]
+
+## Modelo C4
+
+Solo la clase 3 del jefe de cátedra desarrolla C4; la serie de la clase 8 no lo trata. C4 surge como alternativa inspirada en el 4+1 y tiene cuatro niveles: *context*, *containers*, *components* y *code*. La idea es armar un «Google Maps» de la aplicación, que permita hacer zoom a través de los cuatro niveles. [JC03, p. 14]
+
+- **Independiente de la notación:** a diferencia de UML, C4 no prescribe formas ni colores. Recomienda cajas simples con rótulo y flechas.
+- **Prioriza la abstracción:** pone el foco en comunicar antes que en la formalidad, con abstracciones comunes: personas, sistemas, contenedores y componentes.
+
+[JC03, p. 14]
+
+| Nivel | Foco | Contenido | Audiencia |
+|---|---|---|---|
+| Contexto | El sistema como caja negra en el centro | Cómo interactúa con sus usuarios y con otros sistemas externos | Stakeholders técnicos y no técnicos: product owners, ejecutivos |
+| Contenedores | Zoom en el sistema para mostrar sus artefactos desplegables | Aplicaciones y almacenamientos: servidores web, bases de datos, apps móviles, microservicios | Equipos técnicos: desarrollo, operaciones y soporte |
+| Componentes | Zoom en un contenedor para mostrar su estructura interna | Grupos de funcionalidad relacionada encapsulados detrás de interfaces bien definidas | Arquitectos y desarrolladores |
+| Código | Zoom en un componente para mostrar su implementación | Típicamente diagramas de clases o DER | Desarrolladores |
+
+[JC03, p. 15]; [JC03, p. 16]; [JC03, p. 17]; [JC03, p. 18]
+
+### C4 y 4+1 juntos
+
+Fiel a la idea de *tailoring*, muchos arquitectos usan hoy un enfoque híbrido: [JC03, p. 19]
+
+- **C4** para la vista estática del proyecto;
+- **vistas de procesos** para documentar las complejidades en tiempo de ejecución;
+- **escenarios** para validar que se cumplen los atributos de calidad.
+
+**Inferencia:** C4 no tiene una vista física propia. Por eso el enfoque híbrido no la reemplaza, y el informe del final la pide aparte. [FINAL-2026-12-1, p. 1] En términos del 4+1, el nivel de contenedores se acerca a la vista de desarrollo y a la física, y el de código a la vista lógica. Ver [Final: informe de arquitectura](../final-informe-de-arquitectura.md).
 
 ## Ejemplos de clase
 
@@ -110,6 +155,7 @@ La clase 2 ya presentaba el 4+1 como la forma en que RUP representa su arquitect
 ## Conexiones
 
 - La vista describe *cómo es* la arquitectura; los [estilos arquitectónicos](estilos-arquitectonicos.md) guían *cómo diseñarla*. [CL08-P, p. 23]; [CL08-P, p. 58]
+- El primer diagrama conceptual de [Attribute Driven Design](arquitectura-y-atributos-de-calidad.md#attribute-driven-design-restricciones-y-drivers) —solo los elementos externos y la versión mínima del sistema— es, en la práctica, un diagrama de contexto C4. [JC02, p. 6]; [JC03, p. 15] **Inferencia.**
 - Los escenarios y drivers conectan el 4+1 con los [atributos de calidad](arquitectura-y-atributos-de-calidad.md).
 - Los escenarios vuelven a aparecer como base de la [evaluación de arquitecturas](evaluacion-de-arquitecturas.md) con ATAM. [CL09-P, p. 20]; [CL09-P, p. 21]
 - RUP y su arquitectura en vistas aparecen en [metodologías](metodologias-clasicas-y-agiles.md).

@@ -1,0 +1,267 @@
+FUENTE: JC03
+TITULO: Comisión del jefe de cátedra, clase 3: documentación de arquitecturas — 4+1 y C4
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-03-documentacion-de-arquitecturas.pdf
+PAGINAS: 19
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 3 - Documentación de Arquitecturas de Software
+
+===== PAGINA 2 =====
+
+Documentación de Arquitecturas
+
+Es un conjunto de artefactos que describen la arquitectura de tal manera que la
+organización pueda:
+
+●   Entender la arquitectura
+●   Validar la arquitectura
+●   Criticar la arquitectura
+●   Proponer mejoras
+●   Implementar la arquitectura
+
+===== PAGINA 3 =====
+
+Documentación de Arquitecturas
+
+
+   Preguntas que un arquitecto debe responder:
+
+    ●   ¿Cuáles son los principales elementos funcionales de su arquitectura?
+    ●   ¿Cómo estos elementos interactúan con otros?
+    ●   ¿Qué información puede ser manejada, persistida y presentada?
+    ●   ¿Qué elementos de software y hardware pueden ser requeridos para
+        soportar estos elementos funcionales y de información?
+    ●   ¿Qué características operacionales y capacidades serán previstas?
+    ●   ¿Qué ambientes de desarrollo, test, soporte y capacitación serán
+        necesarios?
+
+===== PAGINA 4 =====
+
+Documentación de Arquitecturas
+
+
+   Describir una arquitectura implica describir decisiones en:
+
+    ●   Código
+    ●   Performance
+    ●   Flujos de datos
+    ●   Estilo Arquitectónico
+    ●   Funcionalidad
+    ●   …
+
+===== PAGINA 5 =====
+
+Documentación de Arquitecturas - Nivel de Detalle
+
+
+   Es muy importante lograr el nivel de detalle adecuado en la descripción de la
+   arquitectura balanceando
+
+    ●   Visión general
+    ●   Detalle particular
+
+   Se debe evitar crear una descripción de la arquitectura que incluya TODO
+
+===== PAGINA 6 =====
+
+Documentación de Arquitecturas - Nivel de Detalle
+
+
+   Estos artefactos son documentos vivos. Deben actualizarse conforme la
+   arquitectura madura. A mayor detalle, más probable es necesitar cambios
+   constantes.
+
+   La extensión de estos documentos atenta contra el foco, haciendo fácil omitir
+   detalles.
+
+   El nivel de detalle correcto es el mínimo necesario.
+
+   El uso de patrones y prácticas estándar permite minimizar la cantidad de cosas
+   a detallar.
+
+===== PAGINA 7 =====
+
+Documentación de Arquitecturas - Formas de documentar
+
+
+   Hay diversos “estándares” para documentar
+
+    ●   Views and viewpoints
+    ●   Views and beyond
+    ●   Modelo 4+1
+    ●   IEEE 1471
+
+   Son todos parecidos
+
+    ●   Involucran distintas vistas
+    ●   Cada vista tiene un foco distinto
+
+   Veremos 4+1 como referencia
+
+===== PAGINA 8 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+
+   Kruchten propone utilizar 4 vistas principales:
+    ●   Vista lógica
+         ○   Modelo de dominio
+         ○   Modelo de persistencia
+
+    ●   Vista de proceso
+         ○   Concurrencia
+         ○   Sincronización
+
+    ●   Vista de desarrollo
+         ○   Organización estática del software en desarrollo
+         ○   Librerías
+
+    ●   Vista física
+         ○   Mapeo entre el software y el hardware
+         ○   Distribución del hardware
+
+===== PAGINA 9 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+
+   Cada vista ataca un problema particular.
+   Cada vista “le habla” a stakeholders diferentes.
+   Cada vista permite un diagrama distinto.
+    ●   Vista lógica
+         ○ Class, DER
+    ●   Vista de proceso
+         ○ Activity, Sequence, Collaboration / Communication
+    ●   Vista de desarrollo
+         ○ Package, component
+    ●   Vista física
+         ○ Deployment
+
+===== PAGINA 10 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+
+   Interacciones entre vistas
+
+    ●   Lógica y procesos
+         ○ Vista lógica: qué hacen las clases
+         ○ Vista de proceso: nivel de concurrencia
+    ●   Lógica y desarrollo
+         ○ Clases que interactúan entre si pueden provenir de diferentes
+            módulos o librerías.
+    ●   Procesos y física
+         ○ Un mismo proceso puede pasar por diferentes servidores, es muy
+            común en web.
+
+===== PAGINA 11 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+
+   Falta la vista “+1”: los escenarios
+
+    ●   Valida la arquitectura
+    ●   Explica cómo interactúan los objetos y procesos en un caso típico
+
+===== PAGINA 12 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+===== PAGINA 13 =====
+
+Documentación de Arquitecturas - 4 + 1
+
+
+   Consideraciones
+
+    ●   El modelo se adecua a cada caso (tailoring)
+         ○   Suprimir o combinar vistas
+         ○   Utilizar distintos diagramas
+    ●   Proceso iterativo
+         ○   La arquitectura evoluciona y su descripción también.
+    ●   Complejidad e interrelación
+         ○   Las vistas son complejas y se relacionan
+         ○   Se deben evitar contradicciones
+
+===== PAGINA 14 =====
+
+Documentación de Arquitecturas - C4
+
+
+   Inspirado en 4+1, surge como alternativa C4:
+    ●   context
+    ●   containers
+    ●   components
+    ●   code
+   La idea es crear un “Google Maps” de la aplicación, pudiendo hacer zoom a través de
+   las 4 capas.
+   Independiente de la notación: Al contrario de UML, C4 no prescribe formas y colores
+   especíﬁcos. Recomienda usar cajas simples etiquetadas y ﬂechas.
+   Priorizar la Abstracción: Foco en la comunicación sobre la formalidad, usando
+   abstracciones comunes: Personas, Sistemas, Contenedores y Componentes.
+
+===== PAGINA 15 =====
+
+Documentación de Arquitecturas - C4 - Context
+
+
+   Foco: Mostrar al sistema como una caja negra en el centro.
+
+   Contenido: Mostrar como el sistema interactúa con sus uaurios y otros
+   sistemas externos.
+
+   Audiencia: Stakeholders técnicos y no técnicos (product owners, executives,
+   etc)
+
+===== PAGINA 16 =====
+
+Documentación de Arquitecturas - C4 - Containers
+
+
+   Foco: Hace zoom en el sistema para mostrar sus artefactos deployables.
+
+   Contenido: Incluye aplicaciones y storages como servidores web, bases de
+   datos, aplicaciones móviles, microservicios, etc.
+
+   Audiencia: Equipos técnicos, incluidos desarrolladores, operaciones y soporte.
+
+===== PAGINA 17 =====
+
+Documentación de Arquitecturas - C4 - Components
+
+
+   Foco: Hace zoom en un contenedor individual para mostrar su estructura
+   interna.
+
+   Contenido: Descompone el contenedor en sus componentes, que son grupos
+   de funcionalidad relacionada encapsulada detrás de interfaces bien deﬁnidas.
+
+   Audiencia: Arquitectos de software y desarrolladores.
+
+===== PAGINA 18 =====
+
+Documentación de Arquitecturas - C4 - Code
+
+
+   Foco: Hace zoom en un componente especíﬁco para mostrar sus detalles de
+   implementación.
+
+   Contenido: Típicamente usa diagramas de clases o EDRs.
+
+   Audiencia: Developers.
+
+===== PAGINA 19 =====
+
+Documentación de Arquitecturas - C4 vs 4+1
+
+
+   Fiel al concepto de tailoring, muchos arquitectos hoy usan un approach
+   híbrido:
+
+    -   C4 para la vista “estática” del proyecto.
+    -   Vistas de proceso para documentar complejidades en runtime.
+    -   Escenarios para validar el cumplimientos de atributos de calidad.
+

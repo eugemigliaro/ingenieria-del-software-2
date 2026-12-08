@@ -1,0 +1,532 @@
+FUENTE: JC06
+TITULO: Comisión del jefe de cátedra, clase 6: integración de sistemas, SOA y microservicios
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-06-integracion-soa-microservicios.pdf
+PAGINAS: 45
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 6 - Integración de Sistemas / SOA / Microservicios
+
+===== PAGINA 2 =====
+
+Estrategias de Integración   2
+
+===== PAGINA 3 =====
+
+Al principio de los 90s…   3
+
+===== PAGINA 4 =====
+
+                           ●   Alto acoplamiento
+                           ●   Diﬁcultad para el
+                               mantenimiento.
+                           ●   Dependencia entre
+                               sistemas.
+                           ●   Responsabilidades poco
+                               claras.
+
+
+
+
+Al principio de los 90s…                                4
+
+===== PAGINA 5 =====
+
+A ﬁnes de los 90s…   5
+
+===== PAGINA 6 =====
+
+A ﬁnes de los 90s…   6
+
+===== PAGINA 7 =====
+
+Integraciones - SOA - BPM & BAM
+
+
+
+   El BPM sirve para deﬁnir y manejar los procesos deﬁnidos dentro de la
+   organización, usando una herramienta e (idealmente) un lenguaje de representación
+   de los mismos llamado BPMN (Business Process Modeling Notation) o BPEL
+   (Business Process Execution Language).
+   Los procesos son ﬂujos con pasos (humanos o automáticos) que se pueden
+   mejorar, logrando aumentar la eﬁcacia del mismo.
+   Un BAM es una herramienta para controlar el cumplimiento de los procesos de
+   negocio en tiempo real.
+   Veo en este momento que está pasando con mi negocio y puedo tomar acciones
+   para evitar problemas (Deﬁnir umbrales y notiﬁcaciones)
+
+===== PAGINA 8 =====
+
+                                                                                                                                        Sell additional services based on
+                                                                                                                                        customer profile
+
+
+
+
+                                                                                                                                Human Task           Human
+                                                                                                                 get Approved                        intervention on
+                                                                                                                                                     suspect
+                                                                                                                                                     applications to
+                                                                                                                   Approved/
+                                                                                                                                                     prevent fraud
+                                                                                                                    Denied
+
+                                                                                                                                           Imported EIS System
+
+
+                                                                                                                                           Call Credit Rating
+                                                                                                                                           service from an existing
+                                                                                                                                           application
+
+
+
+
+                         WS-BPEL Business
+                         Process
+
+
+                                                  If Approved then
+                                                      Send letter offering gold
+                                                                                                Business State        Adapting to
+                         Flexibly building        If NOT Approved                               Machine               business events
+                         business processes           Send letter offering
+                         based on standards           Credit counseling
+                                                      service
+                                              Business Rules          Enable rapidly changing
+                                                                      customer decision point
+
+
+
+
+Ejemplo de Implementación de un proceso                                                                                                                                     8
+
+===== PAGINA 9 =====
+
+Integraciones - SOA - Governance
+
+
+   Los consumidores del servicio y los proveedores del servicio ejecutan diferentes procesos, son desarrollados
+   y gestionados por diferentes departamentos y requieren de mucha coordinación para trabajar juntos de forma
+   exitosa. Para que la SOA tenga éxito, varias aplicaciones necesitan compartir servicios comunes, lo que
+   signiﬁca que necesitan coordinar para que esos servicios sean comunes y reutilizables.
+
+   Incluye:
+
+    ●    Deﬁnición del servicio (el alcance, la interfaz y los límites de un servicio)
+    ●    El ciclo de vida de la implementación del servicio (las etapas del ciclo de vida)
+    ●    El control de las versiones del servicio (incluida la compatibilidad)
+    ●    Migración del servicio (desaprobación y caducidad)
+    ●    Registros del servicio (dependencias)
+    ●    Modelo de gestión del servicio (modelos de datos canónicos)
+    ●    Supervisión del servicio (determinación del problema)
+    ●    Propiedad del servicio (organización corporativa)
+    ●    Pruebas del servicio (pruebas duplicadas)
+    ●    Seguridad del servicio (incluidos los rangos de protección aceptables)
+
+===== PAGINA 10 =====
+
+A principios del 2000   10
+
+===== PAGINA 11 =====
+
+Integraciones - SOA - Servicios
+
+
+
+   Los servicios tienen asociados el concepto de granularidad:
+    ●   Los servicios de grano ﬁno son la base de negocio sobre la que se puede
+        desarrollar funcionalidad.
+    ●   Los servicios de grano grueso son servicios más complejos realizados en base
+        a servicios de grano ﬁno (y posiblemente algún adicional)
+   Podemos hacer servicios que realicen funcionalidades muy complejas a partir de
+   servicios básicos, y agregar validaciones, transaccionalidad, contingencias, etc.
+   Estrategias de composición:
+    ●   Orquestacion: dirigida desde el ESB
+    ●   Coreografía: coordinada entre los servicios
+
+===== PAGINA 12 =====
+
+Cerca de 2010...   12
+
+===== PAGINA 13 =====
+
+Despues del 2010…   13
+
+===== PAGINA 14 =====
+
+Los mecanismos de integración no son solo una moda…   14
+
+===== PAGINA 15 =====
+
+                              API + Microservicios
+
+
+                         API + SOA
+
+                   SOA
+
+             ESB
+
+
+
+
+… sino la evolución de la exposición de las funcionalidades de negocio   15
+
+===== PAGINA 16 =====
+
+Integraciones - SOA
+
+
+
+   SOA es aún hoy el modelo más usado en las empresas para integrar sus
+   aplicaciones corporativas
+
+   Resuelve problemas clásicos de integración en forma satisfactoria
+
+   Presenta limitaciones en cuanto a escalabilidad, fault tolerance, desarrollo rápido y
+   deployments frecuentes
+
+===== PAGINA 17 =====
+
+Microservicios
+
+Organizaciones más modernas, suelen tener más software propietario, y el
+mecanismo predilecto de integración es microservicios.
+
+Mientras SOA busca fundamentalmente resolver un problema primero de
+integración y luego de gobernanza; microservicios busca, ante todo, permitir a
+las organizaciones crecer e ir más rápido.
+
+===== PAGINA 18 =====
+
+Microservicios como enabler de velocidad   18
+
+===== PAGINA 19 =====
+
+Enfoque Tradicional - Monolito con Arquitectura Hexagonal   19
+
+===== PAGINA 20 =====
+
+                                                            ●   Código complejo
+                                                            ●   Lento pasaje de
+                                                                commit a deploy
+                                                            ●   Diﬁcultades para
+                                                                escalar
+                                                            ●   Problemas de fault
+                                                                tolerance
+                                                            ●   Cautivos en un
+                                                                stack tecnológico
+                                                                potencialmente
+                                                                obsoleto
+
+
+
+
+Enfoque Tradicional - Monolito con Arquitectura Hexagonal                        20
+
+===== PAGINA 21 =====
+
+                                                    Arquitectura
+                                                   Microservicios
+
+
+
+
+                                     ite                                    pe
+                                  rm                                         rm
+                                pe                                               ite
+
+                                                  Entrega rápida
+                                                  y conﬁable de
+                                                     software
+
+
+                Organización                                                        Procesos
+    Equipos pequeños y autónomos                      permite
+                                                                    DevOps - Continuous delivery / deployment
+
+
+Microservicios - Moverse rápido sin romper nada                                                            21
+
+===== PAGINA 22 =====
+
+Microservicio - Desventajas
+
+
+    ●   No es fácil deﬁnir correctamente los servicios.
+    ●   Multiples bases datos: ¿cómo se coordina la transaccionalidad?
+    ●   Los microservicios constituyen un sistema distribuido, que tiene ciertas
+        complejidades de desarrollo, testeo y deployment.
+    ●   El deployment de features que impactan multiples servicios debe ser
+        coordinado cuidadosamente.
+
+   Se debe decidir prudentemente cuando utilizar microservicios, porque existen
+   complejidades de implementación.
+
+===== PAGINA 23 =====
+
+Microservicios - Nuevos Patrones para Nuevos Problemas   23
+
+===== PAGINA 24 =====
+
+Microservicios - Application Patterns
+
+===== PAGINA 25 =====
+
+Microservicios - Application Patterns - Descomposición por Subdominios   25
+
+===== PAGINA 26 =====
+
+Microservicios - Application Patterns - Ejemplo de Dominio - Industria Financiera – http://bian.org/   26
+
+===== PAGINA 27 =====
+
+Microservicios - Application Patterns - Ejemplo de Dominio - Industria Financiera – http://bian.org/   27
+
+===== PAGINA 28 =====
+
+Microservicios - Application Patterns - Aggregates
+
+
+
+
+     Deﬁnir las APIs en función de Dominios – Subdominios
+
+     Aggregate pattern: organizar el modelo de dominio como una colección de
+     aggregates, cada uno de los cuales es un grafo de objetos que puede ser
+     tratado como una unidad
+
+                                                     ●   Impedance mismatch.
+                                                     ●   No hay historia del aggregate
+                                                     ●   Auditoría y logging es tedioso
+
+===== PAGINA 29 =====
+
+Microservicios - Application Patterns - Event Sourcing
+
+
+
+
+     Persistir los aggregates como una secuencia de eventos de dominio que
+     representan los cambios de estado.
+
+     Se puede “volver al pasado” y recrear la historia; y cada sistema es
+     completamente independiente; pero a un costo mayor de desarrollo.
+
+===== PAGINA 30 =====
+
+Microservicios - Application Patterns - Database Architecture
+
+
+
+
+     Compartir bases de datos facilita la transaccionalidad… pero introduce
+     problemas de noisy neighbours.
+
+     Usar bases de datos separadas requiere soluciones distintas…
+
+===== PAGINA 31 =====
+
+Microservicios - Application Patterns - Sagas
+
+
+
+
+                                                Contexto: Database by Service
+                                                Cada transacción de negocio que es
+                                                implementada por un conjunto de
+                                                servicios, se implementa con una saga
+                                                Saga: secuencia de transacciones locales
+                                                Cada transacción local impacta la DB y
+                                                publica un evento a la próxima transacción
+                                                local
+                                                Si una transaccion local falla, la saga
+                                                ejecuta transacciones de compensación
+                                                para deshacer la transacción de negocio
+
+===== PAGINA 32 =====
+
+Microservicios - Application Patterns - Sagas
+
+
+
+
+                                                La transacción de negocio es
+                                                dividida de acuerdo a los datos que
+                                                gestiona cada servicio.
+
+                                                En caso de falla, se ejecutan las
+                                                transacciones de reversa sobre cada
+                                                paso ya ejecutado.
+
+                                                El orden en que se realizan los
+                                                pasos de la transacción es
+                                                importante.
+
+===== PAGINA 33 =====
+
+Microservicios - Application Patterns - CQRS
+
+
+
+
+                                               CQRS: Command Query
+                                               Responsibility Segregation
+
+                                               Deﬁnir una “view DB”, que es una
+                                               réplica read-only para atender
+                                               consultas
+
+                                               La réplica se mantiene actualizada
+                                               suscribiendo a eventos de dominios
+                                               que son publicados por los servicios
+                                               que son dueños de los datos
+
+===== PAGINA 34 =====
+
+Microservicios - Communications Patterns
+
+===== PAGINA 35 =====
+
+Microservicios - Communication Patterns - API Gateway
+
+
+
+
+                                                        Ruteo de request
+                                                        Composicion de APIs
+                                                        Traducción de protocolos
+                                                        Proveer APIs especíﬁcas para cada
+                                                        cliente
+                                                        Funciones de borde:
+                                                         ●   Authentication
+                                                         ●   Authorization
+                                                         ●   Rate limiting
+                                                         ●   Caching
+                                                         ●   Metrics collection
+                                                         ●   Request logging
+
+===== PAGINA 36 =====
+
+Microservicios - Communication Patterns - Backend For Frontend
+
+
+
+
+ Proveer APIs especíﬁcas para cada cliente
+
+ Composicion de APIs y baking:
+
+  ●    Localización
+  ●    Evitar el overfetching
+  ●    Versioning and compatibility
+
+===== PAGINA 37 =====
+
+Microservicios - Communication Patterns - Circuit Breakers
+
+
+
+
+ Operar en un sistema distribuido nos obliga a lidiar con problemas de red e
+ implementar:
+
+  ●     Timeouts
+  ●     Retries
+
+ Ante fallas masivas, esto puede generar un efecto de bola de nieve, donde la carga
+ sobre el sistema se incrementa en forma exponencial; e imposibilita que el servicio
+ se recupere.
+
+ Un Circuit Breaker busca cortar esto y dar aire al sistema.
+
+ Se puede implementar a nivel aplicación, o service mesh.
+
+===== PAGINA 38 =====
+
+Microservicios - Infrastructure Patterns
+
+===== PAGINA 39 =====
+
+Microservicios - Infrastructure Patterns
+
+
+
+
+                                           Formato especíﬁco del
+                                           lenguaje: tradicional
+
+                                           Servicio en una VM: encapsula
+                                           el stack tecnológico de la
+                                           aplicación
+
+                                           Servicio en un container:
+                                           similar a VM, pero lightweight
+
+                                           Serverless: desaparece el
+                                           concepto de máquina, sea
+                                           virtual o un container
+
+===== PAGINA 40 =====
+
+Microservicios - Infrastructure Patterns - Physical Machines
+
+===== PAGINA 41 =====
+
+Microservicios - Infrastructure Patterns - Virtual Machines
+
+===== PAGINA 42 =====
+
+Microservicios - Infrastructure Patterns - Containers
+
+===== PAGINA 43 =====
+
+Microservicios - Infrastructure Patterns - Containers + Kubernetes
+
+
+
+
+                                                                     Simpliﬁca la gestión de los
+                                                                     containers
+
+                                                                     Resource management: administra
+                                                                     los recursos presentando una sola
+                                                                     máquina virtual
+                                                                     Scheduling: programa donde
+                                                                     ejecuta cada container basado en
+                                                                     necesidades de recursos y reglas
+                                                                     Service management: asegura que
+                                                                     la cantidad deseada de instancias
+                                                                     ejecuta en todo momento
+
+===== PAGINA 44 =====
+
+Microservicios - Infrastructure Patterns - Serverless
+
+
+
+
+                                                        Ejemplo: AWS Lambda
+
+                                                        Se desarrollan sólo los servicios,
+                                                        dentro del framework serverless
+
+                                                        El framework administra los
+                                                        recursos necesarios para la correcta
+                                                        ejecución de los servicios
+
+                                                        Pros: no hay que administrar
+                                                        recursos, escalable, pago por uso
+                                                        Cons: limitaciones de performance,
+                                                        no apto para procesos duraderos,
+                                                        trazabilidad, lock-in con el proveedor
+
+===== PAGINA 45 =====
+
+Bibliografía
+
+   • Chris Richardson: Microservices Patterns
+
+   • https://microservices.io/
+

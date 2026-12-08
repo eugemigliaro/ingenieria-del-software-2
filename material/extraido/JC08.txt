@@ -1,0 +1,288 @@
+FUENTE: JC08
+TITULO: Comisión del jefe de cátedra, clase 8 (clase final): qué sabemos del desarrollo de software según la evidencia (Greg Wilson)
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-08-clase-final-evidencia-empirica.pdf
+PAGINAS: 21
+
+===== PAGINA 1 =====
+
+       Ingeniería del Software II
+
+
+
+            Clase VIII
+                         ITBA
+
+
+What We Actually Know About Software Development, and
+               Why We Believe It's True
+                    (Greg Wilson, 2010)
+
+===== PAGINA 2 =====
+
+           El problema
+
+
+
+
+La quimioterapia, es efectiva contra el
+              cancer?
+
+===== PAGINA 3 =====
+
+              El problema
+
+
+
+
+Scrum reduce el desvio del proyecto respecto
+     de metodologías como Cascada?
+
+===== PAGINA 4 =====
+
+Estudios no sesgados con control
+
+ A principios de 1900 el cancer de pulmón era tan raro que
+ los casos detectados eran descritos en jornales médicos.
+
+En la década del '20 aumenta drásticamente la incidecia. La
+                  causa era desconocida.
+
+ En 1950 se inicia el primer estudio con grupos de control,
+     con 15000 participantes, que concluye en 2001.
+
+ El resultado es sumamente concluyente en la correlación
+             entre fumadores y no fumadores.
+
+===== PAGINA 5 =====
+
+Estudios no sesgados con control
+
+
+
+
+"...what happens 'on average' is of no help when one is
+             faced with a specific patient..."
+    - Head of British Medical Association ante el reporte
+
+===== PAGINA 6 =====
+
+       Mejorando el estandard
+
+- 1992 : Sackett acuña el término "evidence-
+based medicine". Se acepta randomized
+double-blind trials como el estandard de
+medicina. Hoy en día es imposible usar una
+nueva técnica o medicamento sin pasar por
+todas estas pruebas y pasos.
+- Cochrane Collaboration
+(http://www.cochrane.org/)
+
+===== PAGINA 7 =====
+
+Ingeniería de Software
+
+
+     Martin Fowler
+
+     Autor de Refactoring, EL libro sobre
+     refactoring.
+
+     Muy capáz, muy reconocido y
+     respetado.
+
+===== PAGINA 8 =====
+
+           Ingeniería de Software
+  "[Using domain-specific languages] leads to two primary
+  benefits. The first, and simplest, is improved programmer
+productivity... The second... is... communication with domain
+ experts." - Martin Fowler, IEEE Software July/August 2009
+
+Un referente en nuestra industria, hace 2 afirmaciones
+   ….en un journal academico...
+       ….sin citar una sola fuente...
+No hay data para dar soporte a esta afirmación.
+
+No estoy diciendo no estar de acuerdo, pero incluso uno
+  de los mejores de nosotros no está haciendo algo que
+  esperamos hasta de las empresas que hacen nuestro
+                       shampoo...
+
+===== PAGINA 9 =====
+
+           Ingeniería de Software
+
+
+  "Debate still continues about how valuable DSLs are in
+  practice. I believe that debate is hampered because not
+  enough people know how to develop DSLs effectively" -
+      Martin Fowler, IEEE Software July/August 2009
+
+   ¡El debate es obstaculizado por la falta de data objetiva
+para validar y refutar hipótesis!
+
+===== PAGINA 10 =====
+
+          Ingeniería de Software
+
+
+         Las cosas están empezando a mejorar...
+
+Desde mediados de los '90 se ha incrementado el enfasis en
+                  estudios empíricos.
+
+    Cada vez más papers que describen herramientas y
+     prácticas incluyen algún tipo de estudio de campo.
+
+===== PAGINA 11 =====
+
+      Resultados interesantes - 1
+    2005, Aranda & Easterbrook, estudiando el anclaje
+
+3 grupos, una especificación 2 páginas de un cambio a una
+web. En el medio de un párrafo de la segunda página dice:
+
+   Control: "I admit I have no experience with software
+             projects, I'll wait your calculations"
+   Group A: "I admit I have no experience with software
+projects, but I guess this will take about 2 months to finish."
+   Group B: "... I guess this will take about 20 months.."
+
+Resultados: 5.1 meses para el grupo A, 7.8 para el control,
+                    15.4 para el grupo B
+     El anclaje importa más que la experiencia de quien
+ estimaba, el método de estimación, o cualquier otra cosa.
+
+===== PAGINA 12 =====
+
+         Resultados interesantes - 2
+
+                    Lutz Prechelt, Alemania
+
+    Estudios en productividad entre programadores, efecto del
+               lenguaje, efecto de frameworks web
+
+● La productividad y confiabilidad depende de la longitud del
+    texto del programa, independientemente del lenguaje
+                           utilizado.
+● Un programador produce aprox la misma cantidad de líneas
+
+    funcionales de código en ASM que en Ruby, Java, C,
+                        Haskell, etc.
+
+===== PAGINA 13 =====
+
+         Resultados interesantes - 3
+
+  "Some experience with Automated Aids to the Design of
+    Large-Scale Reliable Software", Boehm et al (1975)
+
+  ● La mayoría de los errores son introducidos durante el
+           análisis de requerimientos y diseño
+● Cuanto más tarde se los corrige más costoso es hacerlo, y
+
+           este costo crece exponencialmente
+
+      Estos resultados han sido validados por muchos otros
+                    estudios desde entonces.
+
+===== PAGINA 14 =====
+
+      Resultados interesantes - 4
+
+Woodfield, 1979
+   - Por cada incremento de 25% en la complejidad del
+    problema, la complejidad de la solución se duplica.
+
+      Es no lineal por problemas de interacción entre
+                       componentes.
+
+  Todos lidiamos con esto. Todos sabemos que meter una
+funcionalidad nueva hace que se rompa todo. Lo interesante
+ es que podemos usar este resultado en forma inversa... Si
+puedo eliminar un 25% de los requerimientos, puedo reducir
+       dramaticamente la complejidad de la solución.
+
+===== PAGINA 15 =====
+
+      Resultados interesantes - 5
+
+van Genuchten 1991
+   - Las dos mayores causas de fallas en proyectos son una
+pobre estimación y requerimientos inestables
+
+Confirmado por otros estudios posteriores.
+
+===== PAGINA 16 =====
+
+      Resultados interesantes – 6
+
+
+Thomas et al, 1997
+  - Si más del 20-25% de un componente debe ser
+modificado, es mejor reescribirlo de cero.
+
+Estudiaron software para aeronautica, con muy estrictos
+controles de calidad.
+
+Aplica esto a Facebook? I don't know!
+
+===== PAGINA 17 =====
+
+      Resultados interesantes – 7
+
+
+Fagan (1976):
+   - Una lectura rigurosa del código puede remover entre 60
+y 90% de los errores antes de la primer ejecución. Es mucho
+más efectivo que testearlo a mano o escribir tests unitarios
+en costo / beneficio.
+
+Cohen (2006), Cisco:
+   - El mayor valor proiene del primer reviewer, durante la
+primer hora de revisión.
+
+===== PAGINA 18 =====
+
+      Resultados interesantes – 8
+Conway's Law
+“A system reflects the organization structure that built it”
+4 equipos trabajando en un compilador, y obtenés un
+compilador de 4 pasadas. Era un chiste...
+
+Herbsleb et al 1999, demuestra que es cierto..
+
+2009, investigadores de Carnegie Melon obtuvieron
+acceso a toda la información que MS tiene del desarrollo de
+Windows Vista. Commits, chats, emails, facturas, llamadas
+telefónicas... Analizaron este volúmen inmenso de datos
+intentando encontrar algo que pueda predecir fallas post-
+release.
+
+- La distancia física no tiene relación con las fallas post-
+release, pero la distancia en la grilla organizacional sí.
+
+===== PAGINA 19 =====
+
+      Resultados interesantes – 9
+
+Pueden las métricas de código (líneas de código por
+método, coupling entre clases, entradas y salidas de un
+método, etc.) predecir errores post-release?
+
+"The confounding effect of class size on the validity of
+Object-Oriented Metrics" - El Emam et al (2001)
+
+    - Todos los valores de métricas aumentan al aumentar el
+tamaño del proyecto. Al estudiar la correlación entre métricas
+y tamaño del proyecto, la misma es directa. "wc -l" me da
+una métrica igual de significativa y mucho más fácil de medir.
+
+===== PAGINA 20 =====
+
+Seamos más rigurosos
+
+===== PAGINA 21 =====
+
+Bibliografía
+

@@ -1,19 +1,21 @@
 # Evaluación de arquitecturas
 
-> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuente principal: presentación de la clase 9 `CL09-P`. La mayoría de sus diapositivas son imagen y el texto extraído está incompleto. Por eso las páginas se revisaron renderizadas y esta síntesis cubre también ese contenido. La sección [ATAM en la práctica](#atam-en-la-práctica-caso-de-estudio-de-hariharan) suma la presentación de Hariharan, `B03`, entregada por la cátedra como bibliografía.
+> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuente principal: presentación de la clase 9 `CL09-P`. La mayoría de sus diapositivas son imagen y el texto extraído está incompleto. Por eso las páginas se revisaron renderizadas y esta síntesis cubre también ese contenido. La sección [ATAM en la práctica](#atam-en-la-práctica-caso-de-estudio-de-hariharan) suma la presentación de Hariharan, `B03`, entregada por la cátedra como bibliografía. También es fuente la clase 4 de la comisión del jefe de cátedra, `JC04`, que cubre casi los mismos temas y agrega JEDUF, guardrails y platform engineering. Ante cualquier diferencia prevalece `JC04`, por decisión del usuario del 8/12/2026: esa comisión es la del jefe de cátedra, que corrige los TP y el final.
 
 ## Cuándo definir la arquitectura: anticipar o adaptarse
 
-La clase abre con dos posturas extremas: [CL09-P, p. 3]
+La clase del jefe de cátedra parte de una observación: hasta ese punto se trabajó implícitamente en un modelo *waterfall*, con la arquitectura diseñada al principio. Después pregunta si eso aplica a todos los proyectos y qué pasa con los sistemas legacy sin documentación. [JC04, p. 2]
+
+Para un proyecto nuevo hay dos posturas extremas: [CL09-P, p. 3]; [JC04, p. 3]
 
 - **Waterfall — BDUF (*big design up front*):** inversión significativa en las etapas iniciales (*blueprint*, *phase 0*).
 - **Agile — YAGNI (*you are not gonna need it*):** refactorizar para que la arquitectura evolucione con los problemas y eliminar la deuda técnica que generan las iteraciones.
 
-Entre ambas hay un **trade-off entre adaptación y anticipación**. [CL09-P, p. 3] La diapositiva cita «Krutchen, 2010». **Inferencia:** probablemente se refiere a Philippe Kruchten, pero no al paper de 1995 de la bibliografía (`B01`).
+Entre ambas hay un **trade-off entre adaptación y anticipación**: *predict-and-prepare* o *do-and-adapt*. [CL09-P, p. 3]; [JC04, p. 3] Como compromiso intermedio está **JEDUF** (*Just Enough Design Upfront*): diseñar al principio solo lo suficiente. [JC04, p. 3] La diapositiva de `CL09-P` cita «Krutchen, 2010». **Inferencia:** probablemente se refiere a Philippe Kruchten, pero no al paper de 1995 de la bibliografía (`B01`).
 
 ### El sweet spot de Boehm y Turner
 
-El gráfico «¿Cuándo definir la arquitectura?» proviene de Boehm y Turner, *Balancing Agility and Discipline* (2003). [CL09-P, p. 4]
+El gráfico «¿Cuándo definir la arquitectura?» proviene de Boehm y Turner, *Balancing Agility and Discipline* (2003). Las dos series lo muestran igual. [CL09-P, p. 4]; [JC04, p. 4]
 
 - **Eje horizontal:** porcentaje de tiempo que se agrega al principio para arquitectura y resolución de riesgos.
 - **Eje vertical:** porcentaje de tiempo que se agrega al cronograma total, es decir, cuánto más se tarda respecto de lo estimado inicialmente.
@@ -33,6 +35,21 @@ El gráfico muestra tres tamaños de proyecto, interpretados así: [CL09-P, p. 5
 **Lectura aproximada del gráfico:** los puntos verdes caen cerca del 5 %, del 25 % y del 40 % del eje horizontal, respectivamente. [CL09-P, p. 4]
 
 **Conclusión de la clase:** el momento y el esfuerzo para definir la arquitectura dependen del tamaño del proyecto y del nivel de certeza requerido. Los proyectos chicos admiten más agilidad y menos arquitectura *upfront*. Los grandes o críticos piden más inversión inicial en arquitectura y en resolución de riesgos. [CL09-P, p. 5]
+
+**Inferencia:** el gráfico no rotula BDUF, YAGNI ni JEDUF. Leído con esos términos, el extremo izquierdo se acerca a YAGNI, el derecho a BDUF y el sweet spot de cada tamaño es el «diseño justo» de JEDUF. [JC04, p. 3]; [JC04, p. 4]
+
+### Diseño emergente o arquitectura intencional
+
+La clase del jefe de cátedra elige entre los dos enfoques según el proyecto: [JC04, p. 5]
+
+| Proyecto | Enfoque | Qué es |
+|---|---|---|
+| Pequeño y simple, o con mucha incertidumbre, donde una gran inversión inicial posiblemente no se repague | **Emergent design** | Evolución incremental de la implementación, que permite a los desarrolladores responder de inmediato a las necesidades de los usuarios |
+| Grande y bien definido | **Intentional architecture** | Estrategias de arquitectura planeadas, alineadas con los atributos elegidos, que dan guías para sincronizar a los distintos equipos |
+
+La elección también es un trade-off. La arquitectura intencional exige invertir tiempo al principio, pero define momentos concretos y puntos claros donde intervenir, ver y validar la arquitectura. Del diseño emergente quedan dos preguntas abiertas: si puede mantener gobernanza y coherencia, y si puede equilibrar los refactors arquitectónicos con el backlog de producto. [JC04, p. 6]
+
+`CL09-P` presenta los mismos dos conceptos como componentes que SAFe combina; ver [Agile Architecture en SAFe](#agile-architecture-en-safe). [CL09-P, p. 8] `JC04` no menciona SAFe.
 
 ### Cuatro momentos posibles en Scrum
 
@@ -78,6 +95,36 @@ Características que destaca la clase: [CL09-P, p. 11]
 
 **Advertencia (conocimiento general):** en SAFe, PI suele significar *Program Increment*, rebautizado *Planning Interval* en versiones recientes. La diapositiva lo expande como *Product Increments*. Ver [Dudas y conflictos](../dudas-y-conflictos.md).
 
+## Architectural guardrails y platform engineering
+
+Las organizaciones modernas priorizan la velocidad y la autonomía de los equipos y les delegan decisiones, pero fijan límites dentro de los cuales deben operar: los **architectural guardrails**. [JC04, p. 7]
+
+### Architectural guardrails
+
+Son lineamientos generales que fijan expectativas y limitan opciones. El universo de opciones de un arquitecto es infinito en cada paso, y eso complica la gestión, la interoperabilidad, que un miembro del equipo cambie de alcance y que contribuya a otros repositorios. Los guardrails equilibran autonomía e influencia con consistencia y previsibilidad. [JC04, p. 8]
+
+Ejemplos de la clase: [JC04, p. 9]
+
+| Qué restringe | Guardrail |
+|---|---|
+| Infraestructura | Todo el procesamiento transaccional se hace sobre AWS |
+| Almacenamiento | Las aplicaciones solo pueden elegir MySQL, DynamoDB o ElasticSearch |
+| Performance | Todo servicio debe responder en menos de 50 ms |
+| Lenguaje | Todo servicio se programa en Go o Kotlin |
+
+Los equipos siguen tomando muchas decisiones, y siguen siendo responsables de ellas, pero dentro de un universo más acotado y bien conocido. [JC04, p. 9]
+
+### Platform engineering
+
+Las grandes organizaciones construyen **Internal Development Platforms (IDP)** para automatizar y hacer cumplir los guardrails. Una IDP reduce mucho la complejidad de gestionar infraestructura. La clase muestra como ejemplos Fury, Backstage y Jarvis. [JC04, p. 10] **Conocimiento general:** Fury es la plataforma interna de Mercado Libre y Backstage es el portal para desarrolladores que Spotify publicó como open source. La diapositiva no identifica Jarvis.
+
+Una IDP aporta dos cosas: [JC04, p. 11]
+
+- **Single pane of glass:** un lugar único y central donde cada equipo entiende y administra sus aplicaciones de punta a punta.
+- **Golden paths:** caminos ya productizados para que los equipos apliquen los guardrails y las prácticas de ingeniería de la organización.
+
+**Inferencia:** un guardrail declarado en un documento depende de que cada equipo lo respete; la IDP lo convierte en el camino más fácil, porque crear un servicio por fuera del golden path cuesta más trabajo.
+
 ## Por qué evaluar y qué debe responder la evaluación
 
 Evaluar sirve para asegurar la **robustez** del diseño. Una evaluación permite: [CL09-P, p. 12]
@@ -92,9 +139,13 @@ Se espera que el resultado responda: [CL09-P, p. 13]
 3. en qué grado se **cumplen los atributos de calidad**;
 4. qué **riesgos** potenciales hay.
 
+### Sistemas legacy y propuestas de terceros
+
+La evaluación no sirve solo para la arquitectura propia. También hace falta cuando se hereda un sistema legacy sin documentación de arquitectura o cuando hay que validar la propuesta arquitectónica de un proveedor. En los dos casos se aplican las técnicas de evaluación para analizar la solución y detectar riesgos. [JC04, p. 12]
+
 ## Técnicas de evaluación
 
-La clase clasifica las técnicas en dos ramas: [CL09-P, p. 14]
+Las dos series clasifican las técnicas en dos ramas: [CL09-P, p. 14]; [JC04, p. 13]
 
 | Rama | Técnicas |
 |---|---|
@@ -103,11 +154,11 @@ La clase clasifica las técnicas en dos ramas: [CL09-P, p. 14]
 
 ### Escenarios
 
-Un **escenario** es una breve narrativa de una situación potencial que el sistema debe enfrentar, desde el punto de vista de un stakeholder: usuario final, desarrollador, devops, etc. Se formula como «¿qué pasa si…?». Por ejemplo: dos usuarios quieren comprar el mismo ítem, 5000 usuarios se conectan a la vez o se corta internet. La diapositiva lo rotula «modelo de escenarios liviano» y remite a *Scenario-Based Analysis of Software Architecture*, de Kazman et al. [CL09-P, p. 15]
+Un **escenario** es una breve narrativa de una situación potencial que el sistema debe enfrentar, desde el punto de vista de un stakeholder: usuario final, desarrollador, devops, etc. Se formula como «¿qué pasa si…?». Por ejemplo: dos usuarios quieren comprar el mismo ítem, 5000 usuarios se conectan a la vez o se corta internet. La diapositiva lo rotula «modelo de escenarios liviano» y remite a *Scenario-Based Analysis of Software Architecture*, de Kazman et al. [CL09-P, p. 15] `JC04` da la misma definición, los mismos ejemplos y la misma referencia. [JC04, p. 14]
 
 ### Checklists y cuestionarios
 
-Son listas de **criterios** que la arquitectura debe cumplir: un evaluador los califica (checklist) o los responde (cuestionario). [CL09-P, p. 16] El ejemplo es el *EA Design Review Checklist* de Harvard. Sus criterios de seguridad y de experiencia de usuario se marcan con MUST o SHOULD y se aplican según el tipo de solución: desarrollada, licenciada en la nube propia, alojada por el proveedor o SaaS. Algunos ejemplos: integrarse con el single sign-on institucional, autorizar por roles según el principio de menor privilegio y cumplir la política de accesibilidad. [CL09-P, p. 16] **Conocimiento general:** MUST indica un requisito obligatorio y SHOULD, uno recomendado.
+Son listas de **criterios** que la arquitectura debe cumplir: un evaluador los califica (checklist) o los responde (cuestionario). [CL09-P, p. 16]; [JC04, p. 15] El ejemplo es el *EA Design Review Checklist* de Harvard; `JC04` lo cita como el *application architecture checklist* del sitio de arquitectura empresarial de Harvard. [JC04, p. 15] Sus criterios de seguridad y de experiencia de usuario se marcan con MUST o SHOULD y se aplican según el tipo de solución: desarrollada, licenciada en la nube propia, alojada por el proveedor o SaaS. Algunos ejemplos: integrarse con el single sign-on institucional, autorizar por roles según el principio de menor privilegio y cumplir la política de accesibilidad. [CL09-P, p. 16] **Conocimiento general:** MUST indica un requisito obligatorio y SHOULD, uno recomendado.
 
 ### Métricas
 
@@ -117,10 +168,10 @@ Son listas de **criterios** que la arquitectura debe cumplir: un evaluador los c
 | Reliability, fault tolerance | Cantidad de fallas, MTBF, MTTR |
 | Performance | Tiempo de respuesta |
 | Scalability | Cantidad de usuarios concurrentes |
-| Maintainability | *Lead time for changes*, MTTR |
+| Maintainability | *Lead time for changes* |
 | Security | Cantidad de incidentes de seguridad |
 
-La tabla reproduce [CL09-P, p. 17]. Las siglas de disponibilidad se encadenan: [CL09-P, p. 17]
+La tabla reproduce [JC04, p. 16]. `CL09-P` da la misma lista, pero suma MTTR a mantenibilidad; acá se sigue `JC04`, que deja MTTR solo para confiabilidad y tolerancia a fallos. [CL09-P, p. 17]; [JC04, p. 16] Las siglas de disponibilidad se encadenan: [CL09-P, p. 17]
 
 - **SLI (Service Level Indicator):** métrica concreta y cuantificable.
 - **SLO (Service Level Objective):** objetivo o meta que se fija para un SLI.
@@ -130,7 +181,7 @@ La tabla reproduce [CL09-P, p. 17]. Las siglas de disponibilidad se encadenan: [
 
 ### Prototipos, simulaciones y experimentos
 
-La diapositiva los marca como «CARO ++». [CL09-P, p. 18]
+La diapositiva de `CL09-P` los marca como «CARO ++». [CL09-P, p. 18] Las definiciones coinciden en las dos series; `JC04` agrega el sitio del simulador Palladio. [JC04, p. 17]
 
 - **Simulación:** software que permite diseñar la arquitectura, típicamente en un DSL, y evaluar su comportamiento frente a distintos escenarios. Ejemplo: Palladio.
 - **Experimento:** software diseñado para probar una **hipótesis** específica sobre el comportamiento de la arquitectura.
@@ -138,7 +189,7 @@ La diapositiva los marca como «CARO ++». [CL09-P, p. 18]
 
 ### Modelos matemáticos
 
-La diapositiva los marca como «CARO ++++». [CL09-P, p. 19]
+La diapositiva de `CL09-P` los marca como «CARO ++++». [CL09-P, p. 19] `JC04` repite los dos modelos y el criterio de alta criticidad. [JC04, p. 18]
 
 - **Software reliability growth models (SRGM):** modelos de fallas y recuperación basados en análisis probabilístico de fallas y en distintos esquemas de interacción entre componentes.
 - **Software Architecture-based Performance Analysis:** analiza la respuesta en throughput, uso de recursos o tiempo de respuesta.
@@ -154,11 +205,11 @@ La diapositiva los marca como «CARO ++++». [CL09-P, p. 19]
 | ATAM (*Architecture Tradeoff Analysis Method*) | 2000 | Cómo compiten distintos atributos para lograr la arquitectura deseada; es el «gold standard» | 20 a 30 días/hombre |
 | Lightweight ATAM | — | Similar a ATAM, en versión recortada | Un día o medio día |
 
-La tabla sintetiza [CL09-P, p. 20]. No son las únicas: existen numerosas instancias de revisión, según la metodología usada. La diapositiva agrupa estos métodos bajo el rótulo «modelo de escenarios pesado». [CL09-P, p. 20] **Inferencia:** el contraste con el «modelo liviano» de la página 15 distingue el escenario suelto, una técnica rápida, del método estructurado que organiza a stakeholders, escenarios y análisis.
+La tabla sintetiza [CL09-P, p. 20]; `JC04` coincide en años, foco y esfuerzo. [JC04, p. 19] No son las únicas: existen numerosas instancias de revisión, según la metodología usada. [JC04, p. 19] La diapositiva agrupa estos métodos bajo el rótulo «modelo de escenarios pesado». [CL09-P, p. 20] **Inferencia:** el contraste con el «modelo liviano» de la página 15 distingue el escenario suelto, una técnica rápida, del método estructurado que organiza a stakeholders, escenarios y análisis.
 
 ## ATAM
 
-ATAM fue diseñado por el SEI (*Software Engineering Institute*, Carnegie Mellon University). Usa **cuestionarios y escenarios**, se enfoca en los **atributos de calidad** y es esencialmente **cualitativo**: genera tendencias. [CL09-P, p. 21] Su diagrama resume el análisis así: [CL09-P, p. 21]
+ATAM fue diseñado por el SEI (*Software Engineering Institute*, Carnegie Mellon University), que también diseñó [Attribute Driven Design](arquitectura-y-atributos-de-calidad.md#attribute-driven-design-restricciones-y-drivers) (ADD). Usa **cuestionarios y escenarios**, se enfoca en los **atributos de calidad** y es esencialmente **cualitativo**: genera tendencias. [CL09-P, p. 21]; [JC04, p. 20] **Inferencia:** el mismo instituto propone diseñar guiado por atributos y evaluar con escenarios sobre esos atributos, así que ADD y ATAM comparten vocabulario: escenarios, riesgos y trade-offs. Su diagrama resume el análisis así: [CL09-P, p. 21]
 
 - **Entradas:** escenarios de alta prioridad, preguntas específicas por atributo y enfoques arquitectónicos.
 - **Salidas:** puntos de sensibilidad, puntos de trade-off y riesgos.
@@ -200,7 +251,7 @@ Ver [atributos de calidad](arquitectura-y-atributos-de-calidad.md#atributos-de-c
 | 2 | Evaluación completa | Ejecución | *Testing*: brainstorming y priorización de escenarios; análisis de los enfoques arquitectónicos |
 | 3 | Resultados | Ejecución | *Reporting*: presentación de resultados |
 
-La tabla combina [CL09-P, p. 23]; [CL09-P, p. 24]; [CL09-P, p. 25].
+La tabla combina [CL09-P, p. 23]; [CL09-P, p. 24]; [CL09-P, p. 25]. `JC04` muestra la misma secuencia —presentación, evaluación inicial, evaluación completa y resultados— y el mismo contenido de cada fase. [JC04, p. 21]; [JC04, p. 22]; [JC04, p. 23]; [JC04, p. 24]
 
 **Inferencia:** las fases 1 y 2 contienen los nueve pasos que enumera la tabla de Lightweight ATAM: [CL09-P, p. 25]; [CL09-P, p. 31]
 
@@ -227,18 +278,18 @@ El análisis aparece dos veces: primero sobre los escenarios del árbol de utili
 | Decision makers (PM y arquitecto) | Priorizar atributos de calidad y tomar decisiones sobre el alcance |
 | Stakeholders | Aportar perspectivas diversas sobre el sistema |
 
-La tabla sintetiza [CL09-P, p. 24].
+La tabla sintetiza [CL09-P, p. 24]. `JC04` lista los mismos seis roles; las responsabilidades de la segunda columna salen de `CL09-P`. [JC04, p. 22]
 
 ### Fase 1: árbol de utilidad
 
-El **árbol de utilidad** sirve para enfocar el trabajo. [CL09-P, p. 26] Su estructura es esta:
+El **árbol de utilidad** sirve para enfocar el trabajo. [CL09-P, p. 26]; [JC04, p. 25] Su estructura es esta:
 
 - **Raíz:** *Utility*.
 - **Nodos de alto nivel:** atributos de calidad.
 - **Nodos intermedios:** características (*features*) que contribuyen al atributo.
 - **Hojas:** escenarios.
 
-Cada hoja se anota con el par **[importancia, dificultad]**, y cada valor puede ser alto, medio o bajo (H, M, L). La importancia es para los stakeholders; la dificultad, para lograr el objetivo. [CL09-P, p. 26]
+Cada hoja se anota con el par **[importancia, dificultad]**, y cada valor puede ser alto, medio o bajo (H, M, L). La importancia es para los stakeholders; la dificultad, para lograr el objetivo. [CL09-P, p. 26]; [JC04, p. 25]
 
 | Atributo | Nodos intermedios | Hoja (escenario) | [I, D] |
 |---|---|---|---|
@@ -252,17 +303,17 @@ Cada hoja se anota con el par **[importancia, dificultad]**, y cada valor puede 
 | Security | Data confidentiality; data integrity | Transacciones con tarjeta de crédito seguras el 99,999 % del tiempo | (L, H) |
 | Security | | Autorización de la base de clientes funcionando el 99,999 % del tiempo | (L, H) |
 
-La tabla traduce el ejemplo en inglés de [CL09-P, p. 26]. En la figura, las hojas de cada atributo cuelgan de un solo nodo intermedio: data latency, change COTS, H/W failure y data confidentiality. Los demás nodos intermedios no muestran hojas.
+La tabla traduce el ejemplo en inglés de [CL09-P, p. 26]; `JC04` usa el mismo árbol, con las mismas hojas y los mismos pares. [JC04, p. 26] En la figura, las hojas de cada atributo cuelgan de un solo nodo intermedio: data latency, change COTS, H/W failure y data confidentiality. Los demás nodos intermedios no muestran hojas.
 
 **Inferencia:** los pares sirven para priorizar. Un escenario (H, H) o (H, M) es muy importante y difícil, así que conviene analizarlo primero. Uno (H, L) es importante pero fácil de lograr. Uno (L, H) es caro y aporta poco valor, por lo que conviene revisar si justifica su costo. Las hojas son escenarios medibles —con umbrales en ms, minutos o persona-mes—, no deseos vagos.
 
 ### Fase 2: brainstorming y priorización de escenarios
 
-Participan los stakeholders, que generan nuevos escenarios por brainstorming; la diapositiva lo vincula con el «modelo de escenarios liviano». Después los escenarios se priorizan por votación: cada stakeholder vota con un número fijo de votos. [CL09-P, p. 27]
+Participan los stakeholders, que generan nuevos escenarios por brainstorming; la diapositiva lo vincula con el «modelo de escenarios liviano». Después los escenarios se priorizan por votación: cada stakeholder vota con un número fijo de votos. [CL09-P, p. 27]; [JC04, p. 27]
 
 ### Fase 2: análisis de los enfoques arquitectónicos
 
-El análisis identifica el enfoque, recorre los escenarios del árbol de utilidad y reporta cuatro tipos de hallazgo: [CL09-P, p. 28]
+El análisis identifica el enfoque, recorre los escenarios del árbol de utilidad y reporta cuatro tipos de hallazgo: [CL09-P, p. 28]; [JC04, p. 28]
 
 | Hallazgo | Pista del material | Definición (conocimiento general, SEI) |
 |---|---|---|
@@ -277,7 +328,7 @@ La columna de pistas reproduce [CL09-P, p. 28]. Las definiciones no están en la
 
 ### Fase 3: resultados
 
-Se genera un **reporte final** con estas partes: [CL09-P, p. 29]
+Se genera un **reporte final** con estas partes: [CL09-P, p. 29]; [JC04, p. 29]
 
 - resumen;
 - descripción de ATAM;
@@ -412,7 +463,7 @@ Para aplicar ATAM a un caso completo, ver el [caso HealthCare.gov](caso-healthca
 
 ## Lightweight ATAM
 
-Lo desarrollaron los mismos autores de ATAM, como una alternativa con una relación costo/beneficio razonable. Es útil para revisiones intermedias de QA y puede realizarse íntegramente con el equipo del proyecto, lo que acelera el arranque. No produce un reporte final, sino solo una minuta. Sus contras son un análisis menos profundo, menos ideas innovadoras y menor objetividad. [CL09-P, p. 30]
+Lo desarrollaron los mismos autores de ATAM, como una alternativa con una relación costo/beneficio razonable. Es útil para revisiones intermedias de QA y puede realizarse íntegramente con el equipo del proyecto, lo que acelera el arranque. No produce un reporte final, sino solo una minuta. Sus contras son un análisis menos profundo, menos ideas innovadoras y menor objetividad. [CL09-P, p. 30]; [JC04, p. 30] `JC04` no incluye la tabla de pasos y tiempos que sigue; sale de `CL09-P`.
 
 | Paso | Tiempo | Descripción |
 |---|---|---|
@@ -431,11 +482,11 @@ La tabla reproduce [CL09-P, p. 31]. Es consistente con el «día o medio día» 
 
 | Aspecto | ATAM | Lightweight ATAM |
 |---|---|---|
-| Esfuerzo | 20 a 30 días/hombre [CL09-P, p. 20] | 4 a 6 horas [CL09-P, p. 31] |
-| Quién evalúa | Equipo de evaluadores expertos, con roles definidos [CL09-P, p. 24] | Puede hacerlo íntegramente el equipo del proyecto [CL09-P, p. 30] |
-| Brainstorming de stakeholders | Sí, en la fase 2 [CL09-P, p. 27] | Omitido [CL09-P, p. 31] |
-| Resultado | Reporte final [CL09-P, p. 29] | Minuta [CL09-P, p. 30] |
-| Costo de la reducción | — | Menor profundidad, menos ideas innovadoras, menor objetividad [CL09-P, p. 30] |
+| Esfuerzo | 20 a 30 días/hombre [CL09-P, p. 20]; [JC04, p. 19] | 4 a 6 horas [CL09-P, p. 31]; un día o medio día [JC04, p. 19] |
+| Quién evalúa | Equipo de evaluadores expertos, con roles definidos [CL09-P, p. 24]; [JC04, p. 22] | Puede hacerlo íntegramente el equipo del proyecto [CL09-P, p. 30]; [JC04, p. 30] |
+| Brainstorming de stakeholders | Sí, en la fase 2 [CL09-P, p. 27]; [JC04, p. 27] | Omitido [CL09-P, p. 31] |
+| Resultado | Reporte final [CL09-P, p. 29]; [JC04, p. 29] | Minuta [CL09-P, p. 30]; [JC04, p. 30] |
+| Costo de la reducción | — | Menor profundidad, menos ideas innovadoras, menor objetividad [CL09-P, p. 30]; [JC04, p. 30] |
 
 ## Reflexión final
 
@@ -469,3 +520,5 @@ La clase cierra con cinco ideas: [CL09-P, p. 32]
 - El [caso HealthCare.gov](caso-healthcare-gov.md) es la consigna para simular las fases 0 y 1 de ATAM sobre un sistema real que falló en su lanzamiento. [CASO-HCG, p. 8]; [CASO-HCG, p. 9]
 - La elección del mecanismo de [persistencia](persistencia.md) es una decisión arquitectónica con trade-offs evaluables. **Inferencia.**
 - Las métricas de entrega de la clase de [arquitecturas de integración](arquitecturas-de-integracion.md#el-desafío-moverse-rápido-sin-romper-nada) miden el proceso de entrega; los SLI y SLO, el servicio en producción. Ambas sirven para escenarios medibles. [CL11-INT, p. 14] **Inferencia.**
+- La restricción IaaS del [final](../final-informe-de-arquitectura.md) funciona como un guardrail de la cátedra: deja la decisión a cada grupo, pero excluye de antemano los servicios gestionados por el proveedor. [FINAL-2026-12-1, p. 1]; [JC04, p. 8] **Inferencia.**
+- JEDUF y la arquitectura intencional responden cuánto diseñar al principio; ADD, del mismo SEI que ATAM, responde cómo hacerlo, iterando escenarios sobre una arquitectura candidata. Ver [atributos de calidad](arquitectura-y-atributos-de-calidad.md). [JC04, p. 3]; [JC04, p. 20] **Inferencia.**

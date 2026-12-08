@@ -1,12 +1,14 @@
 # Estilos arquitectónicos
 
-> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuente principal: segunda mitad de la clase 8 (`CL08-P`, pp. 23–59).
+> **Alcance:** esta clase es posterior al recorte del primer parcial y no aparece en él. Ver [alcance del primer parcial](../parcial-1-alcance.md). Sí entra en el segundo parcial: ver [alcance del segundo parcial](../parcial-2-alcance.md). Fuentes: segunda mitad de la clase 8 (`CL08-P`, pp. 23–59) y, de la comisión del jefe de cátedra, la segunda parte de la clase 2 (`JC02`, pp. 11–37). Ante diferencias prevalece la serie `JC`: es la comisión del jefe de cátedra, que corrige los trabajos prácticos y el final (decisión del usuario del 8/12/2026). El jefe de cátedra presenta cada estilo con una tabla de ventajas y desventajas, que esta página incorpora.
 
 ## De describir a diseñar
 
 El modelo 4+1 describe la arquitectura mediante cuatro vistas técnicas y escenarios que las validan; para diseñarla se recurre a estilos. [CL08-P, p. 23] Un **estilo arquitectónico** es un conjunto de decisiones de diseño, aplicables en un contexto particular, que restringen el diseño en pos de un beneficio particular. Seguir un estilo aporta consistencia y previsibilidad, y un mismo sistema puede combinar varios estilos si se aplican en contextos distintos. [CL08-P, p. 24] Kruchten llega a la misma idea desde las vistas: cada vista puede adoptar su propio estilo, por lo que varios estilos conviven en un sistema. [B01, p. 3]
 
-La clase agrupa los estilos en cuatro dominios: dataflow, sistemas distribuidos, sistemas interactivos y sistemas basados en eventos. [CL08-P, p. 25]; [CL08-P, p. 34]; [CL08-P, p. 48]; [CL08-P, p. 52]
+El jefe de cátedra llega a los estilos desde el paso 1 de [Attribute Driven Design](arquitectura-y-atributos-de-calidad.md#los-pasos-de-add): conceptualizar el «tipo» de sistema que hay que construir. Formalmente, esos tipos son los estilos arquitectónicos: patrones de alto nivel que describen la organización general de un sistema en pos de ciertos atributos de calidad. Seguir un estilo da consistencia y previsibilidad, y varios estilos pueden combinarse en un mismo sistema si se aplican a contextos distintos. [JC02, p. 11]
+
+Las dos series agrupan los estilos en los mismos cuatro dominios: dataflow, sistemas distribuidos, sistemas interactivos y sistemas basados en eventos. [CL08-P, p. 25]; [CL08-P, p. 34]; [CL08-P, p. 48]; [CL08-P, p. 52]; [JC02, p. 12]; [JC02, p. 22]; [JC02, p. 30]; [JC02, p. 34]
 
 ## Dataflow
 
@@ -20,7 +22,25 @@ Dominio que define cómo fluyen los datos por el sistema y cómo son procesados 
 
 La tabla sintetiza [CL08-P, p. 26], [CL08-P, p. 27] y [CL08-P, p. 28].
 
-**Capas: ventajas y desventajas.** Dividen un sistema complejo mediante abstracción; las mejoras en una capa impactan en todo el sistema, y las capas suponen reusabilidad y fácil intercambio. Por otro lado, no todos los sistemas pueden estructurarse así, muchas capas pueden deteriorar la performance y los cambios suelen tener que replicarse en todas las capas. [CL08-P, p. 29] El material muestra variantes de dos capas (cliente/servidor), tres capas (presentación, negocio y datos) y cuatro capas (cliente, web/servicios, lógica de negocio y base de datos). [CL08-P, p. 30]; [CL08-P, p. 31]; [CL08-P, p. 32] Kruchten recomienda el estilo en capas para la vista de desarrollo, con la regla de que un subsistema solo depende de su misma capa o de capas inferiores. [B01, p. 8]
+**Batch secuencial según el jefe de cátedra.** Los pasos son programas independientes; cada uno se completa antes de empezar el siguiente, y los datos pasan de un programa a otro como un todo, en general mediante archivos. [JC02, p. 13] La pregunta de diseño es qué hacer cuando falla el procesamiento de un registro. Hay tres opciones: [JC02, p. 14]
+
+1. revertir todo y abortar el proceso;
+2. guardar el punto de procesamiento, abortar y retomar más tarde;
+3. saltear el registro para reprocesarlo después y seguir con el resto.
+
+- **Ventajas:** procesos independientes y fáciles de testear; permite reprocesar sin perder información. [JC02, p. 14]
+- **Desventaja:** no permite procesamiento en tiempo real. [JC02, p. 14]
+
+**Pipes & filters según el jefe de cátedra.** Procesa los datos como un flujo continuo. Los filtros transforman sin retener estado, y no hace falta terminar un paso para empezar el siguiente; los pipes mueven datos entre filtros y flexibilizan las conexiones. [JC02, p. 15] Si un proceso aborta, hay que reiniciar el pipeline entero: al no tener estado, se pierde información. [JC02, p. 16]
+
+- **Ventajas:** procesamiento en tiempo real; procesos simples, independientes y de un solo hilo forman un pipeline que el sistema operativo paraleliza automáticamente. [JC02, p. 16]
+- **Desventaja:** baja tolerancia a errores en el procesamiento. [JC02, p. 16]
+
+**Inferencia:** batch y pipes & filters son simétricos. Batch resigna el tiempo real a cambio de poder reprocesar; pipes & filters gana tiempo real a costa de la tolerancia a errores.
+
+**Capas según el jefe de cátedra.** Cada capa provee servicios a la superior y es cliente de la inferior. No todos los sistemas pueden armarse en capas. La mayor dificultad es encontrar el nivel de abstracción adecuado, y el síntoma de no lograrlo son las capas que solo delegan en la inferior. Las capas pueden ser lógicas o físicas. [JC02, p. 17]
+
+**Capas: ventajas y desventajas.** Dividen un sistema complejo mediante abstracción; las mejoras en una capa impactan en todo el sistema, y las capas suponen reusabilidad y fácil intercambio. Por otro lado, no todos los sistemas pueden estructurarse así, muchas capas pueden deteriorar la performance y los cambios suelen tener que replicarse en todas las capas. [CL08-P, p. 29]; [JC02, p. 18] El material muestra variantes de dos capas (cliente/servidor), tres capas (presentación, negocio y datos) y cuatro capas (cliente, web/servicios, lógica de negocio y base de datos). [CL08-P, p. 30]; [CL08-P, p. 31]; [CL08-P, p. 32] El jefe de cátedra las presenta como **capas físicas**: cliente y servidor; clientes, servidor de negocio y servidor de base de datos; y cliente, servidor web, servidor de aplicaciones y base de datos. [JC02, p. 19]; [JC02, p. 20]; [JC02, p. 21] Kruchten recomienda el estilo en capas para la vista de desarrollo, con la regla de que un subsistema solo depende de su misma capa o de capas inferiores. [B01, p. 8]
 
 **Cómo elegir** según la palabra clave del problema: [CL08-P, p. 33]
 
@@ -48,6 +68,17 @@ Algunos detalles de los diagramas ayudan a distinguirlos:
 - **Forwarder–receiver** encapsula la comunicación: los peers no saben cómo viaja la información. Cada peer tiene su propio forwarder (marshal, deliver, sendMsg) y su propio receiver (receive, unmarshal, receiveMsg) a ambos lados del límite entre procesos. [CL08-P, p. 42]; [CL08-P, p. 43]
 - En **client–dispatcher–server**, el servidor se registra en el dispatcher y este establece la conexión; luego el cliente pide el servicio al servidor y recibe el resultado. [CL08-P, p. 44]
 
+El jefe de cátedra agrega ventajas y desventajas para cada estilo:
+
+| Estilo | Ventajas | Desventajas |
+|---|---|---|
+| Broker | Facilita el descubrimiento de servicios; los servicios pueden no estar expuestos directamente a la red | El broker es un punto único de falla (SPOF) con estado |
+| Publish–subscribe | Publishers y subscribers no se conocen: solo conocen los topics; se pueden agregar y quitar suscriptores en forma transparente | Requiere consideraciones especiales sobre la pérdida de eventos |
+| Forwarder–receiver | Simplifica el uso y consumo de servicios remotos, que se consumen como métodos locales; CORBA y Java RMI son implementaciones | Esconde la complejidad, pero no la elimina |
+| Client–dispatcher–server | Transparencia de ubicación: permite conectarse aunque el servidor no tenga una dirección fija | — |
+
+La tabla sintetiza [JC02, p. 23], [JC02, p. 24], [JC02, p. 25], [JC02, p. 26], [JC02, p. 27], [JC02, p. 28] y [JC02, p. 29]. Para client–dispatcher–server, el jefe de cátedra da como ejemplos las apps de mensajería y videoconferencia, y BitTorrent. [JC02, p. 29]
+
 **Inferencia a partir de los diagramas:** en broker el intermediario sigue en el camino de cada mensaje; en client–dispatcher–server, el dispatcher localiza el servidor y establece la conexión, pero no transporta cada pedido. En publish–subscribe, el emisor ni siquiera sabe quién recibirá el evento.
 
 ## Sistemas interactivos y MVC
@@ -58,6 +89,8 @@ MVC se originó a principios de los años 80 en Smalltalk y divide la aplicació
 
 - **Ventajas:** múltiples vistas del mismo modelo, vistas sincronizadas y una base potencial para construir un framework. [CL08-P, p. 51]
 - **Desventajas:** un número de actualizaciones potencialmente alto y alto acoplamiento entre los tres componentes. [CL08-P, p. 51]
+
+El jefe de cátedra define el objetivo del dominio como separar la lógica de negocio de las vistas de presentación. [JC02, p. 30] En su versión, el modelo guarda el estado de la aplicación y las reglas de negocio, y el controlador recibe los inputs del usuario y orquesta la actualización. [JC02, p. 31] El diagrama es el mismo. [JC02, p. 32] Como ventajas da las vistas múltiples del mismo modelo y la independencia entre vistas y datos. Como desventaja, el efecto cascada (*trickle effect*) entre componentes cuando cambia el modelo de datos. [JC02, p. 33]
 
 ## Sistemas basados en eventos
 
@@ -83,12 +116,14 @@ La tabla resume [CL08-P, p. 53] y [CL08-P, p. 54]. El repaso del segundo parcial
 
 El procesamiento de eventos aparece hoy en microservicios, sistemas de tiempo real, plataformas de streaming —play, pausa y skip como eventos— e IoT, con ejemplos como Netflix, Amazon, Uber y Spotify. [CL08-P, p. 55]
 
-- **Ventaja:** los subsistemas son altamente independientes y pueden desarrollarse, escalarse y ponerse en producción por separado. [CL08-P, p. 56]
-- **Desventajas:** reproducir situaciones particulares o determinar la causa raíz de un problema puede ser complejo; rastrear una operación de punta a punta o garantizar tiempos de procesamiento también exige esfuerzo. La última oración de la diapositiva está incompleta. [CL08-P, p. 56]
+- **Ventaja:** los subsistemas son altamente independientes y pueden desarrollarse, escalarse y ponerse en producción por separado. [CL08-P, p. 56]; [JC02, p. 35]
+- **Desventajas:** reproducir situaciones particulares o determinar la causa raíz de un problema puede ser complejo. Además, rastrear una operación de punta a punta o garantizar un tiempo de procesamiento **requiere construir capacidades dedicadas**. [JC02, p. 35] La diapositiva de la clase 8 deja esta última oración incompleta; la del jefe de cátedra la completa. [CL08-P, p. 56]
+
+El jefe de cátedra presenta este dominio como la forma de crear sistemas distribuidos con bajo acoplamiento, con los mismos tres tipos de componentes, las mismas formas de canal y los mismos cuatro tipos de procesamiento, aunque sin ejemplos. [JC02, p. 34]
 
 ## Otros estilos y cierre
 
-Existen muchos otros estilos: repositorios y blackboards, máquinas virtuales e intérpretes, sistemas basados en reglas, patrones de servidores web y patrones de concurrencia. [CL08-P, p. 57] La bibliografía recomendada es el paper del 4+1 de Kruchten y *Patterns of Enterprise Application Architecture* de Martin Fowler (Addison-Wesley, 2002). [CL08-P, p. 59]
+Existen muchos otros estilos: repositorios y blackboards, máquinas virtuales e intérpretes, sistemas basados en reglas, patrones de servidores web y patrones de concurrencia. [CL08-P, p. 57]; [JC02, p. 36] La bibliografía recomendada es el paper del 4+1 de Kruchten y *Patterns of Enterprise Application Architecture* de Martin Fowler (Addison-Wesley, 2002). [CL08-P, p. 59] El jefe de cátedra cita solo el libro de Fowler. [JC02, p. 37]
 
 El cierre de la clase resume: **arquitectura de software = vistas + estilos**. Las vistas dicen cómo *describir* el sistema: son perspectivas distintas y cada una responde a una pregunta. Los estilos dicen cómo *diseñarlo*: son decisiones de alto nivel que restringen y guían el diseño. Sobre un mismo sistema, preguntas distintas llevan a vistas distintas, y decisiones distintas llevan a diseños distintos. [CL08-P, p. 58]
 
@@ -98,15 +133,17 @@ El cierre de la clase resume: **arquitectura de software = vistas + estilos**. L
 
 | Estilo | Favorece | Cuesta | Evidencia |
 |---|---|---|---|
-| Batch secuencial | Simplicidad | Latencia | [CL08-P, p. 26] |
-| Pipes & filters | Flexibilidad, paralelismo | Coordinación | [CL08-P, p. 27] |
-| Capas | Reusabilidad, intercambio, separación de responsabilidades | Performance; cambios replicados entre capas | [CL08-P, p. 29] |
-| Publish–subscribe | Desacoplamiento y escalabilidad | — | [CL08-P, p. 39] |
-| Client–dispatcher–server | Distribución y disponibilidad | — | [CL08-P, p. 45] |
-| MVC | Vistas múltiples y sincronizadas | Muchas actualizaciones, acoplamiento | [CL08-P, p. 51] |
-| Basado en eventos | Independencia de desarrollo, escalado y despliegue | Trazabilidad y diagnóstico | [CL08-P, p. 56] |
+| Batch secuencial | Simplicidad, testeabilidad, reprocesamiento sin pérdida | Latencia: no hay tiempo real | [CL08-P, p. 26]; [JC02, p. 14] |
+| Pipes & filters | Flexibilidad, paralelismo, tiempo real | Coordinación; baja tolerancia a errores | [CL08-P, p. 27]; [JC02, p. 16] |
+| Capas | Reusabilidad, intercambio, separación de responsabilidades | Performance; cambios replicados entre capas | [CL08-P, p. 29]; [JC02, p. 18] |
+| Broker | Descubrimiento de servicios; servicios no expuestos a la red | Punto único de falla con estado | [JC02, p. 24] |
+| Publish–subscribe | Desacoplamiento y escalabilidad | Pérdida de eventos | [CL08-P, p. 39]; [JC02, p. 26] |
+| Forwarder–receiver | Simplicidad para consumir servicios remotos | Oculta la complejidad sin eliminarla | [JC02, p. 28] |
+| Client–dispatcher–server | Distribución, disponibilidad, transparencia de ubicación | — | [CL08-P, p. 45]; [JC02, p. 29] |
+| MVC | Vistas múltiples y sincronizadas; independencia entre vistas y datos | Muchas actualizaciones, acoplamiento, efecto cascada | [CL08-P, p. 51]; [JC02, p. 33] |
+| Basado en eventos | Independencia de desarrollo, escalado y despliegue | Trazabilidad y diagnóstico; capacidades dedicadas para seguimiento y tiempos | [CL08-P, p. 56]; [JC02, p. 35] |
 
-**Inferencia:** los casilleros vacíos no significan que el estilo no tenga costo, sino que la presentación no lo explicita. Por ejemplo, un broker central concentra el tráfico y conviene evaluar su disponibilidad (conocimiento general).
+**Inferencia:** el casillero vacío no significa que el estilo no tenga costo, sino que ninguna de las dos series lo explicita. Por ejemplo, el dispatcher también es un componente central cuya disponibilidad conviene evaluar (conocimiento general).
 
 ## Conexiones
 

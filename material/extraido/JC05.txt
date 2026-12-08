@@ -1,0 +1,493 @@
+FUENTE: JC05
+TITULO: Comisión del jefe de cátedra, clase 5: persistencia
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-05-persistencia.pdf
+PAGINAS: 39
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 5 - Persistencia
+
+===== PAGINA 2 =====
+
+¿Qué es la persistencia?
+
+La persistencia es la característica de los datos, que sobreviven al programa
+que los genera.
+
+Es necesario porque la memoria es volátil y acotada.
+
+===== PAGINA 3 =====
+
+¿Qué es la persistencia?
+
+
+
+   A tener en cuenta al seleccionar un mecanismo de persistencia:
+
+    ●   Performance
+         ○   Acceso al medio (memoria, disco)
+         ○   Busquedas
+    ●   Transformación de datos
+    ●   Tolerancia a fallos
+
+===== PAGINA 4 =====
+
+Tipos de Persistencia
+
+
+   Veremos los siguientes:
+
+    ●   Archivos
+    ●   Prevalencia (patrón de diseño)
+    ●   Bases de datos
+         ○   Relacionales
+         ○   Objetos
+         ○   NO-SQL / no relacionales
+
+===== PAGINA 5 =====
+
+Archivos
+
+
+    ●   Planos
+           ○   Ancho ﬁjo
+           ○   Ancho variable (e.g. CSV)
+    ●   Estructurado (e.g. XML)
+    ●   Archivos binarios
+           ○   Archivos indexados
+           ○   Serialización
+
+===== PAGINA 6 =====
+
+Prevalencia
+
+
+   Los datos se mantiene en memoria en formato nativo.
+
+   Las transacciones se registran, y se hacen snapshots a disco.
+
+   Implementaciones:
+
+    ●   Prevayler (Java)
+    ●   Madeleine (Ruby)
+    ●   Bamboo (.net)
+
+===== PAGINA 7 =====
+
+Prevalencia
+
+
+    ●   Ventajas
+         ○    No hay transformación, los datos se guardan en el formato que los usa el programa.
+         ○    Alto grado de transparencia.
+         ○    La performance es muchísimo más alta.
+
+
+
+
+    ●   Desventajas
+         ○    La aplicación debe poder ser contenida en memoria.
+         ○    Interoperabilidad.
+
+===== PAGINA 8 =====
+
+Bases de Datos
+
+
+    ●   Independencia de la forma en que se guardan físicamente los datos
+    ●   Permite el acceso conccurrente a la información, incluso por parte de
+        distintos programas.
+    ●   Mecanismos para recuperarse si algo falla
+    ●   Permite establecer reglas de integridad
+    ●   Performance y escalabilidad
+    ●   Puedo ejecutar cosas dentro de la base
+         ○   Aunque hoy una práctica en desuso
+         ○   Trae aparejados fuertes problemas operativos (versionado, rollback, progressive rollouts,
+             etc.)
+
+===== PAGINA 9 =====
+
+Bases de Datos Relacionales Transaccionales (OLTP)
+
+
+   Organiza datos en tablas (relaciones de ﬁlas y columnas)
+
+   Basada en teoría de álgebra relacional y conjuntos
+
+   Posee tablas, constraints, keys, etc.
+
+   Se debe normalizar.
+
+   Uso para la gestión de datos transaccionales
+
+===== PAGINA 10 =====
+
+Bases de Datos Multidimensionales (OLAP)
+
+
+   Son bases de datos relacionales, pero para uso exclusivamente analítico
+   (reporting).
+
+   Se almacenan grandes volúmenes históricos
+
+   Se guarda desnormalizado (para no hacer joins)
+
+   Se precalculan posibles agregaciones
+
+   Son bases de datos append-only; y siempre se populan a partir de una base de
+   datos OLTP. En general usando un proceso batch llamado ETL: Extract,
+   Transform & Load
+
+===== PAGINA 11 =====
+
+Bases de Datos de Objetos
+
+
+   Guarda objetos complejos (no simples tablas)
+
+   Posee relaciones del paradigma de objetos (e.g. herencia)
+
+   Soporta relaciones de muchos a muchos.
+
+   Usada en lenguajes de objetos “puros”.
+
+===== PAGINA 12 =====
+
+Mapeo Objeto-Relacional (ORM)
+
+
+   Son frameworks que mapean objetos (existen en el software) a tablas
+   relacionales (existen en la base de datos).
+
+   Automatizan las operaciones más comunes (CRUD).
+
+   Facilitan la programación, a costa de performance, y complejidad.
+
+===== PAGINA 13 =====
+
+Impedancia Objeto-Relacional
+
+
+   El “choque” entre el modelo de objetos vs el almacenamiento de tuplas
+
+    ●   Inﬂexibilidad de las tablas (no polimorﬁsmo)
+    ●   Falta de herencia
+    ●   Identidad vs. Clave Primaria
+    ●   Interfaces de datos vs. interfaces de comportamiento
+    ●   FKs vs relaciones bidireccionales
+
+===== PAGINA 14 =====
+
+Impedancia Objeto-Relacional
+
+===== PAGINA 15 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Las bases de datos relacionales pueden escalar:
+
+    ●   Verticalmente
+    ●   Horizontalmente
+
+   El escalamiento horizontal, puede hacerse de dos formas distintas:
+
+    ●   Primario – Secundario
+    ●   Primario – Primario
+
+===== PAGINA 16 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Primario – Secundario:
+
+   Lo más común, es que un sistema lea mucho más seguido de la base que lo
+   que escribe.
+
+   La replicación Primario – Secundario consiste en tener un nodo Primario sobre
+   el que aplicar todas las escrituras; y que estos cambios se envién en
+   pseudo-tiempo real a N replicas secundarias.
+
+   Las N réplicas permiten lecturas en forma independiente.
+
+   Ante un problema con el nodo Primario, los nodos Secundarios eligen entre
+   ellos un nuevo Primario para seguir aceptando escrituras.
+
+   Es el modelo más ampliamente soportado.
+
+===== PAGINA 17 =====
+
+Bases de Datos Relacionales - Escalabilidad - P–S
+
+===== PAGINA 18 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Primario – Primario:
+
+   Si el cuello de botella son las escrituras, una replicación Primario–Primario
+   permite escalar horizontalmente.
+
+   Los N nodos, siendo primarios, aceptan tanto operaciones de lectura como
+   escritura en forma concurrente.
+
+   Esto genera enormes demandas de gestión de concurrencia, por ej: ¿como se
+   asignan autoincrementales únicos si 4 instancias de base de datos permiten
+   hacer un insert?
+
+   No todos los motores de RDBM soportan este modo de operación.
+
+===== PAGINA 19 =====
+
+Bases de Datos Relacionales - Escalabilidad - P–P
+
+
+   Para funcionar estos sistemas suelen tener requerimientos elevados
+   adicionales, por ejemplo:
+
+    ●   Estar físicamente juntas las instancias
+    ●   Conectarlas por ﬁbra óptica
+    ●   Usar un OS o kernel module especíﬁco
+
+   Un cluster P–P de N nodos es efectivamente un grafo Kn, el overhead de
+   sincronización entre nodos escala en O(N2) cuando la “capacidad de
+   cómputo” escala en O(N).
+
+   ¡Esto signiﬁca que hay límites al tamaño de estos clusters!
+
+===== PAGINA 20 =====
+
+Bases de Datos Relacionales - Escalabilidad - P–P
+
+===== PAGINA 21 =====
+
+Teorema CAP
+
+===== PAGINA 22 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   En torno a 2007-2008, las bases de datos relacionales entran en crisis.
+
+   Las redes sociales estresan estos sistemas a niveles sin precedentes:
+
+    ●   Niveles de concurrencia nunca antes vistos
+         ○   Se encuentran cuellos de botella de performance
+         ○   Se encuentren condiciones de carrera que llevaban décadas presentes
+    ●   Necesidad de modiﬁcar esquemas de datos sin downtime
+         ○   Las operaciones sobre el esquema suelen requerir bloquear tablas enteras
+    ●   Volúmenes de datos sin precedentes
+         ○   Tablas cuyos índices ya no entran en memoria
+
+===== PAGINA 23 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Ante estos desafíos, las empresas comienzan a usar RDBMs en formas
+   “creativas” para salvar estas limitaciones.
+
+   Las 3 prácticas más comúnes eran:
+
+    ●   Sharding
+    ●   Tablas como columnas
+    ●   JSON blobs no estructurados
+
+===== PAGINA 24 =====
+
+Bases de Datos Relacionales - Escalabilidad - Sharding
+
+
+   El sharding (astillar en inglés) consiste en “romper” la base de datos en N
+   copias estructuralmente iguales, pero con data disociada.
+
+   Cada shard usa el mismo esquema; y tiene sus propias replicas.
+
+   Al tener data dividida, cada base de datos lidia con un volúmen mucho menor
+   de información, facilitando el uso de índices, y dividiendo la carga de lecturas y
+   escrituras entre los N shards.
+
+===== PAGINA 25 =====
+
+Bases de Datos Relacionales - Escalabilidad - Sharding
+
+===== PAGINA 26 =====
+
+Bases de Datos Relacionales - Escalabilidad - Sharding
+
+
+   Esta solución sin embargo tiene desafíos:
+
+    ●   La aplicación debe saber a qué shard ir a buscar cada dato.
+         ○   Es clave el entender que datos se acceden juntos, y se deben guardar juntos. Esto se
+             conoce como Principio de Localidad.
+    ●   Al ser los shards idénticos, pero independientes, no hay foreign keys,
+        transacciones u otros mecanismos de integridad. Todo debe ser provisto
+        por la propia aplicación.
+         ○   Two Phase Commit
+         ○   Retry until success
+         ○   Last write wins
+         ○   etc
+
+===== PAGINA 27 =====
+
+Bases de Datos Relacionales - Escalabilidad - Tablas como Columnas
+
+
+   Si en vez de crear una tabla por entidad, creamos una tabla id + valor por
+   columna…
+
+    ●   Crear una nueva “columna” es crear una nueva tabla
+         ○   ¡Sin downtime!
+    ●   Pero las consultas requieren hacer múltiples joins para traer la
+        información
+
+===== PAGINA 28 =====
+
+Bases de Datos Relacionales - Escalabilidad - JSON Blobs
+
+
+   En 2009, FriendFeed sorprende a todos con una solución “schema-less” encima
+   de MySQL, guardando la información como JSON. Usaban un ID (UUID) y una
+   columna de “data”; y tablas separadas funcionaban como “índices” para
+   propiedades especíﬁcas.
+
+   Entity Tables: UUID + JSON blob
+
+   Index Tables: property value + entity id.
+
+   Sharding: La base estaba particionada por entity id.
+
+===== PAGINA 29 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Todos estos esquemas eran efectivos en evitar las restricciones inherentes a
+   los RDBMs, pero con costos:
+
+    ●   La aplicación debe tener lógica ad-hoc para soportar estas estructuras.
+    ●   El RDBMs deja de aportar consistencia de datos o transaccionalidad.
+
+   ¿Estamos usando la base de datos como tal?
+
+===== PAGINA 30 =====
+
+Bases de Datos Relacionales - Escalabilidad
+
+
+   Comienzan entonces a crearse bases de datos dedicadas que “productizan”
+   estos mecanismos y se los abstraen al cliente.
+
+    ●   Bases columnares
+    ●   Bases Clave-Valor
+    ●   Bases de documentos
+
+   Estas bases de datos, siendo creadas de cero, deﬁnieron sus propios
+   protocolos de comunicación, y comenzaron a ser llamadas “Bases NO-SQL”.
+
+   Este nombre perdura, incuso cuando hoy la mayoría soporta algún ﬂavor de
+   SQL. El nombre correcto es “Bases no relacionales”
+
+===== PAGINA 31 =====
+
+Bases de datos No Relacionales
+
+
+   Surgen en parte para suplir limitaciones del modelo relacional
+
+    ●   Escalabilidad
+    ●   Distribuidas “por diseño”
+    ●   Enormes volúmenes de datos
+    ●   Esquemas ﬂexibles
+    ●   Pueden o no implementar ACID
+
+===== PAGINA 32 =====
+
+Bases no relacionales - Columnas
+
+
+    ●   Los datos son guardados ordenados por columna en lugar de por registro.
+         ○   Las búsquedas son mucho más rápidas
+         ○   Mas fácil calcular proyecciones relativas a una o pocas columnas.
+         ○   Es más difícil realizar escrituras o consultas de muchas columnas.
+
+
+
+
+    ●   Ejemplos:
+         ○   BigTable (Google - 2015)
+         ○   Hypertable (2016)
+         ○   Cassandra (2008)
+
+===== PAGINA 33 =====
+
+Bases no relacionales - Columnas
+
+===== PAGINA 34 =====
+
+Bases no relacionales - Clave/Valor
+
+
+    ●   La información se guarda organizado como un par clave/valor.
+         ○   Tiene una alta ﬂexibilidad, no es necesario modiﬁcar estructuras para agregar atributos.
+         ○   No es necesario lidiar con tipos de datos
+         ○   Es complicado hacer búsquedas por más de un campo (AND y OR)
+
+
+
+
+    ●   Ejemplos:
+         ○   Redis (2009)
+         ○   DynamoDb (2012)
+
+===== PAGINA 35 =====
+
+Bases no relacionales - Clave/Valor
+
+===== PAGINA 36 =====
+
+Bases no relacionales - Documentos
+
+
+    ●   Guardan cualquier “documento” arbitrario.
+         ○   Es mas fácil guardar estructuras que varían.
+         ○   Suelen usar XML, YAML o JSON para retornar los datos a través de un protocolo REST.
+         ○   No es tan fácil hacer consultas complejas (proyecciones, por ejemplo)
+
+
+
+
+    ●   Ejemplos:
+         ○   MongoDB (2009)
+         ○   ElasticSearch (2010)
+
+===== PAGINA 37 =====
+
+Bases no relacionales - Documentos
+
+===== PAGINA 38 =====
+
+Bases no relacionales - Documentos
+
+
+    ●   Sharding
+         ○   Consiste en dividir la información entre más de una base de datos
+         ○   La división se basa en una key elegida previamente
+         ○   Provee escalabilidad y (cierta) tolerancia a fallos
+
+===== PAGINA 39 =====
+
+Bases no relacionales - Documentos
+
+
+    ●   Map-Reduce
+        ○   Consiste en procesar los datos de a grupos
+        ○   Proviene del paradigma funcional
+        ○   Provee escalabilidad y performance al distribuir el cómputo
+        ○   Diﬁculta algunas operaciones como proyecciones
+

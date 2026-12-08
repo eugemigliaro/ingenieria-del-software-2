@@ -1,0 +1,496 @@
+FUENTE: JC02
+TITULO: Comisión del jefe de cátedra, clase 2: construcción de arquitecturas — ADD y estilos arquitectónicos
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-02-construccion-de-arquitecturas.pdf
+PAGINAS: 37
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 2 - Construcción de Arquitecturas de Software
+
+===== PAGINA 2 =====
+
+Diseño de una Arquitectura
+
+El Arquitecto debe tomar todos los requerimientos y constraints y catalizarlos
+en una solución.
+De los requerimientos funcionales y de los atributos de calidad inferidos y
+cuantiﬁcados debe producir una Arquitectura Candidata.
+Para esto aplicaremos Attribute Driven Design (ADD)
+Este es un proceso iterativo que construye y valida simultáneamente una
+arquitectura.
+
+===== PAGINA 3 =====
+
+Attribute Driven Design
+
+===== PAGINA 4 =====
+
+Attribute Driven Design
+
+
+   Paso 0:
+
+   Una vez identiﬁcados y cuantiﬁcados los atributos de calidad, debemos
+   asignarles un orden de prioridad.
+
+
+
+   Si bien todos los atributos son, por deﬁnición, críticos para el éxito del sistema,
+   esto no quiere decir que una falencia en uno sea igual de catastróﬁca que una
+   falencia en otra. Por ejemplo, ¿es preferible no estar disponible o perder datos
+   de usuario? Según el sistema en cuestión, la respuesta puede ser muy distinta.
+
+===== PAGINA 5 =====
+
+Attribute Driven Design
+
+
+   El orden es importante porque nos guía en la toma de decisiones.
+
+   Los atributos de calidad no son ortogonales. Una decisión en pos de favorecer
+   a un atributo puede actuar en detrimento de otro. Esto es lo que se conoce
+   como un trade-off de arquitectura y son inevitables.
+
+   El ordenamiento nos ayuda a decidir en favor o en contra de distintas opciones
+   según qué atributos se priorizan por sobre otros.
+
+   Las decisiones de arquitectura no sólo pueden afectar a otros atributos, sino
+   que también pueden impactar sobre otras restricciones; por ejemplo
+   Time-to-Market y costo.
+
+===== PAGINA 6 =====
+
+Attribute Driven Design
+
+
+   Paso 1:
+   El primer paso es conceptualizar “el tipo” de sistema que precisamos construir
+   y sus límites.
+    ●   ¿Es una aplicación web? ¿Desktop? ¿Mobile?
+    ●   ¿Tiene interfaz?
+    ●   ¿Quiénes son los usuarios?
+    ●   ¿Con qué sistemas externos debe interactuar?
+   Nuestra primer versión del diagrama conceptual de arquitectura incluirá sólo
+   los elementos externos, y la versión más minimalista posible del tipo de
+   sistema elegido que cumpla los requerimientos funcionales.
+
+===== PAGINA 7 =====
+
+Attribute Driven Design - Drivers de Arquitectura
+
+
+   Paso 2:
+
+   Tomar el primer atributo (según orden), y pensar un Escenario.
+
+   Los Escenarios son situaciones teóricas, pero posibles, que estresan y ponen a
+   prueba el cumplimiento de los atributos de calidad de nuestra arquitectura. En
+   deﬁnitiva, representan riesgos.
+
+   Estos escenarios son los drivers de la arquitectura, ya que son los que nos
+   llevan a iterar la misma en pos de garantizar los atributos.
+
+===== PAGINA 8 =====
+
+Attribute Driven Design - Drivers de Arquitectura
+
+
+   Paso 3:
+
+   Evaluar si nuestra arquitectura candidata sobrevive al escenario.
+
+   Si no sobrevive:
+
+    ●   introducir cambios a la misma para que sobreviva
+    ●   validar que sigue cumpliendo con los requerimientos funcionales
+    ●   volver a aplicar el paso 3 sobre todos los escenarios anteriores en orden
+
+   En cualquier caso, volver al paso 2 creando un nuevo escenario; o, si no
+   tenemos más escenarios relevantes, volver al paso 2 con el siguiente atributo
+   de calidad.
+
+===== PAGINA 9 =====
+
+Attribute Driven Design - Drivers de Arquitectura
+
+
+   Al modiﬁcar la arquitectura para sobrevivir a un escenario, estamos
+   convirtiendo ese riesgo que el mismo representa en un no-riesgo.
+
+   La labor del arquitecto es convertir la mayor cantidad de riesgos en no-riesgos
+   en una forma costo-efectiva.
+
+   Hay veces en las que el arquitecto puede tomar la decisión de no resolver un
+   riesgo y asumirlo. Esto es particularmente cierto cuando la probabilidad de
+   ocurrencia del riesgo vs el costo de resolverlo no hacen sentido. En estos
+   casos, el arquitecto deberá igualmente contemplar algún plan de mitigación.
+
+===== PAGINA 10 =====
+
+Attribute Driven Design
+
+
+   Al terminar este proceso, tendremos:
+
+     -   Una arquitectura candidata
+     -   Una lista de escenarios que muestran que la arquitectura cumple con los
+         atributos de calidad (no-riesgos)
+     -   Una lista de riesgos asumidos
+     -   Una lista de trade-offs asumidos
+     -   Una lista de supuestos asumidos
+
+===== PAGINA 11 =====
+
+Estilos Arquitectónicos
+
+
+   “El primer paso es conceptualizar “el tipo” de sistema que precisamos construir”
+
+   Formalmente estos “tipos” de sistema se conocen como estilos
+   arquitectónicos.
+
+   Son patrones de alto nivel que describen la organización general de un sistema
+   en pos de ciertos atributos de calidad.
+
+   Seguir un estilo provee consistencia y previsibilidad.
+
+   Pueden combinarse múltiples estilos dentro de un mismo sistema, si aplican a
+   contextos distintos.
+
+===== PAGINA 12 =====
+
+Estilos Arquitectónicos - Dataﬂow
+
+
+   Dataﬂow: Dominio que deﬁne como los datos ﬂuyen por el sistema y son
+   procesados / transformados.
+
+   Estilos aplicables:
+
+    ●   Batch Secuencial
+    ●   Pipes & Filters
+    ●   Hierarchical Layers
+
+===== PAGINA 13 =====
+
+Estilos Arquitectónicos - Dataﬂow - Batch Secuencial
+
+
+    ●   Los pasos de procesamiento son programas independientes.
+    ●   Cada paso se completa antes de comenzar el que sigue.
+    ●   Los datos se transmiten entre programas como un todo, en general
+        mediante archivos.
+
+===== PAGINA 14 =====
+
+Estilos Arquitectónicos - Dataﬂow - Batch Secuencial
+
+
+    ●   ¿Qué pasa cuando falla procesar un registro particular?
+         ○   Revertir todo y abortar el proceso
+         ○   Guardar el punto de procesamiento para resumir más tarde y abortar el proceso
+         ○   Saltear el registro para reprocesar más tarde y seguir con el resto
+
+
+
+
+        Ventajas                                      Desventajas
+
+        Procesos independientes, fáciles de testear   No permite procesamiento real-time
+
+        Permiten reprocesamiento sin pérdida de
+        información
+
+===== PAGINA 15 =====
+
+Estilos Arquitectónicos - Dataﬂow - Pipes & Filters
+
+
+    ●   Procesan los datos como un stream continuo.
+    ●   Los ﬁltros transforman sin retener información de estado, y no es
+        necesario terminar un paso para empezar el que sigue
+    ●   Los pipes mueven datos entre ﬁltros y permiten ﬂexibilizar conexiones.
+
+===== PAGINA 16 =====
+
+Estilos Arquitectónicos - Dataﬂow - Pipes & Filters
+
+
+    ●   Cuando un proceso aborta el pipeline entero debe ser reiniciado.
+         ○   La naturaleza stateless implica pérdida de información.
+
+
+
+        Ventajas                                      Desventajas
+
+        Procesamiento real-time                       Baja tolerancia a errores en el
+                                                      procesamiento
+
+        Procesos simples, independientes
+        single-thread construyen un pipeline que el
+        SO paraleliza en forma automática
+
+===== PAGINA 17 =====
+
+Estilos Arquitectónicos - Dataﬂow - Hierarchical Layers
+
+
+    ●   Cada capa
+         ○   Provee servicios a la capa superior
+         ○   Es cliente de la capa inferior
+    ●   No todos los sistemas pueden armarse en capas
+    ●   La mayor diﬁcultad es encontrar el nivel adecuado de abstracción
+         ○   Capas que sólo delegan en la capa inferior
+    ●   Las capas pueden ser lógicas o físicas
+
+===== PAGINA 18 =====
+
+Estilos Arquitectónicos - Dataﬂow - Hierarchical Layers
+
+
+
+
+        Ventajas                                      Desventajas
+
+        Divide un problema complejo con               No todos los sistemas se pueden
+        abstracciones                                 estructurar así
+
+        Mejoras en una capa impactan en todo el       Posible deterioro de performance con
+        sistema                                       muchas capas
+
+        Suponen reusabilidad y fácil intercambio de   Cambios suelen tener que replicarse en
+        implementaciones                              todas las capas
+
+===== PAGINA 19 =====
+
+Estilos Arquitectónicos - Dataﬂow - Hierarchical Layers
+
+
+   2 capas físicas: cliente - servidor
+
+===== PAGINA 20 =====
+
+Estilos Arquitectónicos - Dataﬂow - Hierarchical Layers
+
+
+   3 capas físicas
+
+===== PAGINA 21 =====
+
+Estilos Arquitectónicos - Dataﬂow - Hierarchical Layers
+
+
+   4 capas físicas
+
+===== PAGINA 22 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos
+
+
+   Sistemas Distribuidos: Dominio que deﬁne cómo se descubren miembros de la
+   red y cómo se comunican.
+
+   Estilos aplicables:
+
+    ●   Broker
+    ●   Publish - Subscribe
+    ●   Forwarder - Receiver
+    ●   Client - Dispatcher - Server
+
+===== PAGINA 23 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Broker
+
+
+   Un componente “Broker” coordina la comunicación entre clientes y servidores.
+
+   Los clientes y servidores utilizan componentes “proxy” para comunicarse con
+   el broker.
+
+===== PAGINA 24 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Broker
+
+
+
+
+        Ventajas                                  Desventajas
+
+        Facilita el discovery de servicios        El broker es un Single Point of Failure
+                                                  (SPOF) stateful
+
+        Los servicios pueden no estar expuestos
+        en forma directa a la red
+
+===== PAGINA 25 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Publish-Subscribe
+
+
+   Análogo al patrón de diseño “Observer” en un contexto distribuido.
+
+   Un componente “publisher” notiﬁca a muchos consumidores “subscribers”
+   suscritos a él.
+
+===== PAGINA 26 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Publish-Subscribe
+
+
+
+
+        Ventajas                                      Desventajas
+
+        Publishers y subscribers no se conocen        Requiere consideraciones especiales
+        mutuamente, sólo se conocen los “topics”      respecto de la pérdida de eventos
+
+        Es posible agregar y quitar suscriptores en
+        forma transparente
+
+===== PAGINA 27 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Forwarder-Receiver
+
+
+   Encapsula y abstrae por completo la comunicación, permitiendo consumir
+   servicios remotos como si fuesen métodos locales.
+
+   Corba y Java RMI son implementaciones.
+
+===== PAGINA 28 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Forwarder-Receiver
+
+
+
+
+        Ventajas                                   Desventajas
+
+        Simplifica el uso y consumo de servicios   Esconde complejidad, pero no la elimina.
+        remotos
+
+===== PAGINA 29 =====
+
+Estilos Arquitectónicos - Sistemas Distribuidos - Client-Dispatcher-Server
+
+
+   Provee transparencia en la ubicación. Permite conexiones cuando el “server”
+   no tiene una dirección ﬁja.
+
+   Ejemplo: Apps de mensajería / videoconferencia, bit torrent.
+
+===== PAGINA 30 =====
+
+Estilos Arquitectónicos - Sistemas Interactivos
+
+
+   Sistemas Interactivos: Dominio que deﬁne cómo procesan input sistemas que operan
+   con el usuario en forma directa. El objetivo es separar la lógica de negocio de las
+   vistas de presentación.
+   Estilos aplicables:
+    ●   MVC (veremos este)
+    ●   PAC
+    ●   MVP
+    ●   VIPER
+    ●   …
+
+===== PAGINA 31 =====
+
+Estilos Arquitectónicos - Sistemas Interactivos - MVC
+
+
+   Origen a principios de 80s para Smalltalk
+   Divide la aplicación en 3 tipos de componentes:
+    ●   Modelos
+    ●   Vistas
+    ●   Controladores
+   Modelo: estado de la aplicación y reglas de negocio
+   Vista: muestra información al usuario
+   Controlador: recibe inputs del usuario y orquesta la actualización
+
+===== PAGINA 32 =====
+
+Estilos Arquitectónicos - Sistemas Interactivos - MVC
+
+===== PAGINA 33 =====
+
+Estilos Arquitectónicos - Sistemas Interactivos - MVC
+
+
+
+
+        Ventajas                            Desventajas
+
+        Múltiples vistas del mismo modelo   Trickle effect entre componentes cuando
+                                            cambia el modelo de datos.
+
+        Independencia entre vistas datos
+
+===== PAGINA 34 =====
+
+Estilos Arquitectónicos - Sistemas Basados en Eventos
+
+
+   Sistemas Basados en Eventos: Permite crear sistemas distribuidos con bajo acoplamiento.
+
+   El sistema es subdividido en múltiples componentes individuales que se comunican entre ellos. Conceptualmente existen 3
+   tipos de componentes:
+
+     ●    Event Producers
+     ●    Channel
+     ●    Event Consumer
+
+   El channel puede tomar múltiples formas, conexiones directas (sobre HTTP, TCP/IP, u otro protocolo), a través de un Bus,
+   usando PubSub, etc.
+
+   Estilos aplicables:
+
+     ●    Single Event Processing
+     ●    Event Stream Processing
+     ●    Complex Event Processing
+     ●    Online Event Processing
+
+===== PAGINA 35 =====
+
+Estilos Arquitectónicos - Sistemas Basados en Eventos
+
+
+
+
+        Ventajas                                    Desventajas
+
+        Los subsistemas son altamente               Reproducir situaciones particulares /
+        independientes: se desarrollan, escalan y   determinar la causa raíz de un problema
+        ponen en producción en forma                puede ser complejo.
+        independiente.
+
+                                                    Rastrear una operación end-to-end o
+                                                    garantizar tiempo de procesamiento
+                                                    requiere construir capacidades dedicadas.
+
+===== PAGINA 36 =====
+
+Estilos Arquitectónicos - Otros Estilos
+
+
+   Existen muchos otros estilos arquitectónicos
+
+   Algunas categorías:
+
+    ●   Repositorios y Blackboards
+    ●   Virtual Machines – Interpreters
+    ●   Rule Based Systems
+    ●   Web Server Patterns
+    ●   Concurrency Patterns
+
+===== PAGINA 37 =====
+
+Estilos Arquitectónicos - Bibliografía
+
+
+   Patterns of Enterprise Application architecture.
+
+     -   Fowler, Martin
+     -   Addison-Wesley (2002)
+

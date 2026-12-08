@@ -1,0 +1,457 @@
+FUENTE: JC04
+TITULO: Comisión del jefe de cátedra, clase 4: cuándo diseñar la arquitectura — guardrails, evaluación y ATAM
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-04-cuando-disenar-la-arquitectura.pdf
+PAGINAS: 30
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 4 - ¿Cuando diseñamos la Arquitectura?
+
+===== PAGINA 2 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+Hasta acá implícitamente hemos operado en un modelo “waterfall”, donde la
+arquitectura se diseñaba up-front.
+
+●   ¿Aplica a todos los proyectos?
+●   ¿Sistemas legacy sin documentación?
+
+===== PAGINA 3 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+
+   Para proyectos nuevos, hay dos grandes opciones:
+
+    ●   BDUF (big design up front): Inversión signiﬁcativa en etapas iniciales.
+    ●   YAGNI (you are not gonna need it): Refactoring para evolucionar los
+        problemas y eliminar la deuda técnica.
+
+   Trade off entre adaptación y anticipación,
+
+        "predict-and-prepare" o "do-and-adapt"
+
+
+
+   Como compromiso intermedio, existe JEDUF (Just Enough Design Upfront)
+
+===== PAGINA 4 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+===== PAGINA 5 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+
+   Proyectos pequeños y simples no precisan tanta inversión inicial.
+   Proyectos con mucha incertidumbre posiblemente no vean el repago a grandes
+   inversiones iniciales.
+    ●   Emergent design: evolución incremental de la implementación, que permite a
+        desarrolladores responder inmediatamente a las necesidades de los usuarios
+
+
+   Por el contrario, proyectos grandes y bien deﬁnidos tienen claros beneﬁcios en
+   planiﬁcar acordes.
+    ●   Intentional architecture: estrategias planeadas de arquitectura, alineadas a los
+        atributos escogidos, que proveen guías para sincronizar los diferentes equipos
+
+===== PAGINA 6 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+
+   Esto presenta trade-offs.
+
+   Intentional Architecture requiere una inversión de tiempo upfront, pero deﬁne
+   momentos concretos y puntos claros donde interceder, ver y validar la
+   arquitectura.
+
+   ¿Podemos mantener gobernanza y coherencia en un Diseño Emergente?
+
+   ¿Puede un Diseño Emergente balancear los refactors arquitectónicos con el
+   backlog de producto?
+
+===== PAGINA 7 =====
+
+¿Cuando diseñamos la Arquitectura?
+
+
+   Organizaciones modernas priorizan la velocidad y autonomía de los equipos;
+   los empoderan a la toma de decisiones…
+
+       … pero establecen límites dentro de los cuales deben operar.
+
+
+
+   Estos límites se conocen como “Architectural Guardrails”.
+
+===== PAGINA 8 =====
+
+¿Cuando diseñamos la Arquitectura? - Architectural Guardrails
+
+
+   Son lineamientos generales que setean expectativas y limitan opciones.
+
+   Como venimos viendo, el universo de opciones entre las que un arquitecto
+   puede decidir a cada paso es inﬁnito; y esto complica la gestión,
+   interoperabilidad, la facilidad de miembros del equipo de cambiar de scope, o
+   contribuir a otros repositorios.
+
+   Los guardrails buscan balancear autonomía e inﬂuencia con la consistencia y
+   predictibilidad.
+
+===== PAGINA 9 =====
+
+¿Cuando diseñamos la Arquitectura? - Architectural Guardrails
+
+
+   Ejemplos:
+    ●   Todo el procesamiento transaccional se hace sobre AWS.
+    ●   Las aplicaciones pueden elegir usar como storage únicamente MySQL,
+        DynamoDB o ElasticSearch.
+    ●   Todo servicio debe responder en menos de 50ms.
+    ●   Todo servicio debe programarse en Go o Kotlin.
+    ●   …
+
+
+   Los equipos todavía toman (¡y son responsables!) por muchas decisiones, pero
+   dentro de un universo más limitado y bien conocido.
+
+===== PAGINA 10 =====
+
+¿Cuando diseñamos la Arquitectura? - Platform Engineering
+
+
+   Las grandes organizaciones crean Internal Development Platforms (IDPs)
+   como mecanismo para automatizar y enforzar los architectural guardrails.
+
+   Reducen signiﬁcativamente la complejidad de gestionar infraestructura.
+
+
+
+
+          Fury                  Backstage                   Jarvis
+
+===== PAGINA 11 =====
+
+¿Cuando diseñamos la Arquitectura? - Platform Engineering
+
+
+   Proveen un “Single Pane of Glass”. Un lugar único y central donde los equipos
+   pueden entender y administrar sus aplicaciones de punta a punta.
+
+
+
+   Productiza Golden Paths para que los equipos apliquen los guardrails y
+   prácticas de ingeniería organizacionales.
+
+===== PAGINA 12 =====
+
+Validando proyectos Legacy / third-party
+
+¿Qué pasa cuando heredamos un proyecto legacy sin documentación de
+arquitectura?
+
+¿Cómo validamos una propuesta arquitectónica de un proveedor?
+
+Aplicamos técnicas para evaluar la solución y detectar riesgos.
+
+===== PAGINA 13 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+                                                      Escenarios
+
+
+                                   Cualitativas        Checklists
+
+
+                                                     Cuestionarios
+            Técnicas de
+            Evaluación                                 Métricas
+
+
+                                                       Prototipos
+
+
+                                  Cuantitativas      Simulaciones
+
+
+                                                     Experimentos
+
+
+                                                  Modelos Matemáticos
+
+===== PAGINA 14 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Escenarios:
+   Breve narrativa de una situación potencial que debe enfrentar el sistema, desde
+   el punto de vista de un stakeholder (usuario ﬁnal, desarrollador, devops, etc.)
+   Que pasa si…
+    ●    Dos usuarios quieren comprar el mismo item?
+    ●    5000 usuarios se conectan a la vez al sistema?
+    ●    Se corta internet?
+
+
+   Referencia: Scenario-Based Analysis of SoEware Architecture, Kazman et al.
+
+===== PAGINA 15 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Checklist / Cuestionarios:
+
+   Lista de criterios que la arquitectura debe cumplir, que unevaluador debe
+   caliﬁcar (checklists) o responder (cuestionarios)
+
+
+
+
+   Ejemplo: https://enterprisearchitecture.harvard.edu/application-architecture-checklist
+
+===== PAGINA 16 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Métricas:
+
+    ●   Availability: SLA, SLO, SLI
+    ●   Reliability, Fault Tolerance: # of failures, MTBF, MTTR
+    ●   Performance: response time
+    ●   Scalability: # of concurrent users
+    ●   Maintainability: lead time for changes
+    ●   Security: # of security incidents
+
+===== PAGINA 17 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Simulaciones: software que permite diseñar (tipicamente en un DSL) una la
+   arquitectura y evaluar su comportamiento frente a diferentes escenarios
+   Ejemplo: Palladio (https://www.palladio-simulator.com/)
+
+
+
+
+   Experimentos: software diseñado a probar una hipótesis especíﬁca sobre el
+   comportamiento de la arquitectura
+
+
+
+   Prototipo: software que constituye una versión preliminar de la arquitectura,
+   que puede evolucionar a versiones posteriores
+
+===== PAGINA 18 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Modelos Matemáticos:
+
+   Software reliability growth models (SRGM): modelos de fallas y recuperación
+   basados en análisis probabilístico de fallas, y distintos esquemas de
+   interacción entre los componentes del software
+
+   Software Architecture-based Performance Analysis: análisis de la respuesta
+   en throughput, utilización de recursos o tiempo de respuesta
+
+   La complejidad y esfuerzo requeridos justiﬁca su empleo en casos de alta
+   criticidad: sistemas médicos, aviones, misiones espaciales, etc.
+
+===== PAGINA 19 =====
+
+¿Cuando diseñamos la Arquitectura? - Evaluación
+
+
+   Metodologías basadas en escenarios:
+    ●   SAAM (Scenario-based Software Architecture Analysis Method) (1993): veriﬁcar
+        supuestos básicos de arquitectura contra los documentos principales que
+        describen las propiedades deseadas del software.
+    ●   ATAM (Architecture Tradeoff Analysis Method) (2000): foco en como compiten
+        distintos atributos para lograr la arquitectura deseada. Es el “gold standard” de
+        las metodologías de evaluación.
+        Requiere esfuerzo signiﬁcativo (20 a 30 días / hombre)
+    ●   Lightweight ATAM: versión recortada, puede realizarse en un día o medio día. El
+        foco es similar a ATAM
+   No son las únicas; existen numerosas instancias de revisión de acuerdo a
+   la metodología usada
+
+===== PAGINA 20 =====
+
+Evaluación - ATAM
+
+
+   ATAM:
+
+    ●   Diseñado por el SEI (Software Engineering Institute – Carnegie Mellon
+        University) – también diseñaron ADD
+    ●   Utiliza cuestionarios y escenarios
+    ●   Se enfoca en los atributos de calidad
+    ●   Esencialmente cualitativo, genera tendencias
+
+===== PAGINA 21 =====
+
+Evaluación - ATAM
+
+===== PAGINA 22 =====
+
+Evaluación - ATAM
+
+
+   Fase 0:
+
+   Se acuerda la evaluación.
+
+   Se presenta al equipo:
+
+    ●   Evaluadores
+    ●   Redactores (notas, actas, escenarios, resultados)
+    ●   Inquisidor
+    ●   Moderador (Process enforcer)
+    ●   Decision makers (PM y Arquitecto)
+    ●   Stakeholders
+
+===== PAGINA 23 =====
+
+Evaluación - ATAM
+
+
+   Fase 1:
+
+   Presentación
+
+    ●   ATAM
+    ●   Drivers del negocio
+    ●   Arquitectura
+
+   Investigación y análisis
+
+    ●   Identiﬁcación de los enfoques arquitecturales
+    ●   Generación del árbol de utilidad
+    ●   Análisis de los enfoques arquitecturales
+
+===== PAGINA 24 =====
+
+Evaluación - ATAM
+
+
+   Fase 2:
+
+   Testing
+
+    ●   Brainstorming y priorización de escenarios
+    ●   Análisis de las enfoques arquitecturales
+
+
+
+   Fase 3:
+
+   Reporting
+
+    ●   Presentación de resultados
+
+===== PAGINA 25 =====
+
+Evaluación - ATAM
+
+
+   Árbol de utilidad:
+
+   Sirve para enfocar el trabajo a realizar
+
+    ●   Atributos de calidad como nodos dealto nivel
+    ●   Nodos intermedios como características (features) que contribuyen al
+        atributo
+    ●   Hojas como escenarios
+
+   Anotar las hojas [importancia , diﬁcultad]
+
+    ●   Importancia (alta, media o baja) para los stakeholders
+    ●   Diﬁcultad (alta, media o baja) para lograr el objetivo
+
+===== PAGINA 26 =====
+
+Evaluación - ATAM - Árbol de Utilidad
+
+===== PAGINA 27 =====
+
+Evaluación - ATAM
+
+
+   Fase 2 - Brainstorming y priorización de escenarios:
+
+   Participan los stakeholders
+
+   Se generan nuevos escenarios
+
+    ●   Brainstorming
+
+   Se priorizan los escenarios
+
+    ●   Por votación
+    ●   Votan los stakeholders con un número ﬁjo de votos
+
+===== PAGINA 28 =====
+
+Evaluación - ATAM
+
+
+   Fase 2 - Análisis de Enfoques Arquitecturales:
+
+   Identiﬁcación del enfoque
+
+   Analizar los escenarios del árbol de utilidad
+
+   Reportar y notiﬁcar
+
+    ●   Riesgos
+    ●   No riesgos
+    ●   Puntos sensibles
+    ●   Trade offs
+
+===== PAGINA 29 =====
+
+Evaluación - ATAM
+
+
+   Fase 3 - Resultados:
+
+   Se genera el reporte ﬁnal
+
+    ●   Resumen
+    ●   Descripción de ATAM
+    ●   Descripción de los business drivers y arquitectura
+    ●   Lista de los escenarios de la fase 1 y 2
+    ●   El árbol de utilidad
+    ●   Análisis de la fase 1 y 2
+         ○   Enfoques arquitectónicos
+         ○   Decisiones
+         ○   Riesgos y no riesgos, puntos sensibles y tradeoff
+
+===== PAGINA 30 =====
+
+Evaluación - ATAM
+
+
+   Lightweight ATAM:
+   Desarrollado por el mismos autores que ATAM, para tener una alternativa de
+   costo/beneﬁcio razonable
+   Útil para revisiones de QA intermedias
+   Puede ser realizada íntegramente con el equipo del proyecto. Esto acelera el
+   tiempo de startup
+   No hay reporte ﬁnal, solo una minuta
+   Contras:
+    ●   Análisis de menor profundidad
+    ●   Menor cantidad de ideas innovadovas
+    ●   Menor objetividad
+

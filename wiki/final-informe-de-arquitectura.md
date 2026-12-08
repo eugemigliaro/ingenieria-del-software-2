@@ -2,6 +2,8 @@
 
 El final de la materia es un informe escrito y grupal que define la arquitectura de un sistema elegido de una lista, seguido de una defensa oral. [FINAL-2026-12-1, p. 1] Es una instancia evaluada: el trabajo del grupo va en `entregas/`, no en `practica/`. No tiene relación con el [trabajo práctico integrador final](tp-integrador-final.md), que es una PoC sobre el producto de cada grupo.
 
+La clase 0 de la comisión del jefe de cátedra anticipa el mismo formato: un final escrito y oral, como trabajo grupal, con alrededor de una semana para desarrollarlo. [JC00, p. 5] El jefe de cátedra corrige los trabajos de los grupos, así que sus clases (`JC00`–`JC08`) son la referencia principal para el informe (decisión del usuario del 8/12/2026).
+
 ## Primer llamado de diciembre de 2026
 
 | Qué | Detalle |
@@ -33,7 +35,26 @@ Como mínimo: [FINAL-2026-12-1, p. 1]
 
 **Restricción de infraestructura.** Si la solución tiene componentes en la nube de un proveedor público, solo puede usar servicios de infraestructura (IaaS), para evitar el *vendor lock-in*. Una solución que use servicios gestionados por el proveedor, o peor aún servicios privativos, se reprueba automáticamente. [FINAL-2026-12-1, p. 1]
 
-**Inferencia:** quedan afuera, por ejemplo, las bases, colas, balanceadores u orquestadores gestionados. Cada pieza debe ser software que el grupo instala y opera sobre máquinas propias o virtuales. Conviene declarar en el informe, para cada componente, que es *self-hosted* y por qué.
+**Inferencia:** quedan afuera, por ejemplo, las bases, colas, balanceadores u orquestadores gestionados. Cada pieza debe ser software que el grupo instala y opera sobre máquinas propias o virtuales. Conviene declarar en el informe, para cada componente, que es *self-hosted* y por qué. Entre los patrones de infraestructura del jefe de cátedra, serverless queda descartado: la clase le atribuye *lock-in* con el proveedor. [JC06, p. 44] Máquinas virtuales, containers y un Kubernetes operado por el grupo siguen siendo opciones válidas. [JC06, p. 41]; [JC06, p. 42]; [JC06, p. 43] La restricción funciona como un *architectural guardrail* de la consigna. [JC04, p. 8] Ver [Evaluación de arquitecturas](temas/evaluacion-de-arquitecturas.md).
+
+## Cómo lo espera el jefe de cátedra
+
+**Inferencia:** los ítems de la consigna coinciden casi uno a uno con las salidas de Attribute Driven Design tal como lo enseña el jefe de cátedra. Usar su vocabulario hace visible que el informe aplica el método de la materia.
+
+| Ítem de la consigna | Qué pide la clase del jefe de cátedra |
+|---|---|
+| Funcionalidad en orden de importancia | Requerimientos funcionales traducidos a casos de uso. [JC01, p. 11] |
+| Atributos ordenados y justificados | Inferirlos de la operación del negocio, el marco regulatorio y el entorno competitivo [JC01, p. 16]; **cuantificarlos**, por ejemplo con un porcentaje de disponibilidad o un tiempo de respuesta [JC01, p. 20]; ordenarlos explicando qué falla sería más catastrófica, que es el paso 0 de ADD [JC02, p. 4] |
+| Arquitectura candidata | Partir del diagrama con solo los elementos externos y la versión mínima del sistema, que es el paso 1 de ADD [JC02, p. 6]; elegir estilos, que son los «tipos» de sistema [JC02, p. 11] |
+| Cómo resuelve cada atributo | Un escenario por atributo, en orden, que la arquitectura debe sobrevivir; cada escenario resuelto es un no riesgo (pasos 2 y 3 de ADD) [JC02, p. 7]; [JC02, p. 8]; [JC02, p. 9] |
+| Puntos críticos y UML | Diagramas por vista: clases o DER en la lógica; actividad, secuencia o comunicación en la de procesos; paquetes o componentes en la de desarrollo [JC03, p. 9] |
+| Vista física | Diagrama de despliegue: el mapeo entre software y hardware y la distribución del hardware [JC03, p. 8]; [JC03, p. 9] |
+| Supuestos, riesgos, no riesgos y trade-offs | Exactamente las salidas de ADD [JC02, p. 10]. Los supuestos deben ser posibles, probables y estar documentados [JC01, p. 12]. Un riesgo asumido lleva igualmente un plan de mitigación [JC02, p. 9]. Los trade-offs pueden involucrar también el *time-to-market* y el costo [JC02, p. 5]. |
+| 4+1 y C4 | Enfoque híbrido: C4 para la vista estática, vistas de procesos para las complejidades en tiempo de ejecución y escenarios para validar los atributos [JC03, p. 19]. Nivel de detalle: el mínimo necesario. [JC03, p. 6] |
+
+Ver [Attribute Driven Design](temas/arquitectura-y-atributos-de-calidad.md#los-pasos-de-add) y [Modelo C4](temas/documentacion-de-arquitectura-y-modelo-4-mas-1.md#modelo-c4).
+
+**Uso de agentes.** El jefe de cátedra insiste en que el pensar no se delega en un agente. Un agente sirve como *sparring*: buscar supuestos ocultos o sugerir escenarios que estresen un atributo. Los autores son responsables de cada línea. [JC07, p. 10]; [JC07, p. 16] Ver [Ingeniería de software con agentes](temas/ingenieria-de-software-con-agentes.md). **Inferencia:** en la defensa oral hay que poder justificar cada decisión del informe sin apoyo.
 
 ## Sistema 8: control centralizado de semáforos y tráfico urbano
 
@@ -53,6 +74,17 @@ Se busca renovar la infraestructura de control vehicular de una capital metropol
 | … y segura | Nunca dar verde a flujos que se cruzan, aun sin el centro | Ver la advertencia siguiente |
 
 **Advertencia sobre «segura».** En la consigna, «segura» parece referirse a no provocar accidentes (en inglés, *safety*), no a impedir accesos indebidos (*security*). La clase no tiene un atributo propio para *safety*: su definición de seguridad incluye prevenir acciones maliciosas o *accidentales* fuera del uso previsto, y la confiabilidad trata de permanecer operativo en el tiempo. [CL07-P, p. 19] **Recomendación (inferencia):** nombrarlo explícitamente en el listado de atributos, explicar a cuál de la clase se asimila y tratar la seguridad informática por separado.
+
+### Advertencias de los estilos aplicadas al sistema 8
+
+**Inferencia a partir de las ventajas y desventajas del jefe de cátedra:**
+
+- **Publish–subscribe** requiere tratar la pérdida de eventos. [JC02, p. 26] Perder el pedido de paso de una ambulancia no es aceptable: hace falta entrega confirmada o reintento.
+- **Un broker central** es un punto único de falla con estado. [JC02, p. 24] Choca con el aislamiento de fallas si no está replicado o si las esquinas dependen de él para operar.
+- **Pipes & filters** tiene baja tolerancia a errores, y **batch** no sirve para tiempo real. [JC02, p. 14]; [JC02, p. 16] Batch puede quedar para la analítica histórica, no para el control.
+- **En los sistemas basados en eventos**, garantizar un tiempo de procesamiento requiere construir capacidades dedicadas. [JC02, p. 35] La prioridad de emergencias es justamente un caso con tiempo garantizado.
+- **Teorema CAP:** cuando se corta la red, cada esquina tiene que elegir entre seguir operando con datos locales o quedarse esperando un estado central consistente. [JC05, p. 21] La consigna pide lo primero.
+- **Circuit breaker:** evita el efecto bola de nieve de los reintentos cuando el centro o la red fallan en forma masiva. [JC06, p. 37]
 
 **Analogía con la práctica.** El [ejercicio de 2013](consignas-de-practica.md#ejercicio-de-parcial-rotulado-2013-control-de-una-fábrica) también es un sistema de control con sensores, alertas y dispositivos que se reemplazan por otras marcas durante años. [EJ-2013, p. 1] Sirve para practicar la misma lectura a menor escala.
 
@@ -93,26 +125,26 @@ Además agrega introducción, conclusiones y bibliografía con la documentación
 
 **Inferencia a partir de la lectura:**
 
-- **No rotula las vistas 4+1.** La consigna pide tener en cuenta 4+1 y C4. [FINAL-2026-12-1, p. 1] El ejemplo documenta C4, la vista física y escenarios, pero no presenta las vistas lógica, de procesos ni de desarrollo como tales. [RES-FINAL-2026-07-2E] Ver [Modelo 4+1](temas/documentacion-de-arquitectura-y-modelo-4-mas-1.md).
+- **No rotula las vistas 4+1.** La consigna pide tener en cuenta 4+1 y C4. [FINAL-2026-12-1, p. 1] El ejemplo documenta C4, la vista física y escenarios, pero no presenta las vistas lógica, de procesos ni de desarrollo como tales. [RES-FINAL-2026-07-2E] Se acerca al enfoque híbrido del jefe de cátedra, pero le falta la vista de procesos para las complejidades en tiempo de ejecución. [JC03, p. 19] Ver [Modelo 4+1](temas/documentacion-de-arquitectura-y-modelo-4-mas-1.md).
 - **Inconsistencias internas.** Ubica la proyección de auditoría en immudb en una sección y en PostgreSQL en otra; dice operar en Argentina, pero incluye adapters para organismos de otros países; repite el número de una figura y el índice omite un trade-off que el texto sí desarrolla. [RES-FINAL-2026-07-2E]
 - **Un punto único de falla aceptado como riesgo.** El balanceador de entrada no tiene redundancia. [RES-FINAL-2026-07-2E] En el sistema 8, una decisión así chocaría con el requisito de aislamiento de fallas.
 - **Prioridad sin árbol de utilidad.** Ordena los atributos con un párrafo de justificación, sin el par [importancia, dificultad] de la clase. [RES-FINAL-2026-07-2E]; [CL09-P, p. 26] La consigna no lo exige, pero ayudaría a justificar el orden.
 
 ## Temas de la materia que integra
 
-- [Arquitectura y atributos de calidad](temas/arquitectura-y-atributos-de-calidad.md): listado y orden de atributos, drivers y trade-offs.
-- [Documentación y modelo 4+1](temas/documentacion-de-arquitectura-y-modelo-4-mas-1.md): vistas, escenarios y vista física.
+- [Arquitectura y atributos de calidad](temas/arquitectura-y-atributos-de-calidad.md): listado, cuantificación y orden de atributos, supuestos, pasos y salidas de ADD, drivers y trade-offs.
+- [Documentación y modelo 4+1](temas/documentacion-de-arquitectura-y-modelo-4-mas-1.md): vistas, escenarios, vista física y modelo C4.
 - [Estilos arquitectónicos](temas/estilos-arquitectonicos.md): eventos, publish–subscribe, batch y pipes & filters.
 - [Evaluación de arquitecturas](temas/evaluacion-de-arquitecturas.md): árbol de utilidad, escenarios, riesgos, no riesgos y trade-offs de ATAM.
 - [Persistencia](temas/persistencia.md): la clase propone bases por columnas para telemetría y analítica en tiempo real. [CL11-P, p. 24]
-- [Arquitecturas de integración](temas/arquitecturas-de-integracion.md): adapters e integración con sistemas externos.
+- [Arquitecturas de integración](temas/arquitecturas-de-integracion.md): adapters e integración con sistemas externos; patrones de microservicios como circuit breaker, y patrones de infraestructura compatibles con IaaS.
+- [Ingeniería de software con agentes](temas/ingenieria-de-software-con-agentes.md): cómo usar agentes sin delegar el razonamiento.
 
-El modelo C4 no tiene material de clase en el repositorio. Ver [Dudas y conflictos](dudas-y-conflictos.md).
+El modelo C4 se vio en la clase 3 de la comisión del jefe de cátedra. [JC03, p. 14]
 
 ## Cuestiones abiertas
 
 - Si la defensa es el 10/12/2026, como sugiere el título del documento. [FINAL-2026-12-1, p. 1]
-- Qué se vio en clase sobre C4. [FINAL-2026-12-1, p. 1]
 - Qué nota y qué devolución recibió la resolución de ejemplo. [RES-FINAL-2026-07-2E]
 
-Las tres están registradas en [Dudas y conflictos](dudas-y-conflictos.md).
+Las dos están registradas en [Dudas y conflictos](dudas-y-conflictos.md).

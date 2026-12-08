@@ -1,0 +1,432 @@
+FUENTE: JC01
+TITULO: Comisión del jefe de cátedra, clase 1: introducción a la arquitectura de software
+ORIGINAL: material/catedra/teoria/comision-jefe-de-catedra/clase-01-introduccion-a-la-arquitectura.pdf
+PAGINAS: 28
+
+===== PAGINA 1 =====
+
+Ingeniería de Software II
+Clase 1 - Introducción a la Arquitectura de Software
+
+===== PAGINA 2 =====
+
+Ingeniería de Software
+
+La Ingeniería de Software es la rama de la ingeniería que aplica los principios
+de la ciencia de la computación y las matemáticas para lograr soluciones
+costo-efectivas a los problemas de desarrollo de software, es decir, permite
+elaborar consistentemente productos correctos y costo-efectivos.
+
+===== PAGINA 3 =====
+
+Construir Software es un proceso complejo, que implica muchas acciones por parte de muchos perﬁles distintos.
+
+===== PAGINA 4 =====
+
+Diseño de Sistemas
+
+
+
+
+    ●   ¿Cómo se deﬁne el diseño de un sistema?
+    ●   ¿Quién lo deﬁne?
+    ●   ¿Qué hace que un diseño sea correcto?
+    ●   ¿Existe más de un diseño correcto?
+    ●   ¿Cómo se valida si un diseño es mejor o peor que otro?
+
+===== PAGINA 5 =====
+
+Diseño de Sistemas
+
+
+   “Software architecture encompasses the set of signiﬁcant decisions about the
+   organization of a software system including:
+
+    ●   the selection of the structural elements and their interfaces,
+    ●   behavior as speciﬁed in collaboration among those elements,
+    ●   an architectural style that guides this organization.”
+
+   Philippe Kruchten, Grady Booch,
+
+   Kurt Bittner, and Rich Reitman
+
+===== PAGINA 6 =====
+
+Arquitectura de Software
+
+
+   El rol del arquitecto varía según la empresa, el dominio de negocio, etc.
+
+    ●   Arquitecto de soluciones (rol de negocio)
+    ●   Arquitecto de integración (rol especíﬁco)
+    ●   Arquitecto de software (rol operativo)
+
+
+
+   En esta materia vamos a tratar:
+
+    ●   Arquitecto de soluciones – toda la materia
+    ●   Arquitecto de integración – especíﬁcamente en SOA
+
+===== PAGINA 7 =====
+
+Arquitecto de Soluciones
+
+
+   Conocimiento necesario:
+
+    ●   Liderazgo: Debe ser el modelo a seguir.
+    ●   Negocio: No debe perder de vista que el proyecto soluciona un problema.
+    ●   Técnico: Desde programación a hardware.
+    ●   Comunicación: Debe convencer a jefes, equipo, cliente, etc.
+    ●   Negociación: Siempre hay compromisos.
+    ●   Visión: Las decisiones son hacia el futuro.
+
+===== PAGINA 8 =====
+
+Arquitecto de Soluciones
+
+
+   Diseñando una solución:
+
+   Siempre se parte de una necesidad del cliente (interno o externo)
+
+    ●   Tiene una idea de la solución
+         ○   Sabe qué quiere (a grandes rasgos)
+         ○   IWKWYSI (I will know when I see it)
+         ○   Ignora la complejidad real de la tarea
+    ●   Tiene un presupuesto
+         ○   Cuanto menos, mejor
+    ●   Tiene restricciones
+         ○   Fecha de puesta en producción
+         ○   Tecnológicas
+         ○   Regulaciones
+
+===== PAGINA 9 =====
+
+Arquitecto de Soluciones
+
+
+   Poner un proyecto en producción requiere planiﬁcación previa
+
+    ●   Qué
+         ○    Alcance
+         ○    Factibilidad
+         ○    Riesgos
+    ●   Cómo
+         ○    Diseño del sistema
+         ○    Recursos de hardware y software requeridos
+         ○    Equipo necesario
+    ●   Cuándo
+         ○    Armar un plan de trabajo, estimar y planiﬁcar
+               ■ Esto permite además conocer el costo
+
+===== PAGINA 10 =====
+
+El QUE - alcance, factibilidad y riesgos
+
+
+
+
+                               Requerimientos de Software
+
+                         Requerimientos de usuario y de sistema
+
+                      Requerimientos funcionales y no funcionales
+
+===== PAGINA 11 =====
+
+El QUE - alcance, factibilidad y riesgos
+
+
+    Requerimientos funcionales:
+
+         Se traducen en casos de uso.
+
+         Son la mayoría, y deﬁnen la parte “fácil” del sistema.
+
+         Fáciles de articular, fáciles de validar,
+
+              fáciles de implementar en forma iterativa.
+
+===== PAGINA 12 =====
+
+El QUE - alcance, factibilidad y riesgos
+
+
+    ¡Pero son difíciles de relevar!
+
+     ●   ¿Cómo garantizamos que los cubrimos todos?
+     ●   ¿Tenemos suﬁciente detalle de todos para implementarlos?
+     ●   ¿El propio cliente sabe exactamente lo que quiere?
+
+    La incertidumbre es inherente a cualquier proyecto de software, y sólo
+    desaparece cuando el proyecto ha sido terminado.
+
+    ¿Cuántas iteraciones de toma de requerimientos son razonables hacer?
+
+    Ante la incertidumbre, la herramienta son los supuestos. Los mismos deben
+    ser posibles y probables, y siempre ser documentados.
+
+===== PAGINA 13 =====
+
+El cono de incertidumbre - cuanto más temprano en el proyecto, mayor error
+
+===== PAGINA 14 =====
+
+Calidad
+
+
+   ¿Un sistema que cubre todos los casos de uso es correcto?
+
+   No alcanza con el QUE hace el sistema (casos de uso), importa el COMO lo
+   hace. Es decir, la “CALIDAD” con la que resuelve los requerimientos.
+
+
+
+   “The capability of a software product to satisfy stated and implied needs when
+   used under speciﬁed conditions” - IEEE
+
+   Tiene múltiples dimensiones. Estas dimensiones representan distintos
+   Atributos de Calidad.
+
+   El standard ISO 25000 deﬁne una posible jerarquía de estos atributos.
+
+===== PAGINA 15 =====
+
+Calidad
+
+===== PAGINA 16 =====
+
+Atributos de Calidad
+
+
+    Todos son deseables, pero algunos son críticos para el éxito del sistema.
+
+    Los inferimos a partir de los Requerimientos no Funcionales.
+
+    Muchas veces no son explícitos, sino que se inﬁeren de:
+
+    ●   La operación del negocio
+    ●   El marco regulatorio
+    ●   El entorno competitivo y las expectativas del usuario
+
+===== PAGINA 17 =====
+
+Atributos de Calidad
+
+
+      Category      Quality attribute                                               Description
+
+                 Availability           Availability defines the proportion of time that the system is functional and working.
+
+                                        Fault Tolerance defines the ability of the system to continue being responsive upon failure of
+                 Fault Tolerance
+                                        components of the system. The behavior upon such failures may be degraded or limited.
+
+                                        Interoperability is the ability of a system or different systems to operate successfully by
+                 Interoperability       communicating and exchanging information with other external systems written and run by
+     Run-time
+                                        external parties.
+     Qualities
+
+                                        Manageability defines how easy it is for system administrators to manage the application, usually
+                 Manageability          through sufficient and useful instrumentation exposed for use in monitoring systems and for
+                                        debugging and performance tuning.
+
+                                        Customizability defines the ability of a system to be personalized by the user to change either the
+                 Customizability
+                                        way it looks or it behaves to a certain degree.
+
+===== PAGINA 18 =====
+
+Atributos de Calidad
+
+
+      Category      Quality attribute                                                Description
+
+                                        Performance is an indication of the responsiveness of a system to execute any action within a
+                 Performance
+                                        given time interval.
+
+                 Precision              Precision defines the ability of the system to obtain numerical results in sufficient level of detail.
+
+                 Reliability            Reliability is the ability of a system to remain operational over time.
+     Run-time
+                                        Scalability is ability of a system to either handle increases in load without impact on the
+     Qualities   Scalability
+                                        performance of the system, or the ability to be readily enlarged.
+
+                                        The ability to conduct a review and examination of system records and activities in order to test
+                 Auditability
+                                        the adequacy and effectiveness of data security and data integrity.
+
+                                        Security is the capability of a system to prevent malicious or accidental actions outside of the
+                 Security
+                                        designed usage, and to prevent disclosure or loss of information.
+
+===== PAGINA 19 =====
+
+Atributos de Calidad
+
+                 Conceptual Integrity Conceptual integrity defines the consistency and coherence of the overall design.
+
+                 Maintainability      Maintainability is the ability of the system to undergo changes with a degree of ease.
+     Design
+     Qualities   Portability          Portability defines the ability to use the same system under different environments.
+
+                                      Reusability defines the capability for components and subsystems to be suitable for use in other
+                 Reusability
+                                      applications and in other scenarios.
+
+                                      Supportability is the ability of the system to provide information helpful for identifying and resolving
+                 Supportability
+                                      issues when it fails to work correctly.
+     System
+     Qualities
+                                      Testability is a measure of how easy it is to create test criteria for the system and its components,
+                 Testability
+                                      and to execute these tests in order to determine if the criteria are met.
+
+                 Accessibility        Accessibility is the practice of making your websites usable by as many people as possible.
+     User
+     Qualities                        Usability defines how well the application meets the requirements of the user and consumer by
+                 Usability
+                                      being intuitive and resulting in a good overall user experience.
+
+===== PAGINA 20 =====
+
+Atributos de Calidad
+
+
+    Que no incluyamos un atributo no signiﬁca que nuestro sistema va a carecer
+    por completo del mismo; sólo que no será necesario ningún esfuerzo especial o
+    adicional en pos de garantizarlo más allá de seguir buenas prácticas de
+    desarrollo de software.
+
+    “La Ingeniería de Software es … para lograr soluciones costo-efectivas”
+
+    No sólo necesitamos identiﬁcar cuales, sino cuantiﬁcarlos.
+
+    Ejemplos:
+
+    ●   Disponibilidad: 24x7 o 8x5? 99.9%, 99.95% o 99.99%?
+    ●   Performance: responder búsquedas en menos de 1s. Procesar al menos
+        10000 pagos por minuto.
+
+===== PAGINA 21 =====
+
+Diseñando la solución
+
+
+   El Arquitecto debe tomar todos los requerimientos y constraints y catalizarlos
+   en una solución.
+
+   Pero estos no son los únicos inputs que deﬁnen la arquitectura…
+
+
+
+   La arquitectura es el resultado de inﬂuencias en aspectos técnicos, sociales,
+   culturales y de negocio.
+
+   Una arquitectura inﬂuye en aspectos técnicos, sociales, culturales y de negocio
+   de futuras arquitecturas.
+
+   Esto es el Architecture-Business Cycle (ABC)
+
+===== PAGINA 22 =====
+
+Architecture-Business Cycle
+
+===== PAGINA 23 =====
+
+Architecture-Business Cycle - Inﬂuencias
+
+
+    Stakeholders:
+
+    ●   Tienen expectativas y restricciones diversas sobre el sistema, a veces
+        contradictorias
+    ●   El arquitecto debe detectarlas todas y buscar el mejor compromiso posible
+
+    Negocio:
+
+    ●   Negocio Inmediato
+         ○   Aprovechar inversiones en sistemas existentes.
+         ○   Atacar las necesidades actuales.
+    ●   Negocio a largo plazo
+         ○   Invertir en infraestructura para el futuro.
+         ○   Ser enabler para futuros negocios.
+
+===== PAGINA 24 =====
+
+Architecture-Business Cycle - Inﬂuencias
+
+
+    Estructura Organizacional
+
+    ●   Conocimientos previos.
+    ●   Metodologías.
+    ●   Herramientas.
+
+    La propia experiencia
+
+    ●   El arquitecto tenderá a reutilizar estilos y patrones arquitectónicos que
+        conoce y tuvo éxito en otros proyectos
+    ●   Intentará aplicar los conocimientos recientemente adquirido en un curso,
+        publicaciones o libros
+    ●   Las decisiones de arquitectura también están inﬂuenciadas por la
+        formación y educación del arquitecto
+
+===== PAGINA 25 =====
+
+Architecture-Business Cycle - Inﬂuencias
+
+
+    Ambiente Tecnológico
+
+    ●   La tecnología disponible, estándares de la industria o técnicas de
+        ingeniería de software inﬂuye sobre ella.
+
+
+
+    El apalancarse sobre estas inﬂuencias y trabajar sobre cosas conocidas ayuda
+    a reducir riesgos.
+
+===== PAGINA 26 =====
+
+Architecture-Business Cycle - Cerrando el Ciclo
+
+
+    Una vez que la arquitectura está creada y el sistema ha sido desarrollado,
+    ambos afectarán:
+
+     ●   La estructura y objetivos de la organización que los desarrolló
+     ●   Los requerimientos futuros de los clientes
+     ●   La experiencia de los arquitectos y desarrolladores, dado que la base de
+         experiencia corporativa ha sido mejorada
+     ●   Generan tecnología que será tenida en cuenta para ser aprovechada en
+         futuros proyectos.
+
+===== PAGINA 27 =====
+
+Architecture-Business Cycle - Cerrando el Ciclo
+
+===== PAGINA 28 =====
+
+Architecture-Business Cycle - la paradoja
+
+
+    Si la gestión del riesgo nos lleva a no apartarnos de las soluciones conocidas…
+
+    … y hacerlo refuerza los motivos para no querer apartarnos…
+
+
+
+    ¿Cómo innova una organización? ¿Cómo se adquieren nuevas herramientas?
+    ¿Cómo se modernizan las organizaciones?
+
+
+
+    Es un problema de gestión de riesgo.
+

@@ -2,7 +2,7 @@
 
 Preguntas para recuperación activa. Para el primer parcial vigente, priorizar las preguntas 1, 3–4, 7–21, 23–25, 28–32 y 34–38. Las preguntas 2, 5–6, 22, 26–27 y 33 incluyen contenido retirado del recorte; se conservan como ampliación. Las cinco preguntas finales pertenecen al parcial anterior, pero trabajan relaciones entre temas que siguen dentro del alcance actual. Ver [alcance detallado](../parcial-1-alcance.md). Para practicar con respuestas desarrolladas y en ciclos de dificultad creciente, ver el [banco del primer parcial](parcial-1-banco.md). [N-2026-09-07-alcance-primer-parcial] [N-2026-09-07-parkinson-primer-parcial]
 
-Las preguntas 39–58 cubren las clases 7 y 8 y la bibliografía del modelo 4+1, material posterior al recorte del primer parcial. Para el segundo parcial, las preguntas 109–122 recorren el temario del repaso de la clase 12 y practican el formato de ejercicio con `EJ-2013` y los casos de `TP-GRAL`; ver [alcance del segundo parcial](../parcial-2-alcance.md).
+Las preguntas 39–58 cubren las clases 7 y 8 y la bibliografía del modelo 4+1, material posterior al recorte del primer parcial. Para el segundo parcial, las preguntas 109–122 recorren el temario del repaso de la clase 12 y practican el formato de ejercicio con `EJ-2013` y los casos de `TP-GRAL`; ver [alcance del segundo parcial](../parcial-2-alcance.md). Las preguntas 134–167 recorren la serie de la comisión del jefe de cátedra (`JC01`–`JC08`), que prevalece ante diferencias; las primeras doce, sobre arquitectura, ADD, estilos y documentación, son las más útiles para preparar el final.
 
 ## Fundamentos, procesos y ciclos de vida
 
@@ -188,3 +188,54 @@ Las preguntas 128–133 preparan el informe y la defensa del final sobre el sist
 131. Sistema 8: clasificá en los tipos de procesamiento de eventos de la clase el pedido de paso de una ambulancia, el flujo de conteos de los bucles magnéticos y la detección de una congestión a partir de cámaras y reportes de navegación. [FINAL-2026-12-1, p. 3]; [CL08-P, p. 54]
 132. Sistema 8: armá los dos primeros niveles del árbol de utilidad y escribí una hoja por atributo con su par [importancia, dificultad]. ¿Dónde ubicás que las esquinas operen de forma «segura»? [FINAL-2026-12-1, p. 3]; [CL09-P, p. 26]; [CL07-P, p. 19]
 133. La resolución de ejemplo describe cada componente con su tecnología, razones, alternativas descartadas y debilidades. Elegí un componente del sistema 8 y escribí esa ficha respetando la restricción IaaS. [FINAL-2026-12-1, p. 1]; [RES-FINAL-2026-07-2E]
+
+## Comisión del jefe de cátedra
+
+### Arquitectura, ADD, estilos y documentación (`JC01`–`JC03`)
+
+134. ¿Qué tres roles de arquitecto distingue la clase 1 del jefe de cátedra y qué seis conocimientos necesita el de soluciones? Para tres de ellos, dá un ejemplo de decisión del final donde se noten. [JC01, p. 6]; [JC01, p. 7]
+135. ¿Por qué los requerimientos funcionales son la parte «fácil» del sistema y, a la vez, difíciles de relevar? ¿Qué herramienta propone la clase ante la incertidumbre y qué condiciones debe cumplir? [JC01, p. 11]; [JC01, p. 12]
+136. Según el cono de incertidumbre, ¿entre qué valores puede caer el costo real en la definición inicial del producto, y cuándo llega a 1x? ¿Qué implica para el momento de comprometer una estimación? [JC01, p. 13]
+137. ¿Qué plantea la paradoja del Architecture Business Cycle y por qué la clase la trata como un problema de gestión de riesgo? [JC01, p. 25]; [JC01, p. 28]
+138. Sistema 8: cuantificá la disponibilidad del control central y la performance del pedido de paso de una ambulancia, al estilo de los ejemplos de la clase. [JC01, p. 20]; [FINAL-2026-12-1, p. 3]
+139. Recorré los pasos 0 a 3 de ADD para el sistema 8 con un escenario de tolerancia a fallos. Si la arquitectura cambia para sobrevivirlo, ¿qué hay que hacer con los escenarios anteriores? [JC02, p. 4]; [JC02, p. 6]; [JC02, p. 7]; [JC02, p. 8]
+140. ¿Qué cinco salidas entrega ADD y con qué secciones del informe del final se corresponden? ¿Qué debe acompañar a un riesgo asumido? [JC02, p. 9]; [JC02, p. 10]; [FINAL-2026-12-1, p. 1]
+141. Compará batch secuencial y pipes & filters con las ventajas y desventajas del jefe de cátedra. ¿Qué tres opciones hay cuando falla el procesamiento de un registro en batch? [JC02, p. 14]; [JC02, p. 16]
+142. ¿Qué desventaja tiene el broker según el jefe de cátedra y qué consideración exige publish–subscribe? ¿Cómo mitigarías cada una en el sistema 8? [JC02, p. 24]; [JC02, p. 26]; [FINAL-2026-12-1, p. 3]
+143. Según el jefe de cátedra, ¿qué documenta cada vista del 4+1 y qué diagramas UML corresponden a cada una? ¿En qué vista va un diagrama de secuencia? [JC03, p. 8]; [JC03, p. 9]
+144. Para cada nivel de C4, indicá foco, contenido y audiencia. En el enfoque híbrido, ¿qué aporta el 4+1 que C4 no cubre? [JC03, p. 14]; [JC03, p. 15]; [JC03, p. 16]; [JC03, p. 17]; [JC03, p. 18]; [JC03, p. 19]
+145. ¿Por qué la clase dice que el nivel de detalle correcto de la documentación es el mínimo necesario? ¿Qué permite reducir lo que hay que detallar? [JC03, p. 6]
+
+### Cuándo diseñar y evaluar la arquitectura (`JC04`)
+
+146. ¿Qué es JEDUF y dónde lo ubicarías en el gráfico de Boehm y Turner para un proyecto de 10 KSLOC y para uno de 10.000 KSLOC? [JC04, p. 3]; [JC04, p. 4]
+147. ¿Cuándo conviene el diseño emergente y cuándo la arquitectura intencional? ¿Qué gana la intencional a cambio de su inversión inicial, y qué dos preguntas deja abiertas el diseño emergente? [JC04, p. 5]; [JC04, p. 6]
+148. ¿Qué problema resuelven los architectural guardrails? Formulá un guardrail para infraestructura, otro para almacenamiento, otro para performance y otro para lenguaje. ¿Qué siguen decidiendo los equipos? [JC04, p. 8]; [JC04, p. 9]
+149. ¿Qué relación hay entre una IDP, los guardrails y los golden paths? ¿Qué es un *single pane of glass*? [JC04, p. 10]; [JC04, p. 11]
+150. Heredás un sistema legacy sin documentación de arquitectura. ¿Qué técnicas cualitativas y cuantitativas usarías para detectar riesgos, y qué métrica asociarías a disponibilidad, confiabilidad y mantenibilidad? [JC04, p. 12]; [JC04, p. 13]; [JC04, p. 16]
+
+### Persistencia (`JC05`)
+
+151. Un sistema lee mucho más de lo que escribe y otro tiene el cuello de botella en las escrituras. ¿Qué replicación corresponde a cada uno? ¿Por qué un cluster primario–primario no puede crecer indefinidamente? [JC05, p. 16]; [JC05, p. 18]; [JC05, p. 19]
+152. ¿Qué tres problemas pusieron en crisis a las bases relacionales hacia 2007–2008 y qué tres prácticas «creativas» aparecieron? Para cada práctica, indicá qué ganaba y qué le costaba a la aplicación. [JC05, p. 22]; [JC05, p. 23]; [JC05, p. 26]; [JC05, p. 27]; [JC05, p. 28]; [JC05, p. 29]
+153. Al partir una base en shards, ¿qué es el principio de localidad y qué mecanismos debe proveer la aplicación para reemplazar la integridad que se pierde? Dá una clave de partición buena y otra mala para un mismo caso. [JC05, p. 25]; [JC05, p. 26]
+154. ¿Por qué la clase dice que el nombre correcto es «bases no relacionales» y no «NoSQL»? ¿Qué relación hay entre cada tipo de base no relacional y las prácticas que se usaban sobre las relacionales? [JC05, p. 30]
+155. Diferenciá OLTP de OLAP en normalización, tipo de escritura, uso y forma de carga. ¿A qué estilo arquitectónico corresponde el ETL? [JC05, p. 9]; [JC05, p. 10]; [JC02, p. 13]
+
+### Integración, SOA y microservicios (`JC06`)
+
+156. Ubicá en la matriz de estrategias de integración una carga nocturna entre dos sistemas propios, un feed de eventos hacia socios y una API pública. ¿Qué celda elegirías para cada uno y por qué? [JC06, p. 2]
+157. ¿Qué busca resolver SOA y qué buscan los microservicios, según la clase? ¿Por qué SOA sigue siendo el modelo más usado en las empresas? [JC06, p. 15]; [JC06, p. 16]; [JC06, p. 17]
+158. Compará orquestación y coreografía: quién dirige el flujo en cada una y con qué estilo arquitectónico se relaciona cada estrategia. [JC06, p. 11]; [JC02, p. 23]; [JC02, p. 34]
+159. En FTGO falla la autorización de la tarjeta, el paso 4 de la saga. ¿Qué transacciones de compensación se ejecutan, en qué orden, y por qué importa el orden de los pasos? [JC06, p. 31]; [JC06, p. 32]
+160. ¿Qué problema de la base por servicio resuelve CQRS, cómo se mantiene actualizada la base de vista y qué se resigna a cambio? [JC06, p. 24]; [JC06, p. 33]
+161. ¿Por qué los timeouts y reintentos pueden impedir que un servicio se recupere, y cómo lo evita un circuit breaker? ¿Dónde se implementa? [JC06, p. 37]
+
+### Agentes y evidencia empírica (`JC07`–`JC08`)
+
+162. Tres asistentes propusieron «monolito modular en capas», «monolito modular» y «arquitectura en capas» para el ejercicio de la fábrica. ¿Por qué la clase las usa como contraejemplo? ¿Qué drivers del caso ignoran? [JC07, p. 8]; [JC07, p. 9]; [EJ-2013, p. 1]
+163. ¿Cómo usarías un agente como *sparring* en ADD o en ATAM sin delegarle el pensar? Dá dos pedidos concretos para el sistema de tu final. [JC07, p. 10]; [JC02, p. 7]
+164. Clasificá en verde, amarillo o rojo: ejecutar `make test`, correr `psql` contra producción, editar un archivo del repo y ejecutar un script con `python`. ¿Qué principio de guardrail justifica cada política? [JC07, p. 17]
+165. Según la teoría de las restricciones, ¿cuál es el nuevo cuello de botella cuando escribir código se abarata? ¿Por qué el Product Builder necesita las mismas habilidades que el arquitecto de soluciones? [JC07, p. 25]; [JC07, p. 28]; [JC01, p. 7]
+166. Relacioná el resultado de Boehm (1975) con el cono de incertidumbre. ¿Qué consecuencia tiene para el momento en que conviene evaluar la arquitectura? [JC08, p. 13]; [JC01, p. 13]
+167. ¿Qué dice la ley de Conway y qué evidencia la respalda? ¿Cómo la tendrías en cuenta al descomponer un sistema en microservicios? [JC08, p. 18]; [JC06, p. 25]

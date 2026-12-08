@@ -93,6 +93,8 @@ El documento es un único ejercicio numerado 1 y valuado en 6 puntos, sin encabe
 - El reemplazo de sensores durante años apunta a la modificabilidad: conviene aislar cada modelo detrás de una interfaz común, como hacen los adaptadores del [integration hub](temas/arquitecturas-de-integracion.md#integration-hub). [CL11-INT, p. 3]
 - El ACL corresponde a la seguridad (autorización).
 
+La clase 7 de la comisión del jefe de cátedra usa este mismo enunciado para pedirle una arquitectura a tres asistentes de IA. Las respuestas fueron genéricas: «monolito modular en capas», «monolito modular» y «arquitectura en capas». [JC07, p. 8] Ver [ingeniería de software con agentes](temas/ingenieria-de-software-con-agentes.md#las-funciones-de-alto-nivel).
+
 ## Trabajo práctico general: cinco casos
 
 El documento se titula «Ingeniería de software II – Trabajo Práctico» y describe cinco sistemas, pero no dice qué hay que entregar sobre cada uno. [TP-GRAL, p. 1] Sus metadatos lo fechan en 2012. **Inferencia:** por su forma, son enunciados para definir y justificar una arquitectura, como en los ejercicios anteriores. Algunas referencias tecnológicas están datadas —web 2.0, PDA, solo Android—, pero los drivers siguen sirviendo para practicar.
