@@ -283,6 +283,46 @@ Todo este apartado es **inferencia**.
 3. **El algoritmo se puede cambiar si queda detrás de una interfaz.** Si el centro solo publica parámetros por zona, un algoritmo propio puede reemplazarse más adelante por otro, como max-pressure, sin tocar la ingesta ni los controladores (MAN-1).
 4. **SUMO cubre la táctica de prueba de MAN-1.** Es la que el árbol dejó en «Lo que quedó fuera», como testeabilidad.
 
+## Alojamiento del centro
+
+Verificación del 7/12 para la pregunta 11 del [registro de decisiones](decisiones.md#preguntas-que-faltan). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Centro de datos de la Ciudad
+
+La Agencia de Sistemas de Información (ASI) de la Ciudad opera un centro de datos en Av. Independencia. Su auditoría interna de 2025 lo revisó y encontró cuatro debilidades. [AR, p. 1]
+
+- Un inventario físico y virtual incompleto, con diferencias frente a lo que se vio en la inspección.
+- Inconsistencias en la información sobre máquinas virtuales.
+- Sistemas operativos obsoletos en esas máquinas.
+- Un registro de acceso al centro de datos llevado en una carpeta con hojas sin foliar.
+
+No se encontró ninguna certificación de nivel (*Tier*) para ese centro. (resumen)
+
+### Colocation en Buenos Aires
+
+- Hay unos 18 centros de datos activos en Buenos Aires, en su mayoría diseñados según el nivel Tier III, pero con certificación propia, no del Uptime Institute. (resumen)
+- El de ARSAT en Benavídez, provincia de Buenos Aires, tiene certificación Tier III del Uptime Institute. El de IPLAN en Parque Patricios declara un diseño Tier III. (resumen)
+
+### Nube pública
+
+- **AWS tiene en Buenos Aires una zona local (*Local Zone*), no una región.** Su región madre es us-east-1, en Virginia, y una zona de esa región atiende parte de su plano de control, como las llamadas a la API. [AS]
+- **Google Cloud y Azure no tienen región en Argentina.** Claro y Oracle anunciaron en octubre de 2026 una nube local. (resumen)
+
+### Distribuidoras eléctricas
+
+- Edenor atiende un tercio de la Ciudad, el norte. Edesur atiende dos tercios, «todo el sur y el oeste». [AT]
+- El 7/3/2025, un incendio en una planta de Edenor en Colegiales dejó sin luz a Chacarita, Colegiales y Palermo durante dos a tres horas. Los semáforos de Corrientes al 1400 se apagaron, y ahí chocaron una moto y un auto. [AU]
+
+### Qué se puede tomar para el informe
+
+Todo este apartado es **inferencia**.
+
+1. **Un sitio en cada distribuidora.** Los cortes masivos de CABA suelen afectar a una sola distribuidora [AL]; [AU]. Si cada sitio del centro está en la zona de una distribuidora distinta, un mismo corte no los apaga a los dos.
+2. **La zona local de AWS no sirve para un sistema crítico.** Depende de una región en Estados Unidos para su plano de control [AS], y la red de campo no tiene salida a Internet (decisión 6). Las regiones completas más cercanas están en otros países.
+3. **El centro de datos de la ASI existe, pero su propia auditoría marca debilidades** de inventario, de actualización y de control de acceso [AR, p. 1]. Usarlo exigiría corregirlas primero.
+4. **Con colocation, la restricción de la consigna se cumple sin discusión.** No hay nube: la Ciudad alquila espacio, energía y refrigeración, y es dueña de los servidores y de todo el software. Es lo que hizo la resolución de ejemplo [RES-FINAL-2026-07-2E].
+5. **El caso de Chacarita es un argumento para TOL-6.** Una esquina sin batería se apagó y hubo un choque [AU].
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -344,5 +384,10 @@ Consultadas el 7/12/2026:
 - **[AO]** A. Kouvelas, J. Lioris, S. A. Fayazi y P. Varaiya, «Max-pressure Controller for Stabilizing the Queues in Signalized Arterial Networks», presentado al TRB Annual Meeting 2014: <https://connected-corridors.berkeley.edu/sites/default/files/Max-Pressure%20Controller%20for%20Stabilizing%20Queues%20in%20Signalized%20Arterial%20Networks.pdf>
 - **[AP]** S. F. Smith, G. J. Barlow, X.-F. Xie y Z. B. Rubinstein, «SURTRAC: Scalable Urban Traffic Control», TRB 2013 Annual Meeting: <https://publications.ri.cmu.edu/storage/publications/pub_files/2013/1/13-0315.pdf>
 - **[AQ]** Documentación de Eclipse SUMO, «Traffic Lights»: <https://sumo.dlr.de/docs/Simulation/Traffic_Lights.html>
+
+- **[AR]** Agencia de Sistemas de Información de la Ciudad, Unidad de Auditoría Interna, «Informe Ejecutivo: Infraestructura en el Data Center de Independencia», proyecto 012/25, IF-2025-51704255-GCABA-UAIASINF: <https://buenosaires.gob.ar/sites/default/files/2026-09/IFEXR%2020%20%28IF-2025-51704255-GCABA-UAIASINF%29%20DATA%20CENTER.pdf>
+- **[AS]** AWS, «Available Local Zones»: <https://docs.aws.amazon.com/local-zones/latest/ug/available-local-zones.html>
+- **[AT]** Diego Cabot, «Cortes y polémica: por qué Edesur se convirtió en la oveja negra de las eléctricas», La Nación, 19/2/2023: <https://www.lanacion.com.ar/economia/cortes-y-polemica-por-que-edesur-se-convirtio-en-la-oveja-negra-de-las-electricas-nid18022023/>
+- **[AU]** La Nación, «Cortes de luz en Chacarita, Palermo y Colegiales: semáforos apagados, un choque y críticas por los aumentos», 7/3/2025: <https://www.lanacion.com.ar/sociedad/cortes-de-luz-en-chacarita-palermo-y-colegiales-semaforos-apagados-un-choque-y-criticas-por-los-nid07032025/>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

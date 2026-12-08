@@ -1,6 +1,6 @@
 # Sistema 8: registro de decisiones
 
-Estado al 7/12/2026. Registra qué cerró el grupo, qué quedó abierto y qué preguntas faltan, para retomar la discusión. Complementa el [árbol de utilidad](arbol-de-utilidad.md) y la [investigación sobre SCATS y SCOOT](investigacion-scats-y-scoot.md).
+Estado al 8/12/2026. Registra qué cerró el grupo, qué quedó abierto y qué preguntas faltan, para retomar la discusión. Complementa el [árbol de utilidad](arbol-de-utilidad.md) y la [investigación sobre SCATS y SCOOT](investigacion-scats-y-scoot.md).
 
 La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; el mes está sin confirmar. [FINAL-2026-12-1, p. 1]
 
@@ -18,6 +18,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 8 | Prioridad de emergencias | El vehículo pide paso por radio con GPS en una banda libre, con un mensaje firmado con un certificado corto. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | 5,9 GHz no está atribuida a transporte inteligente en Argentina; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias) |
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 | 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
+| 11 | Alojamiento del centro | Los servidores del centro corren replicados en dos centros de datos comerciales de Buenos Aires (*colocation*), uno en zona Edenor y otro en zona Edesur, con un testigo en un tercer lugar que solo vota. La autoridad certificante de los vehículos la opera la ASI, con la clave raíz fuera de línea | Un mismo corte de luz no apaga los dos sitios; sin nube, la restricción IaaS se cumple sin discusión; el testigo evita el *split brain*; otro organismo emite los certificados | [Decisión 11](#decisión-11-alojamiento-del-centro) |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -116,6 +117,8 @@ Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](ar
 | SEG nuevo | Surge de la decisión 9. Alguien falsifica la señal satelital en una zona. Cada esquina detecta el salto de hora o la diferencia con la hora del centro, pasa a su reloj local y avisa al centro |
 | PER-3 | Surge de la decisión 10. Se detecta una congestión en una zona. El centro empieza a corregir el reparto y el desfase desde el ciclo siguiente, con ajustes de pocos segundos por ciclo, sin saltos bruscos |
 | MAN-1 | Surge de la decisión 10. Antes de su aprobación, el algoritmo nuevo pasa por el simulador con datos grabados y por el modo sombra. Después se activa zona por zona, y si las métricas empeoran se vuelve atrás sin desplegar nada |
+| DIS-2 | Surge de la decisión 11. Se cae un sitio entero, por ejemplo por un corte de luz de su distribuidora. El otro sitio toma el control en menos de 5 min, sin perder los planes vigentes, y el testigo impide que manden los dos a la vez |
+| DIS nuevo | Surge de la decisión 11. La autoridad certificante queda fuera de servicio durante varias horas. Ningún vehículo pierde la prioridad, porque los certificados duran un día y se renuevan con anticipación |
 
 ## Decisión 6: red de campo
 
@@ -297,6 +300,42 @@ La estructura de dos niveles ya venía de la decisión 5. La esquina hace el con
 2. **Umbrales de vuelta atrás.** Qué empeoramiento en qué métrica desactiva un algoritmo en una zona.
 3. **Red de SUMO.** Cómo se arma el modelo de CABA, por ejemplo a partir de OpenStreetMap, y cómo se calibra con los conteos.
 
+## Decisión 11: alojamiento del centro
+
+El grupo la decidió el 8/12, después de verificar las fuentes. Los datos están en la sección [Alojamiento del centro](investigacion-scats-y-scoot.md#alojamiento-del-centro) de la investigación, y las letras entre corchetes remiten a su lista de fuentes.
+
+Un **sitio** es el edificio donde están instalados los servidores del centro: el broker MQTT, el algoritmo estratégico, el servicio de prioridad, las bases de datos y el video a pedido. «Centro redundante», como dice la decisión 5, quiere decir que todo eso corre replicado en dos sitios. La sala donde trabajan los operadores, en el centro de monitoreo de Parque Patricios, es otra cosa: desde ahí se conectan a los servidores, estén en el sitio que estén.
+
+### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Sitios | Dos centros de datos comerciales de Buenos Aires, diseñados como Tier III, uno en zona Edenor y otro en zona Edesur. La Ciudad alquila espacio, energía y refrigeración (*colocation*), y es dueña de los servidores y de todo el software | El centro de datos de la ASI en Av. Independencia como uno de los sitios: su propia auditoría encontró un inventario incompleto, sistemas operativos obsoletos y un registro de acceso en papel [AR, p. 1]. Nube pública solo con IaaS: la zona local de AWS en Buenos Aires depende de Virginia para su plano de control [AS], las regiones completas están en otros países y la red de campo no tiene salida a Internet |
+| Árbitro | Un testigo en un tercer lugar: un servidor chico, sin datos, que solo vota. Con tres votos, los sitios conmutan solos y nunca mandan los dos a la vez | Conmutación manual: depende de que haya alguien de guardia y no asegura los 5 min de DIS-2. Que un sitio mande siempre: si se corta el enlace entre sitios, el secundario no distingue ese corte de la caída del principal |
+| Autoridad certificante | La opera la ASI, un organismo separado del equipo de tránsito. La clave raíz se guarda fuera de línea, en un módulo de seguridad de hardware (HSM), y la autoridad emisora corre en una red aislada | El equipo de tránsito en una red aparte: los mismos administradores controlarían el centro y los certificados. Una autoridad por servicio de emergencia: más claves raíz para cuidar y rotar |
+
+### Por qué
+
+- **Una distribuidora por sitio.** Edenor atiende el norte de la Ciudad y Edesur, el sur y el oeste [AT]. Los cortes masivos suelen afectar a una sola distribuidora [AL]; [AU], así que un mismo corte no apaga los dos sitios. **Inferencia.**
+- **Con colocation, la restricción de la consigna se cumple sin discusión.** No hay nube: la Ciudad alquila espacio y es dueña de todo el software. Es lo mismo que hizo la resolución de ejemplo [RES-FINAL-2026-07-2E]. La consigna reprueba los servicios gestionados por un proveedor de nube [FINAL-2026-12-1, p. 1].
+- **El testigo resuelve el *split brain* sin un tercer centro de datos.** Los sistemas de consenso necesitan un número impar de votos para decidir quién manda. El testigo no guarda datos, así que alcanza con un equipo chico. **Conocimiento general.**
+- **Separar quién emite los certificados.** Si alguien toma el centro, no puede emitir certificados de vehículos y conseguir prioridad: el atacante tendría que comprometer también a otro organismo. **Inferencia.**
+- **Una caída de la autoridad certificante no corta la prioridad.** Los certificados duran un día y se renuevan al empezar cada turno, así que la autoridad solo necesita estar disponible a esa hora. **Inferencia.**
+
+### Consecuencias
+
+- **Energía del testigo.** El testigo necesita respaldo de energía propio. Si comparte distribuidora con uno de los sitios, un corte grande dejaría sin luz dos de los tres votos, y el sitio que queda en pie no podría tomar el control solo. La sala de operadores de Parque Patricios es un buen candidato, porque necesita grupo electrógeno de todos modos. **Inferencia.**
+- **Red de campo.** Los nodos de agregación de la decisión 6 tienen que llegar a los dos centros de datos. Conviene elegir centros de datos neutrales, que admitan enlaces de cualquier operador, para conectar la red de tránsito de la Ciudad.
+- **Replicación entre sitios.** Dentro de la ciudad, la latencia entre dos centros de datos es del orden de un milisegundo, así que la base de datos de planes puede replicarse en forma sincrónica. Así DIS-2 se cumple sin perder los planes vigentes. **Conocimiento general.**
+- **Control de acceso de la autoridad certificante.** La auditoría de la ASI marcó un registro de acceso en papel [AR, p. 1]. Para custodiar la clave de la autoridad hace falta control de acceso físico con registro electrónico y una ceremonia de claves documentada.
+- **Costo.** Alquilar dos espacios cuesta más que usar el centro de datos de la ASI. Es la tensión entre disponibilidad y costo de la clase [CL07-P, p. 28].
+
+### Qué queda pendiente
+
+1. **Proveedores concretos.** Elegir los dos centros de datos y confirmar que cada uno esté en la zona de una distribuidora distinta; el límite entre Edenor y Edesur no es una línea recta [AT].
+2. **Ubicación del testigo** y su respaldo de energía.
+3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Queda para la pregunta 12.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -313,8 +352,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 11 | Alojamiento del centro | Centro de datos propio o nube pública solo con IaaS, por la restricción de la consigna [FINAL-2026-12-1, p. 1]. Incluye dónde vive la autoridad certificante de la decisión 8, separada del centro, y qué disponibilidad necesita | DIS-1, DIS-2 |
-| 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6, y el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7 | Todos |
+| 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6; el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7; y los componentes que votan con el testigo de la decisión 11 | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
