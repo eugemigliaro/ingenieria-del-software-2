@@ -19,6 +19,8 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 | 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
 | 11 | Alojamiento del centro | Los servidores del centro corren replicados en dos centros de datos comerciales de Buenos Aires (*colocation*), uno en zona Edenor y otro en zona Edesur, con un testigo en un tercer lugar que solo vota. La autoridad certificante de los vehículos la opera la ASI, con la clave raíz fuera de línea | Un mismo corte de luz no apaga los dos sitios; sin nube, la restricción IaaS se cumple sin discusión; el testigo evita el *split brain*; otro organismo emite los certificados | [Decisión 11](#decisión-11-alojamiento-del-centro) |
+| 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Las colas de ingesta del centro se replican por consenso; las sesiones de las esquinas, no | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); falta que el grupo la confirme |
+| 12.2 | Bus interno del centro | Apache Kafka, alimentado por un puente propio desde RabbitMQ y particionado por zona. La prioridad de emergencia no pasa por Kafka | Aísla la red de campo de los lectores internos (TOL-5), da un optimizador por zona con relevo automático (decisión 5, DIS-2) y trae resuelto el cruce de fuentes de SEG-8. Se acepta operar un segundo sistema de mensajería | [12.2](#122-bus-interno-del-centro); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -153,7 +155,7 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 ### Qué queda pendiente
 
 1. **Vista física.** Dibujar los gabinetes, con su computadora de análisis de video, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall, el broker y los servicios de video en los dos sitios del centro.
-2. **Broker MQTT.** Elegir uno *open source* y *self-hosted* en la pregunta 12.
+2. ~~**Broker MQTT.** Elegir uno *open source* y *self-hosted* en la pregunta 12.~~ Resuelto en la [12.1](#121-broker-mqtt): RabbitMQ.
 3. **Formato de los mensajes.** Definir los tópicos y los mensajes principales: plan, conteo, estado, evento y pedido de prioridad. Puede ir como UML en los puntos críticos.
 
 ## Decisión 7: cámaras
@@ -373,6 +375,112 @@ Un **sitio** es el edificio donde están instalados los servidores del centro: e
 2. **Ubicación del testigo** y su respaldo de energía.
 3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Queda para la pregunta 12.
 
+## Decisión 12: tecnologías
+
+La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos están en la sección [Tecnologías](investigacion-scats-y-scoot.md#tecnologías) de la investigación, y las letras entre corchetes remiten a su lista de fuentes. Todo lo que se elige es *open source*, y lo instala y lo opera el equipo, por la restricción de la consigna [FINAL-2026-12-1, p. 1].
+
+| # | Subpregunta | Estado |
+|---|---|---|
+| 12.1 | Broker MQTT entre las esquinas y el centro | Cerrada: RabbitMQ |
+| 12.2 | Bus interno del centro e historial de eventos | Cerrada: Kafka, alimentado por un puente desde RabbitMQ |
+| 12.3 | Bases de datos: planes, telemetría y clips | Abierta |
+| 12.4 | Plataforma de despliegue del centro | Abierta |
+| 12.5 | Software y hardware de la esquina | Abierta |
+| 12.6 | Lenguajes y frameworks del centro | Abierta |
+| 12.7 | Video a pedido | Abierta |
+| 12.8 | Observabilidad, identidad y secretos | Abierta |
+| 12.9 | Variante de radio V2X | Abierta |
+| 12.10 | Metodologías y procesos | Abierta |
+
+### 12.1 Broker MQTT
+
+Franco la decidió el 8/12, después de verificar las fuentes. **Falta que el grupo la confirme.** Resuelve el pendiente 2 de la [decisión 6](#decisión-6-red-de-campo).
+
+El broker es la única puerta entre las esquinas y el centro. Tiene que hablar MQTT 5 sobre TLS con un certificado por equipo (decisión 6), correr replicado en los dos sitios con un tercer voto (decisión 11), ser *open source* con el clustering incluido y no perder lo que la esquina ya dio por entregado (CON-4).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Broker | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno en cada sitio y un tercero, chico, en el lugar del testigo | EMQX: desde la versión 5.9.0 usa la licencia BSL 1.1, que permite un solo nodo en producción; un cluster exige licencia comercial [AZ]. Mosquitto: es de un solo nodo, y el clustering está solo en la edición paga (resumen) [BA]; [BB]. VerneMQ: los binarios oficiales tienen una licencia con cuota anual para uso comercial, y su cluster no tiene líder (resumen) [BC]; [BD] |
+| Sesiones de las esquinas | Cada esquina se conecta con su certificado X.509, del que el broker toma el usuario y el identificador de cliente [AX]. Sus colas no se replican. Si cae un nodo, la esquina se conecta al otro sitio, se vuelve a suscribir y el centro le reenvía los parámetros vigentes | Una cola replicada por esquina: la documentación las recomienda para unos cientos de clientes de larga vida [AX], y son unas 3.900 esquinas. Mensajes retenidos: se guardan en un solo nodo y no se replican [AX] |
+| Ingesta en el centro | Los conteos y los eventos que publican las esquinas se enrutan a pocas colas replicadas por consenso, de las que leen los servicios del centro. Desde la [12.2](#122-bus-interno-del-centro), es una cola de quórum que lee el puente hacia Kafka | Colas sin replicar: si cae el nodo, se pierde lo que la esquina ya dio por entregado, en contra de CON-4 |
+
+#### Por qué
+
+- **Es el único candidato con clustering libre.** El servidor y sus plugins principales, entre ellos el de MQTT, tienen licencia MPL 2.0 [AY]. EMQX es la elección habitual, pero dejó de ser *open source* para lo que el sistema necesita [AZ], y la consigna reprueba lo privativo [FINAL-2026-12-1, p. 1].
+- **El consenso coincide con la decisión 11.** Las colas replicadas de RabbitMQ necesitan al menos tres réplicas [AX], que es el esquema de dos sitios más un tercer voto. **Conocimiento general:** usan Raft, que exige mayoría para aceptar una escritura, así que dos sitios nunca mandan a la vez.
+- **Consistencia donde no se puede perder, disponibilidad donde se puede rehacer.** Es la elección del teorema CAP aplicada por tipo de dato. Los conteos y los eventos van a colas replicadas. Las sesiones de las esquinas no se replican, porque la esquina conserva sus últimos parámetros (decisión 10) y el centro puede reenviarlos. **Inferencia.**
+- **Cumple la decisión 6 sin agregados.** Soporta MQTT 5.0, TLS y autenticación con certificado de cliente, y puede exigir que el identificador de cliente coincida con el del certificado [AX].
+- **Los servicios del centro leen por AMQP.** Una cola enlazada al *exchange* de MQTT recibe lo que publican las esquinas, y un servicio la consume por AMQP [AX]. Así lee el puente hacia Kafka de la [12.2](#122-bus-interno-del-centro).
+- **El volumen es un no riesgo.** Con uno o dos clientes por esquina y un mensaje por segundo cada uno (supuesto), son unas 8.000 conexiones y menos de 10.000 mensajes por segundo. La documentación describe como carga habitual cientos de miles de dispositivos [AX].
+
+#### Consecuencias
+
+- **Reenvío al reconectar.** Como los mensajes retenidos no se replican [AX], no se usan. Cuando una esquina se conecta, publica su estado y el centro le responde con los parámetros vigentes.
+- **El tercer nodo guarda datos.** La decisión 11 describe un testigo «sin datos, que solo vota». Para RabbitMQ, el tercer voto es un nodo chico, pero miembro pleno del cluster, con su réplica de las colas de ingesta. Hay que ajustar esa descripción en la decisión 11.
+- **Límites del plugin.** No soporta QoS 2 ni suscripciones compartidas [AX]. No hacen falta: la decisión 6 usa QoS 1 y la esquina descarta los repetidos.
+- **Formato de los tópicos.** El plugin traduce la barra de MQTT al punto de AMQP, así que los tópicos no pueden llevar puntos, y conviene que tengan pocos niveles [AX]. Condiciona el formato de mensajes pendiente de la decisión 6.
+- **Permisos por esquina.** Cada esquina solo puede leer su propia cola de suscripción y publicar en sus tópicos [AX]. Refuerza SEG-5: un gabinete comprometido no lee lo de otra esquina.
+- **Revocación.** Para cumplir los 15 min de SEG-5, se borra el usuario de la esquina en el broker y se cierra su conexión.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Confirmación del QoS 1.** Verificar que el broker confirma la publicación a la esquina recién cuando el mensaje quedó replicado. **Conocimiento general, sin verificar.**
+3. **Reconexión masiva.** Si cae un sitio, unas 3.900 esquinas se reconectan a la vez. Hay que acotar ese tiempo frente a los 5 min de DIS-2, por ejemplo con una espera aleatoria en cada esquina.
+4. ~~**Tipo de cola de la ingesta,** en la 12.2.~~ Resuelto en la [12.2](#122-bus-interno-del-centro): una cola de quórum, que lee el puente hacia Kafka.
+
+### 12.2 Bus interno del centro
+
+Franco la decidió el 8/12, después de verificar las fuentes. **Falta que el grupo la confirme.**
+
+Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno lee a su ritmo: el algoritmo estratégico, el algoritmo nuevo en modo sombra (decisión 10), la validación cruzada de fuentes (SEG-8), la base de telemetría y la consola de los operadores. Además, la saturación de una fuente no puede frenar la optimización (TOL-5), y la prioridad de emergencia no puede depender de nada de lo anterior (PER-2, DIS-3).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Bus | Apache Kafka como bus interno. RabbitMQ queda dedicado a las esquinas | Solo RabbitMQ, con *streams*: cumple, pero el relevo por zona, el cruce por ventanas y el último valor por esquina habría que programarlos a mano, y el cluster de las esquinas compartiría carga con los lectores internos. Sin bus: un lector caído pierde mensajes y no hay relectura |
+| Entrada | Un puente propio lee la cola replicada de RabbitMQ, escribe en Kafka y recién entonces le confirma a RabbitMQ. Los reportes de navegación entran directo a Kafka desde su adaptador | Kafka de cara a las esquinas: no habla MQTT, y un cliente Kafka tiene que alcanzar a todos los nodos del cluster, en contra del firewall de la decisión 6 (**conocimiento general**). El proxy MQTT de Confluent: tiene licencia comercial (resumen) [BG], está marcado como obsoleto y su función es publicar hacia Kafka [BF], así que no reemplaza a un broker para enviar parámetros a las esquinas |
+| Salida | El algoritmo publica los parámetros en un tópico de Kafka. Un servicio publicador los lee y los envía a las esquinas por RabbitMQ | Que el algoritmo publique directo en RabbitMQ: los parámetros no quedarían en el log, y el modo sombra no tendría con qué compararse |
+| Prioridad de emergencia | No pasa por Kafka. Va del despacho al servicio de prioridad, y de ahí a las esquinas por RabbitMQ. A Kafka va solo una copia, para el registro | Pasarla por Kafka: PER-2 y DIS-3 dependerían del bus y de sus lectores |
+| Particiones | Los tópicos de conteos, eventos y parámetros se particionan por zona. Cada zona tiene su grupo de consumidores | Una partición única: no permite un optimizador aislado por zona, como pide la decisión 5 |
+| Dos sitios | Nodos de Kafka en los dos sitios, y en el lugar del testigo, un controlador que vota y no guarda datos [BE]. Cada partición tiene cuatro réplicas, dos por sitio, y acepta escrituras mientras queden dos en sincronía | Exigir siempre una réplica en cada sitio: no se pierde ningún mensaje, pero al caer un sitio se frenan las escrituras [BE], en contra de los 5 min de DIS-2 |
+
+#### Por qué
+
+- **Aísla la red de campo de los lectores internos.** Si el modo sombra relee días de conteos o un lector se traba, la carga cae sobre Kafka. El cluster de RabbitMQ, del que dependen las 3.900 esquinas, no se entera. Es el aislamiento que pide TOL-5. **Inferencia.**
+- **Un optimizador por zona, con relevo automático.** Con una partición por zona, cada optimizador lee la suya y el orden de los mensajes de cada esquina se conserva. Si cae el nodo que optimiza una zona, otro miembro del grupo toma la partición y sigue desde el último punto confirmado (resumen) [BH]. Es DIS-2 casi sin código propio. **Inferencia.**
+- **Cruce de fuentes por ventanas de tiempo.** La validación cruzada de SEG-8 compara, por zona y por minuto, lo que dicen los bucles, las cámaras y los reportes de navegación. Kafka Streams trae ese cruce resuelto. **Conocimiento general, sin verificar.**
+- **Último valor por esquina.** Un tópico compactado conserva el último mensaje de cada clave. Sirve para reenviar los parámetros vigentes cuando una esquina se reconecta, que es la consecuencia que dejó la 12.1. **Conocimiento general, sin verificar.**
+- **Es la tecnología de la materia.** La clase la da como tecnología típica del procesamiento de flujos de eventos [CL08-P, p. 54], y el grupo ya la operó en el TPIF.
+- **Dos sistemas, dos trabajos.** RabbitMQ conecta dispositivos: habla MQTT y maneja una sesión y un certificado por equipo. Kafka es el log durable del que leen los servicios del centro. **Inferencia.**
+- **El tercer lugar no guarda datos.** En la disposición de dos sitios y medio, el controlador del tercer lugar solo vota [BE]. Coincide con el testigo de la decisión 11.
+- **Disponibilidad antes que durabilidad para los conteos.** Un conteo perdido queda viejo en un ciclo, y frenar las escrituras frena la optimización de toda la ciudad. Por eso el bus sigue aceptando escrituras con un solo sitio. **Inferencia.**
+
+#### Trade-off que se acepta
+
+El grupo suma un segundo sistema de mensajería, con su consenso propio, para un volumen que RabbitMQ solo podría manejar. Lo acepta a cambio del aislamiento entre la red de campo y los lectores internos, y de tener resueltos el relevo por zona y el cruce de fuentes. No se justifica por el volumen: son menos de 10.000 mensajes por segundo (supuesto).
+
+#### Consecuencias
+
+- **Repetidos.** El puente entrega al menos una vez: si falla entre escribir en Kafka y confirmar a RabbitMQ, el mensaje se repite. Cada mensaje lleva el identificador de la esquina y un número de secuencia, y los lectores descartan los repetidos.
+- **Disponibilidad en serie.** El camino de la optimización pasa por RabbitMQ, el puente y Kafka. Para cumplir el 99,9 % de DIS-1, cada uno necesita cerca de 99,97 %, porque 0,9997³ ≈ 0,9991. **Inferencia.**
+- **Latencia.** El conteo suma dos saltos antes de llegar al optimizador. Cada uno es del orden de milisegundos, lejos de los 2 s de PER-4. **Conocimiento general.**
+- **Pérdida posible al caer un sitio.** Con escrituras confirmadas por todas las réplicas en sincronía, un mensaje confirmado está normalmente en los dos sitios. Solo se pierde si las réplicas del otro sitio ya se habían atrasado cuando cae el sitio que las tenía al día. No se elige un líder desactualizado: esa partición queda detenida hasta que vuelve el sitio. **Conocimiento general, sin verificar.**
+- **Latencia entre sitios.** La fuente recomienda menos de 50 ms entre sitios [BE]. Entre dos centros de datos de Buenos Aires es del orden de 1 ms (decisión 11).
+- **Cola de ingesta de RabbitMQ.** Es una cola de quórum, que lee solo el puente. Resuelve el pendiente 4 de la [12.1](#121-broker-mqtt).
+- **Lenguaje de los servicios de flujo.** Kafka Streams es una biblioteca para la JVM. Condiciona la 12.6. **Conocimiento general.**
+- **Historial.** Kafka guarda días de mensajes para relecturas y para el modo sombra. El historial largo va a la base de telemetría de la 12.3.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Configuración de réplicas.** Verificar en la documentación de Kafka los parámetros de réplicas en sincronía y de elección de líder que respaldan la fila «Dos sitios».
+3. **Tópicos.** Definir la lista, las claves y la retención de cada uno, junto con el formato de mensajes de la decisión 6.
+4. **Puente y publicador.** Son servicios propios y sin estado; hay que definir cómo se replican en los dos sitios, en la 12.4.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -389,7 +497,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Lenguajes, mensajería, bases de datos, despliegue y observabilidad, todo instalado y operado por el equipo. Incluye el broker MQTT de la decisión 6; el video a pedido, el almacenamiento de clips y el análisis de video de la decisión 7; los componentes que votan con el testigo de la decisión 11; y la variante de radio V2X de la decisión 8 | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.3 a 12.10 de la [decisión 12](#decisión-12-tecnologías): bases de datos, plataforma de despliegue, software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 

@@ -334,6 +334,34 @@ Todo este apartado es **inferencia**.
 4. **Con colocation, la restricción de la consigna se cumple sin discusión.** No hay nube: la Ciudad alquila espacio, energía y refrigeración, y es dueña de los servidores y de todo el software. Es lo que hizo la resolución de ejemplo [RES-FINAL-2026-07-2E].
 5. **El caso de Chacarita es un argumento para TOL-6.** Una esquina sin batería se apagó y hubo un choque [AU].
 
+## Tecnologías
+
+Verificación del 8/12 para la pregunta 12 del [registro de decisiones](decisiones.md#decisión-12-tecnologías). Salvo donde dice «(resumen)», cada dato se leyó en la fuente.
+
+### Broker MQTT
+
+- **RabbitMQ: protocolo.** Soporta MQTT 3.1, 3.1.1 y 5.0 con un plugin incluido en la distribución. Cubre QoS 0 y 1, TLS, sesiones persistentes, vencimiento de mensajes y mensajes de última voluntad. [AX]
+- **RabbitMQ: licencia.** El servidor y sus plugins principales tienen licencia MPL 2.0. [AY]
+- **RabbitMQ: colas.** El plugin crea una cola por suscriptor, clásica por defecto. Se puede configurar para que cree colas de quórum, que necesitan al menos tres réplicas. La documentación las recomienda para unos cientos de clientes de larga vida que necesitan no perder datos, y las desaconseja con mucha rotación de conexiones o con cientos de miles de suscriptores. [AX]
+- **RabbitMQ: otros protocolos.** Un cliente MQTT puede publicar hacia una cola clásica, una de quórum o un *stream*, si están enlazados al *exchange* de tópicos. Un consumidor AMQP lee de esa cola. Un cliente MQTT no puede consumir de un *stream*. [AX]
+- **RabbitMQ: certificados.** Autentica con el certificado X.509 del cliente, sin contraseña, y puede exigir que el identificador de cliente coincida con el del certificado. [AX]
+- **RabbitMQ: límites.** No soporta QoS 2, suscripciones compartidas ni reautenticación. Los mensajes retenidos se guardan en un solo nodo: no se replican ni se consultan en los demás, y no se entregan a suscripciones con comodines. Los tópicos con puntos no funcionan bien, porque la barra de MQTT se traduce al punto de AMQP. [AX]
+- **RabbitMQ: sesiones.** Por defecto, una sesión vence, como máximo, un día después de la desconexión. [AX]
+- **EMQX.** Desde la versión 5.9.0 se distribuye con la licencia BSL 1.1, que es de código disponible y no *open source*. Permite usar gratis un solo nodo en producción. Conectar varios nodos en un cluster exige una licencia comercial. Las versiones anteriores siguen bajo Apache 2.0. Cada versión pasa a Apache 2.0 cuatro años después de publicada. [AZ]
+- **Mosquitto.** La versión *open source* es de un solo nodo y no tiene clustering ni conmutación automática. Un mantenedor dijo en la lista de desarrollo que no había planes de sumarlo. El clustering está en la edición Pro, paga, de Cedalo. (resumen) [BA]; [BB]
+- **VerneMQ.** Soporta MQTT 5.0. Los binarios y las imágenes oficiales tienen una licencia propia, que exige una cuota anual para uso comercial; el código tendría licencia Apache 2.0, sin confirmar. Su cluster no tiene líder, y durante una partición se configura qué operaciones se permiten. (resumen) [BC]; [BD]
+
+### Bus interno
+
+- **Kafka en dos sitios.** Un cluster repartido entre centros de datos necesita al menos tres ubicaciones, porque el quórum de metadatos exige mayoría estricta. En la disposición de dos sitios y medio, los nodos con datos están en dos sitios, y el tercero aloja solo un controlador KRaft que vota y no maneja datos. [BE]
+- **Qué garantiza esa disposición.** Permite escrituras sincronizadas en los dos sitios y tolera la caída de uno para las lecturas. Su desventaja: si se exige esa durabilidad, las escrituras no se admiten después de que cae un sitio con nodos de datos. [BE]
+- **Configuración.** Hay que repartir las réplicas entre los sitios, con la opción que indica en qué sitio está cada nodo; que los productores esperen la confirmación de todas las réplicas en sincronía; y fijar el mínimo de réplicas en sincronía de cada tópico. [BE]
+- **Latencia.** La fuente recomienda, como máximo, 50 ms entre sitios. [BE]
+- **KRaft.** Desde la versión 4.0, Kafka no usa ZooKeeper: los controladores forman su propio quórum de metadatos. (resumen) [BH]
+- **Grupos de consumidores.** El consumidor confirma hasta dónde leyó cada partición, y puede retomar desde ahí después de un reinicio. (resumen) [BH]
+- **Proxy MQTT de Confluent.** Permite que clientes MQTT 3.1.1 publiquen directo en Kafka. Está marcado como obsoleto desde Confluent Platform 7.9 y se va a retirar, y Confluent recomienda usar un broker MQTT con conectores. [BF] Figura entre los componentes de la licencia comercial de Confluent. (resumen) [BG]
+- **Kafka en la materia.** La clase lo da como tecnología típica del procesamiento de flujos de eventos. [CL08-P, p. 54]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -405,5 +433,16 @@ Consultadas el 8/12/2026:
 
 - **[AV]** Kapsch TrafficCom, «Kapsch lleva la tecnología V2X a las calles de Buenos Aires en una prueba pionera», nota de prensa, 17/9/2026: <https://www.kapsch.net/es/prensa/notas/ktc-20260917-es>
 - **[AW]** Tageblatt, «Buenos Aires: cómo es el modelo austríaco de tránsito inteligente que analizan implementar en la Ciudad», 3/11/2026: <https://tageblatt.com.ar/buenos-aires-modelo-austriaco-transito-inteligente-analizan-implementar/>
+- **[AX]** RabbitMQ, «MQTT Plugin», documentación de la versión 4.4: <https://www.rabbitmq.com/docs/mqtt>
+- **[AY]** RabbitMQ, archivo `LICENSE` del repositorio `rabbitmq-server`: <https://raw.githubusercontent.com/rabbitmq/rabbitmq-server/main/LICENSE>
+- **[AZ]** EMQ, «EMQX Licensing FAQ»: <https://www.emqx.com/en/content/license-faq>
+- **[BA]** Lista `mosquitto-dev` de Eclipse, mensaje sobre clustering: <https://www.eclipse.org/lists/mosquitto-dev/msg03041.html> (se usó el resumen de búsqueda)
+- **[BB]** Cedalo, comparación entre Mosquitto *open source* y Pro: <https://www.cedalo.com/documents/mosquitto-os-pro-feature-comparison.pdf> (se usó el resumen de búsqueda)
+- **[BC]** VerneMQ, página de versiones en GitHub: <https://www.github.com/vernemq/vernemq/releases> (se usó el resumen de búsqueda)
+- **[BD]** VerneMQ, documentación sobre particiones de red: <https://docs.vernemq.com/master/vernemq-clustering/netsplits> (se usó el resumen de búsqueda)
+- **[BE]** Cloudera, «Kafka stretch clusters», documentación de Cloudera Runtime: <https://docs.cloudera.com/runtime/latest/kafka-overview/topics/kafka-overview-stretch-overview.html>
+- **[BF]** Confluent, «MQTT Proxy for Confluent Platform», documentación de la versión 8.3: <https://docs.confluent.io/platform/8.3/kafka-mqtt/intro.html>
+- **[BG]** Confluent, «Manage Confluent Platform Licenses»: <https://docs.confluent.io/platform/current/installation/license.html> (se usó el resumen de búsqueda)
+- **[BH]** Apache Kafka, documentación de KRaft y de consumidores: <https://kafka.apache.org/44/operations/kraft/> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
