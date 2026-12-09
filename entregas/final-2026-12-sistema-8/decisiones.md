@@ -21,6 +21,9 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 11 | Alojamiento del centro | Los servidores del centro corren replicados en dos centros de datos comerciales de Buenos Aires (*colocation*), uno en zona Edenor y otro en zona Edesur, con un testigo en un tercer lugar que solo vota. La autoridad certificante de los vehículos la opera la ASI, con la clave raíz fuera de línea | Un mismo corte de luz no apaga los dos sitios; sin nube, la restricción IaaS se cumple sin discusión; el testigo evita el *split brain*; otro organismo emite los certificados | [Decisión 11](#decisión-11-alojamiento-del-centro) |
 | 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Las colas de ingesta del centro se replican por consenso; las sesiones de las esquinas, no | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); falta que el grupo la confirme |
 | 12.2 | Bus interno del centro | Apache Kafka, alimentado por un puente propio desde RabbitMQ y particionado por zona. La prioridad de emergencia no pasa por Kafka | Aísla la red de campo de los lectores internos (TOL-5), da un optimizador por zona con relevo automático (decisión 5, DIS-2) y trae resuelto el cruce de fuentes de SEG-8. Se acepta operar un segundo sistema de mensajería | [12.2](#122-bus-interno-del-centro); falta que el grupo la confirme |
+| 12.3a | Base de datos transaccional | PostgreSQL, con un primario en un sitio y una réplica sincrónica en el otro. Patroni cambia de primario solo, y etcd desempata con un miembro por sitio y un tercero en el lugar del testigo | No hace falta escalar escrituras, y primario–secundario es el modelo más soportado [JC05, p. 16]. El tercer voto no guarda datos del sistema, como pide la decisión 11. La réplica sincrónica cumple el «sin perder los planes vigentes» de DIS-2 | [12.3a](#123a-base-de-datos-transaccional); falta que el grupo la confirme |
+| 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde Kafka. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque Kafka conserva días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
+| 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -386,7 +389,9 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 |---|---|---|
 | 12.1 | Broker MQTT entre las esquinas y el centro | Cerrada: RabbitMQ |
 | 12.2 | Bus interno del centro e historial de eventos | Cerrada: Kafka, alimentado por un puente desde RabbitMQ |
-| 12.3 | Bases de datos: planes, telemetría y clips | Abierta |
+| 12.3a | Base de datos transaccional: planes, configuración, usuarios y auditoría | Cerrada: PostgreSQL, con Patroni y etcd |
+| 12.3b | Base de telemetría: historial de conteos y eventos | Cerrada: ClickHouse, con el dato crudo y sin agregados |
+| 12.3c | Almacenamiento de clips de video | Cerrada: Ceph, con su puerta S3 |
 | 12.4 | Plataforma de despliegue del centro | Abierta |
 | 12.5 | Software y hardware de la esquina | Abierta |
 | 12.6 | Lenguajes y frameworks del centro | Abierta |
@@ -413,7 +418,8 @@ El broker es la única puerta entre las esquinas y el centro. Tiene que hablar M
 
 - **Es el único candidato con clustering libre.** El servidor y sus plugins principales, entre ellos el de MQTT, tienen licencia MPL 2.0 [AY]. EMQX es la elección habitual, pero dejó de ser *open source* para lo que el sistema necesita [AZ], y la consigna reprueba lo privativo [FINAL-2026-12-1, p. 1].
 - **El consenso coincide con la decisión 11.** Las colas replicadas de RabbitMQ necesitan al menos tres réplicas [AX], que es el esquema de dos sitios más un tercer voto. **Conocimiento general:** usan Raft, que exige mayoría para aceptar una escritura, así que dos sitios nunca mandan a la vez.
-- **Consistencia donde no se puede perder, disponibilidad donde se puede rehacer.** Es la elección del teorema CAP aplicada por tipo de dato. Los conteos y los eventos van a colas replicadas. Las sesiones de las esquinas no se replican, porque la esquina conserva sus últimos parámetros (decisión 10) y el centro puede reenviarlos. **Inferencia.**
+- **Responde a las dos advertencias de la clase.** El estilo *broker* tiene una desventaja: el broker es un punto único de falla con estado [JC02, p. 24]. Acá el broker es un cluster repartido en tres lugares, y la esquina sigue con su plan local si no lo alcanza (decisión 5). El estilo *publish–subscribe* exige tratar la pérdida de eventos [JC02, p. 26]. Acá la cubren el QoS 1, la cola de ingesta replicada y las 24 h que la esquina guarda sin enlace (CON-4).
+- **Consistencia donde no se puede perder, disponibilidad donde se puede rehacer.** Es la elección del teorema CAP, que la clase de persistencia incluye [JC05, p. 21], aplicada por tipo de dato. Los conteos y los eventos van a colas replicadas. Las sesiones de las esquinas no se replican, porque la esquina conserva sus últimos parámetros (decisión 10) y el centro puede reenviarlos. **Inferencia.**
 - **Cumple la decisión 6 sin agregados.** Soporta MQTT 5.0, TLS y autenticación con certificado de cliente, y puede exigir que el identificador de cliente coincida con el del certificado [AX].
 - **Los servicios del centro leen por AMQP.** Una cola enlazada al *exchange* de MQTT recibe lo que publican las esquinas, y un servicio la consume por AMQP [AX]. Así lee el puente hacia Kafka de la [12.2](#122-bus-interno-del-centro).
 - **El volumen es un no riesgo.** Con uno o dos clientes por esquina y un mensaje por segundo cada uno (supuesto), son unas 8.000 conexiones y menos de 10.000 mensajes por segundo. La documentación describe como carga habitual cientos de miles de dispositivos [AX].
@@ -460,7 +466,7 @@ Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno
 - **Es la tecnología de la materia.** La clase la da como tecnología típica del procesamiento de flujos de eventos [CL08-P, p. 54], y el grupo ya la operó en el TPIF.
 - **Dos sistemas, dos trabajos.** RabbitMQ conecta dispositivos: habla MQTT y maneja una sesión y un certificado por equipo. Kafka es el log durable del que leen los servicios del centro. **Inferencia.**
 - **El tercer lugar no guarda datos.** En la disposición de dos sitios y medio, el controlador del tercer lugar solo vota [BE]. Coincide con el testigo de la decisión 11.
-- **Disponibilidad antes que durabilidad para los conteos.** Un conteo perdido queda viejo en un ciclo, y frenar las escrituras frena la optimización de toda la ciudad. Por eso el bus sigue aceptando escrituras con un solo sitio. **Inferencia.**
+- **Disponibilidad antes que durabilidad para los conteos.** Un conteo perdido queda viejo en un ciclo, y frenar las escrituras frena la optimización de toda la ciudad. Por eso el bus sigue aceptando escrituras con un solo sitio. Es la pérdida de eventos que el estilo *publish–subscribe* obliga a considerar [JC02, p. 26], acotada y aceptada. **Inferencia.**
 
 #### Trade-off que se acepta
 
@@ -475,7 +481,7 @@ El grupo suma un segundo sistema de mensajería, con su consenso propio, para un
 - **Latencia entre sitios.** La fuente recomienda menos de 50 ms entre sitios [BE]. Entre dos centros de datos de Buenos Aires es del orden de 1 ms (decisión 11).
 - **Cola de ingesta de RabbitMQ.** Es una cola de quórum, que lee solo el puente. Resuelve el pendiente 4 de la [12.1](#121-broker-mqtt).
 - **Lenguaje de los servicios de flujo.** Kafka Streams es una biblioteca para la JVM. Condiciona la 12.6. **Conocimiento general.**
-- **Historial.** Kafka guarda días de mensajes para relecturas y para el modo sombra. El historial largo va a la base de telemetría de la 12.3.
+- **Historial.** Kafka guarda días de mensajes para relecturas y para el modo sombra. El historial largo va a la base de telemetría de la 12.3b.
 
 #### Qué queda pendiente
 
@@ -483,6 +489,183 @@ El grupo suma un segundo sistema de mensajería, con su consenso propio, para un
 2. **Configuración de réplicas.** Verificar en la documentación de Kafka los parámetros de réplicas en sincronía y de elección de líder que respaldan la fila «Dos sitios».
 3. **Tópicos.** Definir la lista, las claves y la retención de cada uno, junto con el formato de mensajes de la decisión 6.
 4. **Puente y publicador.** Son servicios propios y sin estado; hay que definir cómo se replican en los dos sitios, en la 12.4.
+
+### 12.3a Base de datos transaccional
+
+Franco la decidió el 8/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.**
+
+La pregunta 12.3 se partió en tres, porque son tres clases de datos: los transaccionales (12.3a), el historial de telemetría (12.3b) y los clips de video (12.3c).
+
+La base transaccional guarda lo que no se puede perder ni contradecir: los planes semafóricos y sus versiones, la configuración y la ubicación de cada esquina, los usuarios y sus roles, el registro de auditoría y el estado de la activación por zonas de la decisión 10. Tiene tres exigencias:
+
+- **Consistencia.** Un plan confirmado tiene que estar en los dos sitios antes de darse por guardado. DIS-2 pide relevar un nodo «sin perder los planes vigentes».
+- **Relevo sin intervención.** Si cae un sitio, la base sigue en el otro dentro de los 5 min de DIS-2.
+- **Consultas geográficas.** Para PER-2 hay que resolver qué esquinas toca el recorrido de una ambulancia.
+
+El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar escrituras.
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Motor | PostgreSQL, con la extensión PostGIS para los datos geográficos | CockroachDB: desde el 18/11/2024 no tiene edición *open source*; quedó una sola licencia propia, gratuita solo para empresas chicas (resumen) [BK]. La consigna reprueba lo privativo [FINAL-2026-12-1, p. 1]. YugabyteDB: la base es Apache 2.0 (resumen) [BL], pero reparte los datos por consenso entre tres nodos, así que el tercer lugar guardaría datos (**conocimiento general, sin verificar**), y resuelve un problema de escala que el sistema no tiene. MariaDB con Galera: es primario–primario, con un costo de sincronización que crece con el cuadrado de los nodos y requisitos adicionales [JC05, pp. 18–19]; su árbitro no guarda datos, pero recibe todo el tráfico de replicación (resumen) [BM] |
+| Topología | Un primario en un sitio y una réplica en el otro. Es el modelo primario–secundario de la clase [JC05, p. 16] | Primario–primario: sirve cuando el cuello de botella son las escrituras [JC05, p. 18], y acá no lo son |
+| Relevo | Patroni promueve la réplica si cae el primario. El desempate lo da un cluster de etcd de tres miembros: uno en cada sitio y el tercero en el lugar del testigo. Es la disposición que pide la documentación de Patroni para tolerar la caída de un sitio (resumen) [BI] | Dos sitios sin tercer voto: la misma documentación dice que ahí el relevo tiene que ser manual, porque un sitio no puede saber el estado del otro (resumen) [BI] |
+| Replicación | Sincrónica entre los dos sitios, en el modo no estricto de Patroni: si la réplica no está, el primario sigue aceptando escrituras, sin garantía de replicación (resumen) [BJ] | Asincrónica: al relevar se puede perder un plan ya confirmado, en contra de DIS-2. Sincrónica estricta: sin réplica, el primario rechaza todas las escrituras (resumen) [BJ], así que la caída de un sitio impediría cambiar planes |
+| Lógica | La lógica va en los servicios, no en la base: no hay procedimientos almacenados | Lógica dentro de la base: la clase la da como práctica en desuso, con problemas de versionado, *rollback* y despliegue gradual [JC05, p. 8] |
+
+#### Por qué
+
+- **Es el modelo más soportado, y alcanza.** La clase del jefe de cátedra describe primario–secundario como el modelo más ampliamente soportado, en el que los secundarios eligen un nuevo primario si el primero falla [JC05, p. 16]. Primario–primario es para escalar escrituras, y trae límites de tamaño y requisitos adicionales [JC05, pp. 18–19].
+- **El tercer voto no guarda datos del sistema.** El miembro de etcd del tercer lugar guarda solo el estado del cluster: quién es el primario. Coincide con el testigo «que solo vota» de la decisión 11, igual que el controlador de Kafka de la 12.2 y a diferencia del tercer nodo de RabbitMQ de la 12.1. **Inferencia.**
+- **Consistencia para elegir al primario, disponibilidad para replicar.** Es otra aplicación del teorema CAP [JC05, p. 21]. Ante una partición, solo el lado que conserva la mayoría de etcd puede tener primario, así que nunca hay dos (**conocimiento general, sin verificar**). En cambio, si se pierde la réplica, el primario sigue aceptando escrituras (resumen) [BJ]. **Inferencia.**
+- **Cumple DIS-2 sin perder planes.** Mientras los dos sitios están en pie, un plan confirmado está en los dos. Si cae el sitio del primario, la réplica promovida ya lo tiene. **Inferencia.**
+- **Son datos relacionales.** Planes, esquinas, zonas, usuarios y roles se relacionan entre sí y necesitan reglas de integridad. Es el uso que la clase da a las bases relacionales transaccionales [JC05, p. 9].
+- **Licencias.** PostgreSQL, PostGIS, Patroni y etcd son *open source* y se instalan y operan por cuenta propia. **Conocimiento general, sin verificar.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Ventana sin réplica | Mientras un sitio está caído, lo que se confirma queda en un solo sitio. Si ese sitio también falla antes de que vuelva el otro, se pierde | Es una segunda falla. Se respalda con copias y archivo continuo del registro de transacciones en el almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips), y una alarma avisa que la base opera sin réplica |
+| Corte al cambiar de primario | Durante el relevo, que tarda decenas de segundos (**conocimiento general, sin verificar**), nadie puede escribir | Está lejos de los 5 min de DIS-2. Los servicios reintentan, y lo urgente no depende de la base (ver «Consecuencias») |
+| Tercer sistema de consenso | etcd se suma al consenso de RabbitMQ y al de Kafka. Son tres mecanismos para operar y monitorear | La 12.4 evalúa si la plataforma de despliegue ya trae un etcd que se pueda compartir |
+
+#### Consecuencias
+
+- **La prioridad de emergencia no consulta la base en caliente.** El servicio de prioridad mantiene en memoria las esquinas y sus ubicaciones, y las refresca cuando cambian. Así los 5 s de PER-2 no dependen de un relevo de la base. Además, la esquina resuelve sola el pedido por radio (decisión 8). **Inferencia.**
+- **El optimizador tampoco.** Lee los planes al arrancar y recibe los cambios como eventos. Un relevo de la base frena los cambios de planes, no la optimización. **Inferencia.**
+- **Encontrar al primario.** Después de un relevo, los servicios tienen que conectarse al primario nuevo. Hace falta un punto de entrada que lo siga. Se define en la 12.4.
+- **Lecturas en la réplica.** Las consultas pesadas de la consola pueden ir a la réplica, que atiende lecturas en forma independiente [JC05, p. 16].
+- **Latencia.** Cada confirmación espera a la réplica del otro sitio. Dentro de la ciudad es del orden de un milisegundo (decisión 11), y el volumen de escrituras es bajo.
+- **Cifrado.** La replicación viaja por el túnel cifrado entre sitios, y los discos van cifrados (decisión 11).
+- **Qué no guarda.** El historial de conteos y eventos va a la base de telemetría (12.3b), y los clips, a su propio almacenamiento (12.3c).
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Las de Patroni, CockroachDB, YugabyteDB y Galera se consultaron por resumen de búsqueda. Falta también verificar las licencias de PostGIS, Patroni y etcd.
+3. **Nodos por sitio.** Con un nodo por sitio, cualquier falla del primario cambia de sitio. Con dos por sitio, una falla de servidor se resuelve dentro del mismo sitio. Hay que decidirlo junto con la 12.4.
+4. **Punto de entrada al primario,** en la 12.4.
+5. **Copias de respaldo.** Van al almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips), que tiene copias en los dos sitios. Falta decidir si hace falta además una copia fuera de los dos sitios, y cada cuánto se prueba restaurarlas.
+6. **Tiempo de relevo.** Medirlo o tomarlo de la documentación de Patroni, para poner un número en el informe.
+
+### 12.3b Base de telemetría
+
+Franco la decidió el 8/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.**
+
+Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la calibración del algoritmo, la comparación del modo sombra y el simulador (decisión 10), y la investigación de incidentes. Se distingue de la base transaccional por dos rasgos:
+
+- **Mucho volumen, y solo se agrega.** Con un mensaje por segundo por esquina (supuesto), son unos 340 millones de filas por día. Una fila nunca se modifica, y las consultas son por rangos de tiempo.
+- **No está en el camino crítico.** El optimizador lee de Kafka, no de esta base. Y Kafka conserva días de mensajes (12.2), así que si la base se cae, después se pone al día.
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Motor | ClickHouse, una base columnar con licencia Apache 2.0 (resumen) [BR] | TimescaleDB: la compresión y los agregados continuos están bajo una licencia propia, que no es *open source*; la edición Apache no los trae (resumen) [BN]. InfluxDB 3 Core: tiene licencia libre, pero es de un solo nodo; la alta disponibilidad está en la edición paga (resumen) [BO]. Solo PostgreSQL: sin compresión, el crudo ocupa del orden de terabytes por año (**conocimiento general, sin verificar**) |
+| Qué se guarda | El dato crudo: cada conteo y cada evento, tal como lo publicó la esquina. No se guardan agregados precalculados; los totales se calculan al consultar | Guardar solo agregados por minuto: ocupa mucho menos, pero lo que se descarta no se recupera. Guardar el crudo y además agregados: son dos versiones del mismo dato, que hay que mantener iguales |
+| Entrada | ClickHouse lee los tópicos de Kafka con su motor de tablas Kafka. Una vista materializada copia cada fila a la tabla final, sin agregar (resumen) [BQ] | Un servicio propio que lea de Kafka e inserte: es código que el motor ya trae |
+| Dos sitios | Una réplica en cada sitio, con replicación asincrónica. La inserción se confirma con una sola réplica (resumen) [BP]. El coordinador, ClickHouse Keeper, tiene tres nodos: uno por sitio y el tercero en el lugar del testigo (resumen) [BS] | Exigir la confirmación de las dos réplicas: con un sitio caído se frena la ingesta. No hace falta, porque lo que se pierda se vuelve a leer de Kafka |
+
+#### Por qué
+
+- **Es la categoría de la clase para este uso.** Una base columnar guarda los datos ordenados por columna: las búsquedas y las proyecciones sobre pocas columnas son más rápidas, y cuestan más las escrituras y las consultas de muchas columnas [JC05, p. 32]. La telemetría se consulta así: pocas columnas, sobre rangos largos de tiempo.
+- **Lo analítico se separa de lo transaccional.** La clase distingue las bases transaccionales de las de uso analítico, que guardan grandes volúmenes históricos y solo reciben agregados de filas [JC05, pp. 9–10]. Separarlas evita que un reporte pesado compita con el guardado de un plan. **Inferencia.**
+- **El crudo no cierra ninguna puerta.** De un agregado no se puede volver al dato original. La recalibración del algoritmo, la comparación del modo sombra y una nueva corrida del simulador necesitan los mismos datos que vio el algoritmo en su momento (decisión 10). La investigación de un incidente necesita el evento exacto, no un promedio. **Inferencia.**
+- **Una sola versión del dato.** Sin agregados guardados, no hay dos tablas que puedan contradecirse ni un proceso que las mantenga iguales. **Inferencia.**
+- **Se aparta de la clase en un punto, a propósito.** La clase dice que en una base analítica se precalculan las agregaciones posibles [JC05, p. 10]. El grupo no lo hace: la compresión columnar vuelve pagable guardar el crudo, y precalcular exige saber de antemano qué se va a preguntar. **Inferencia.**
+- **Disponibilidad antes que consistencia.** Es otra aplicación del teorema CAP [JC05, p. 21]: una réplica atrasada unos segundos no afecta a un reporte. Por eso la replicación es asincrónica.
+- **Todas las réplicas aceptan inserciones, sin el problema del primario–primario.** En términos de la clase es primario–primario [JC05, p. 18]. El problema que la clase marca es la concurrencia sobre los mismos datos. Acá no aparece: las filas solo se agregan, nunca se modifican, y son dos réplicas. **Inferencia.**
+- **El tercer voto no guarda telemetría.** El nodo de Keeper del tercer lugar guarda los metadatos de la replicación. Coincide con el testigo de la decisión 11. **Conocimiento general, sin verificar.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Consultas largas sobre el crudo | Un reporte de meses recorre miles de millones de filas | La tabla se particiona por día y se ordena por esquina y hora. Si no alcanza, se agregan vistas derivadas del crudo: como el crudo sigue guardado, se pueden crear y borrar sin perder nada |
+| Volumen | El tamaño depende de un supuesto: un mensaje por segundo por esquina | Medirlo en el piloto y fijar con ese número cuánto tiempo se conserva el crudo |
+| Pérdida al caer un sitio | Una inserción confirmada por una sola réplica se pierde si ese sitio cae antes de replicarla (resumen) [BP] | Se vuelve a leer de Kafka. La retención de Kafka tiene que cubrir la caída más larga que se quiera tolerar |
+| Cuarto sistema de consenso | Keeper se suma a los de RabbitMQ, Kafka y etcd | Todos siguen el mismo esquema: uno por sitio y un tercer voto. La 12.4 define cómo se operan juntos |
+
+#### Consecuencias
+
+- **Repetidos.** El motor de tablas Kafka entrega al menos una vez, así que puede repetir filas (resumen) [BQ]. Cada mensaje ya lleva el identificador de la esquina y un número de secuencia (12.2), y con esa clave se descartan.
+- **Escritura a disco.** La documentación advierte que una fila leída de Kafka se puede perder si el servidor cae antes de escribirla a disco, y recomienda forzar esa escritura en la tabla final (resumen) [BQ].
+- **Quién lee.** La consola, los reportes, la calibración y el simulador leen de ClickHouse. El optimizador en vivo sigue leyendo de Kafka.
+- **Datos de las esquinas.** Para agrupar por zona o por avenida, ClickHouse necesita una copia de la tabla de esquinas de la base transaccional. Hay que definir cómo se actualiza.
+- **Cifrado.** La replicación viaja por el túnel cifrado entre sitios, y los discos van cifrados (decisión 11).
+- **Privacidad.** Son conteos y eventos, sin imágenes ni patentes (decisión 7), así que guardar el crudo no suma datos personales. **Inferencia.**
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Todas las de esta decisión se consultaron por resumen de búsqueda.
+3. **Retención del crudo.** Cuánto tiempo se conserva, y si lo más viejo pasa al almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips). Depende del volumen medido.
+4. **Esquema.** Columnas, partición y orden de la tabla, junto con el formato de mensajes de la decisión 6.
+5. **Descarte de repetidos.** Elegir el mecanismo de ClickHouse que los elimina por esquina y secuencia.
+6. **Copia de la tabla de esquinas** desde la base transaccional.
+
+### 12.3c Almacenamiento de clips
+
+Franco la decidió el 8/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve el almacenamiento de clips que dejó pendiente la [decisión 7](#decisión-7-cámaras).
+
+Son los clips que la esquina preserva cuando detecta un incidente o cuando un operador lo pide (decisión 7). El volumen es chico, pero la Ley 2602 de la Ciudad impone tres exigencias:
+
+- **Borrado a los 60 días corridos,** salvo que el clip esté vinculado a una infracción, una investigación o un procedimiento abierto [X, art. 9].
+- **Retención de los clips vinculados,** sin que nadie pueda borrarlos ni alterarlos mientras dure el procedimiento. **Inferencia** a partir de [X, art. 9].
+- **Acceso restringido.** Solo los ven los funcionarios designados, y no se ceden ni se copian [X, art. 8].
+
+El mismo almacenamiento recibe las copias de respaldo de la base transaccional (12.3a) y, si hace falta, la telemetría más vieja (12.3b).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Motor | Ceph, con su puerta de objetos, que es compatible con la API de S3 (resumen) [BX] | MinIO: era la elección habitual, pero en 2025 la edición comunitaria perdió la consola de administración (resumen) [BT], dejó de publicar binarios y quedó sin mantenimiento ni parches de seguridad (resumen) [BU]. SeaweedFS: es Apache 2.0 y más liviano, pero replica entre sitios en forma asincrónica, y no se pudo confirmar en una fuente oficial el bloqueo de objetos ni qué queda en su edición paga (resumen) [BZ]. Garage: está pensado para varios sitios, pero su documentación dice que no tiene versionado, y el vencimiento automático depende de él (resumen, puede estar desactualizada) [BY] |
+| Dos sitios | Modo extendido de Ceph: los discos de datos están en los dos sitios, y un monitor de desempate, sin datos, va en el lugar del testigo (resumen) [BV] | Dos clusters independientes con copia asincrónica: un clip recién subido puede no estar en el otro sitio cuando cae el primero. **Conocimiento general, sin verificar** |
+| Borrado a los 60 días | Una regla de ciclo de vida del *bucket* de clips vence cada objeto a los 60 días (resumen) [BX] | Un proceso propio que recorra y borre: es código que hay que probar, y si falla, se incumple la ley sin que nadie lo note |
+| Clips vinculados | Cuando un clip se vincula a un procedimiento, se le aplica el bloqueo de objetos: no se puede borrar ni sobrescribir hasta que se levanta (resumen) [BW] | Una marca en la base de datos: quien tiene acceso al almacenamiento podría borrar el clip igual |
+| Acceso | Nadie accede al almacenamiento en forma directa. Un servicio del centro verifica el rol del funcionario, registra el acceso en la auditoría de la 12.3a y le entrega un enlace temporal al clip | Credenciales del almacenamiento para cada operador: no queda registro por persona, y la copia no se controla |
+| Subida desde la esquina | El centro le da a la esquina un enlace temporal que sirve para subir ese clip y nada más. La esquina abre la conexión, como pide la decisión 6. **Inferencia** | Una credencial fija en cada gabinete: quien compromete un gabinete podría leer o pisar clips de otras esquinas, en contra de SEG-5 |
+
+#### Por qué
+
+- **Es la decisión 11 tal cual.** En el modo extendido, los discos de datos están en exactamente dos sitios, y el monitor del tercero no guarda datos ni recibe conexiones de los discos (resumen) [BV]. Es el testigo «que solo vota».
+- **La ley se cumple con funciones del almacenamiento.** El vencimiento a los 60 días y el bloqueo de los clips vinculados son reglas declaradas, no procesos propios que puedan fallar en silencio. **Inferencia.**
+- **Un clip confirmado está en los dos sitios.** Ceph confirma la escritura cuando la tienen todas las copias (**conocimiento general, sin verificar**). Un clip es evidencia y no se puede volver a pedir: la esquina ya lo pisó.
+- **Consistencia antes que disponibilidad.** Si se corta el enlace entre los sitios, el monitor de desempate elige uno y el otro deja de atender (resumen) [BV]. Es la elección contraria a la de la telemetría (12.3b), y a propósito: acá no hay de dónde releer. Mientras tanto, la esquina retiene el clip.
+- **La interfaz es un estándar de hecho.** PostgreSQL, ClickHouse y los servicios propios hablan S3. Si mañana se cambia Ceph por otro almacenamiento, los clientes no se tocan. Es el mismo argumento contra el *vendor lock-in* de la decisión 8. **Conocimiento general.**
+- **La lección de MinIO.** Una licencia abierta no garantiza que el proyecto se siga manteniendo. Ceph tiene varias empresas detrás y una fundación que lo gobierna (**conocimiento general, sin verificar**), así que no depende de la decisión comercial de una sola.
+- **Licencia.** Ceph es LGPL 2.1 o 3.0. **Conocimiento general, sin verificar** en su repositorio.
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Peso operativo | Es la pieza más compleja de operar del centro, para un volumen chico | No está en el camino crítico: si Ceph cae, los semáforos, la optimización y la prioridad siguen, y los clips esperan en las esquinas. El equipo necesita capacitación específica |
+| Video que identifica personas | Es el dato más sensible del centro, concentrado en un lugar | Discos cifrados (decisión 11), acceso solo a través del servicio, auditoría por persona y borrado automático a los 60 días |
+| Recuperación lenta | Después de un corte entre sitios, la resincronización tarda. La documentación recomienda discos de estado sólido para acortarla (resumen) [BV] | Usar discos de estado sólido; el volumen chico lo permite |
+| Quinto mecanismo de consenso | Los monitores de Ceph se suman a RabbitMQ, Kafka, etcd y ClickHouse Keeper | Todos siguen el mismo esquema: los dos sitios y un tercer voto. La 12.4 define cómo se operan juntos |
+
+#### Consecuencias
+
+- **La esquina retiene el clip hasta la confirmación.** Un clip preservado sale del búfer circular y queda en la esquina hasta que el centro confirma que lo guardó. Si el almacenamiento no responde, reintenta.
+- **Los metadatos van a PostgreSQL.** De cada clip se guarda la esquina, la hora, el motivo, quién lo pidió y si está vinculado a un procedimiento. Ahí queda también el registro de accesos.
+- **Tamaño.** Un incidente con cuatro cámaras, 15 min y 2 Mbps por cámara ocupa unos 900 MB. Con 100 incidentes por día (supuesto), son unos 90 GB por día y unos 5,4 TB en los 60 días. El modo extendido guarda cuatro copias, dos por sitio (**conocimiento general, sin verificar**): unos 22 TB de disco.
+- **Monitores.** La documentación describe dos monitores en cada sitio y uno de desempate en el tercero (resumen) [BV].
+- **Tres usos, tres *buckets*.** Clips, copias de respaldo y telemetría vieja van separados, cada uno con sus permisos y su regla de vencimiento.
+- **Red de campo.** El firewall de la decisión 6 suma la subida de clips hacia la puerta de objetos. La decisión 7 ya lo preveía.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Sobre todo el estado de MinIO, que sale de notas y blogs con fechas que no coinciden: hay que confirmarlo en su repositorio. También la licencia de Ceph.
+3. **Vencimiento y bloqueo juntos.** Verificar cómo se comporta la regla de los 60 días sobre un clip bloqueado, y si el bloqueo exige activar el versionado del *bucket*.
+4. **Quién levanta un bloqueo.** El bloqueo tiene un modo que ciertos usuarios pueden levantar y otro que nadie puede (resumen) [BW]. Hay que elegir cuál, y quién tiene el permiso.
+5. **Cifrado en el servidor.** La puerta de objetos tiene una sección de cifrado del lado del servidor (resumen) [BX]; falta ver si conviene sumarlo al cifrado de discos.
+6. **Copia fuera de los dos sitios.** Decidir si las copias de respaldo necesitan una tercera copia fuera de línea.
+7. **Tamaño real.** Los 100 incidentes por día son un supuesto.
 
 ## Datos sobre el tamaño de la ciudad
 
@@ -500,7 +683,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.3 a 12.10 de la [decisión 12](#decisión-12-tecnologías): bases de datos, plataforma de despliegue, software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.4 a 12.10 de la [decisión 12](#decisión-12-tecnologías): plataforma de despliegue, software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 

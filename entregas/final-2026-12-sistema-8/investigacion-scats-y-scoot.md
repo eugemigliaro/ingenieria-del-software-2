@@ -362,6 +362,35 @@ Verificación del 8/12 para la pregunta 12 del [registro de decisiones](decision
 - **Proxy MQTT de Confluent.** Permite que clientes MQTT 3.1.1 publiquen directo en Kafka. Está marcado como obsoleto desde Confluent Platform 7.9 y se va a retirar, y Confluent recomienda usar un broker MQTT con conectores. [BF] Figura entre los componentes de la licencia comercial de Confluent. (resumen) [BG]
 - **Kafka en la materia.** La clase lo da como tecnología típica del procesamiento de flujos de eventos. [CL08-P, p. 54]
 
+### Base transaccional
+
+- **Patroni en varios centros de datos.** Para tolerar sola la caída de un sitio, la documentación pide un cluster de etcd, ZooKeeper o Consul de al menos tres nodos, uno por zona, y en cantidad impar. Pide además al menos dos nodos de PostgreSQL en centros de datos distintos y activar el modo sincrónico. (resumen) [BI]
+- **Solo dos sitios.** La misma página desaconseja estirar un cluster entre dos sitios: recomienda un cluster de reserva en el segundo, con relevo manual, porque el segundo sitio no puede saber el estado del primero. (resumen) [BI]
+- **Modo sincrónico.** Si no hay una réplica adecuada, el primario sigue aceptando escrituras, pero no garantiza que se repliquen. El modo estricto impide desactivar la replicación sincrónica: el primario bloquea todas las escrituras hasta que vuelve una réplica. Aun en modo estricto se pueden perder transacciones en un caso límite. (resumen) [BJ]
+- **CockroachDB.** El 18/11/2024, con la versión 24.3, Cockroach Labs retiró la edición Core y dejó una sola licencia, la «CockroachDB Software License». Es gratuita para individuos y para empresas de menos de 10 millones de dólares de ingresos anuales. El código queda disponible, pero no es *open source*. (resumen) [BK]
+- **YugabyteDB.** El repositorio combina dos licencias. La base se distribuye bajo Apache 2.0; los binarios con `-managed` en el nombre, que sirven para dar un servicio gestionado, van bajo Polyform Free Trial. (resumen) [BL]
+- **Árbitro de Galera.** `garbd` vota en el quórum y no guarda datos ni atiende clientes. Sí recibe el mismo tráfico de replicación que los nodos con datos, así que su conexión hay que protegerla igual. (resumen) [BM]
+- **En la materia.** Primario–secundario es el modelo más soportado, y los secundarios eligen un nuevo primario si el primero falla [JC05, p. 16]. Primario–primario sirve para escalar escrituras [JC05, p. 18], suele tener requisitos adicionales y su costo de sincronización crece con el cuadrado de los nodos [JC05, p. 19]. Ejecutar lógica dentro de la base es una práctica en desuso [JC05, p. 8].
+
+### Base de telemetría
+
+- **TimescaleDB.** Tiene dos ediciones. La Apache 2 es *open source*. La Community está bajo la licencia propia de la empresa (TSL), y es la que trae la compresión nativa y los agregados continuos. Usarla por cuenta propia es gratis; la licencia impide ofrecerla como servicio. (resumen) [BN]
+- **InfluxDB 3.** La edición Core tiene licencia MIT o Apache 2.0, pero es de un solo nodo. La alta disponibilidad, con varios nodos, está en la edición Enterprise, que es comercial. (resumen) [BO]
+- **Licencia de ClickHouse.** Es *open source* desde 2016, con licencia Apache 2.0. (resumen) [BR]
+- **Replicación de ClickHouse.** Por defecto, una inserción espera la confirmación de una sola réplica; si esa réplica desaparece antes de propagar los datos, se pierden. Una opción hace esperar a más réplicas. Los bloques repetidos se descartan por su identificador, sin importar a qué réplica llegue el reintento. La documentación dice que duplicar datos entre centros de datos es el propósito principal de la replicación. (resumen) [BP]
+- **Motor de tablas Kafka.** Entrega al menos una vez, así que puede haber repetidos. El consumo lo impulsa una vista materializada, que lee del tópico en segundo plano. La documentación advierte que las filas leídas se pueden perder si el servidor cae antes de escribirlas a disco, y recomienda forzar la escritura en la tabla de destino. (resumen) [BQ]
+- **ClickHouse Keeper.** Coordina la replicación y usa Raft. Con tres nodos sigue funcionando si cae uno. Se recomienda instalarlo en servidores dedicados, y poner cada nodo en un dominio de falla distinto: con solo dos dominios, ninguna ubicación garantiza el quórum. (resumen) [BS]
+- **En la materia.** Las bases de uso analítico guardan grandes volúmenes históricos, solo reciben agregados de filas y precalculan agregaciones [JC05, p. 10]. Las bases columnares guardan los datos por columna: aceleran las búsquedas y las proyecciones sobre pocas columnas, y dificultan las escrituras y las consultas de muchas columnas [JC05, p. 32].
+
+### Almacenamiento de objetos
+
+- **MinIO.** En 2025 quitó la consola de administración de la edición comunitaria; para recuperarla hay que pasar a la edición paga. (resumen) [BT] Después dejó de publicar binarios e imágenes, en diciembre de 2025 pasó a modo de mantenimiento y en 2026 el repositorio se archivó. Las fuentes no coinciden en la fecha del archivado. El código sigue bajo AGPL 3.0, sin parches de seguridad. (resumen) [BU]
+- **Ceph en dos sitios.** El modo extendido exige que los discos de datos estén en exactamente dos sitios. Describe dos monitores por sitio y uno de desempate en un tercero, que no guarda datos y al que los discos no se conectan; puede tener más latencia que la que hay entre los sitios. Si cae un sitio entero, el otro sigue atendiendo en modo degradado. Si se corta el enlace y los dos siguen en pie, el monitor de desempate elige el mejor conectado, y el otro deja de atender. Recomienda discos de estado sólido, porque la recuperación con discos mecánicos puede tardar mucho. (resumen) [BV]
+- **Bloqueo de objetos en Ceph.** La puerta de objetos implementa el bloqueo de objetos de S3: protege un objeto contra el borrado y la sobrescritura, con un modo que usuarios con permiso especial pueden levantar y otro que no. (resumen) [BW]
+- **API de S3 en Ceph.** La tabla de funciones marca como soportados el ciclo de vida de los *buckets*, las políticas de acceso, el versionado y las URL prefirmadas, y tiene una sección de cifrado del lado del servidor. (resumen) [BX]
+- **Garage.** Está diseñado para nodos en lugares físicos distintos. Su documentación dice que no soporta versionado, y que las operaciones de ciclo de vida dependen de él. Varios resultados son de 2021 y 2022. (resumen) [BY]
+- **SeaweedFS.** Tiene licencia Apache 2.0 y replicación asincrónica entre clusters, en uno o dos sentidos. Listados de terceros le atribuyen bloqueo de objetos y reglas de ciclo de vida; no se encontró una página oficial que lo confirme. Tiene una edición paga cuyo alcance no se pudo precisar. (resumen) [BZ]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -444,5 +473,23 @@ Consultadas el 8/12/2026:
 - **[BF]** Confluent, «MQTT Proxy for Confluent Platform», documentación de la versión 8.3: <https://docs.confluent.io/platform/8.3/kafka-mqtt/intro.html>
 - **[BG]** Confluent, «Manage Confluent Platform Licenses»: <https://docs.confluent.io/platform/current/installation/license.html> (se usó el resumen de búsqueda)
 - **[BH]** Apache Kafka, documentación de KRaft y de consumidores: <https://kafka.apache.org/44/operations/kraft/> (se usó el resumen de búsqueda)
+- **[BI]** Patroni, «HA multi datacenter», documentación de la versión 4.1.5: <https://patroni.readthedocs.io/en/latest/ha_multi_dc.html> (se usó el resumen de búsqueda)
+- **[BJ]** Patroni, «Replication modes», documentación de la versión 4.1.5: <https://patroni.readthedocs.io/en/latest/replication_modes.html> (se usó el resumen de búsqueda)
+- **[BK]** Cockroach Labs, anuncio del cambio de licencia: <https://www.cockroachlabs.com/blog/enterprise-license-announcement/> (se usó el resumen de búsqueda)
+- **[BL]** YugabyteDB, «Legal information»: <https://docs.yugabyte.com/stable/legal/> (se usó el resumen de búsqueda)
+- **[BM]** MariaDB, «Galera Arbitrator Daemon (garbd)»: <https://mariadb.com/docs/galera-cluster/galera-management/configuration/galera-arbitrator-daemon-garbd> (se usó el resumen de búsqueda)
+- **[BN]** Tiger Data, «TimescaleDB editions»: <https://www.tigerdata.com/docs/about/latest/timescaledb-editions> (se usó el resumen de búsqueda)
+- **[BO]** InfluxData, «Which InfluxDB 3 should I use?»: <https://docs.influxdata.com/influxdb3/which-influxdb-3/> (se usó el resumen de búsqueda)
+- **[BP]** ClickHouse, documentación de los motores de tablas replicadas: <https://clickhouse.com/docs/engines/table-engines/mergetree-family/replication> (se usó el resumen de búsqueda)
+- **[BQ]** ClickHouse, documentación del motor de tablas Kafka: <https://clickhouse.com/docs/engines/table-engines/integrations/kafka> (se usó el resumen de búsqueda)
+- **[BR]** ClickHouse, «What a difference 10 years of open source makes»: <https://clickhouse.com/blog/what-a-difference-10-years-of-open-source-makes> (se usó el resumen de búsqueda)
+- **[BS]** ClickHouse, guía de ClickHouse Keeper: <https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper> (se usó el resumen de búsqueda)
+- **[BT]** Blocks and Files, «MinIO users complain after admin UI removed from Community Edition», 19/6/2025: <https://blocksandfiles.com/2025/06/19/minio-removes-management-features-from-basic-community-edition-object-storage-code/> (se usó el resumen de búsqueda)
+- **[BU]** TT Lab Blog, «How MinIO Community Edition Ended», 17/7/2026: <https://ttlab.hopto.org/blog/2026-07-17-minio-archived-garage-seaweedfs-ceph-rgw?lang=en> (se usó el resumen de búsqueda; es un blog, hay que confirmarlo en el repositorio de MinIO)
+- **[BV]** Ceph, «Stretch Clusters», documentación: <https://docs.ceph.com/en/latest/rados/operations/stretch-mode/> (se usó el resumen de búsqueda)
+- **[BW]** Ceph, «Ceph Object Storage Deep Dive Series Part 3: Version and Object Lock»: <https://ceph.io/en/news/blog/2025/rgw-deep-dive-3/> (se usó el resumen de búsqueda)
+- **[BX]** Ceph, «Ceph Object Gateway S3 API», documentación: <https://docs.ceph.com/en/latest/radosgw/s3/> (se usó el resumen de búsqueda)
+- **[BY]** Garage, «S3 compatibility status»: <https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/> (se usó el resumen de búsqueda)
+- **[BZ]** SeaweedFS, README del repositorio: <https://github.com/seaweedfs/seaweedfs> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
