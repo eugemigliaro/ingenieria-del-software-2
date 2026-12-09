@@ -111,7 +111,7 @@ Si el grupo quiere dejarlo escrito, se puede sumar un escenario en mantenibilida
 
 ### Cambios propuestos al árbol
 
-Surgen de la discusión del 7/12. No están aplicados al [árbol de utilidad](arbol-de-utilidad.md): el grupo tiene que aprobarlos.
+Surgen de la discusión del 7/12 y de las decisiones 6 a 11. Andrés los aplicó al [árbol de utilidad](arbol-de-utilidad.md) el 9/12. Los escenarios nuevos son TOL-7 (se cae el centro entero), TOL-8 (corte de fibra), SEG-9 (tiempo máximo de prioridad), SEG-10 (falsificación de la señal satelital), INT-5 (otra jurisdicción) y DIS-4 (autoridad certificante). Sus pares (I, D) son una propuesta y hay que validarlos con el resto del árbol.
 
 | Escenario | Cambio propuesto |
 |---|---|
@@ -1262,8 +1262,8 @@ Seis puntos críticos, organizados por componente. Cubren los cinco escenarios (
 
 | # | Punto crítico | Escenario (A, A) | Otros escenarios que cubre | UML | Se apoya en |
 |---|---|---|---|---|---|
-| 1 | La esquina autónoma | TOL-1 | TOL-2, TOL-3, TOL-4, TOL-6, SEG-1, SEG-2, CON-2, CON-3, CON-4 | Diagrama de estados de los modos de la aplicación de control | Decisiones 5, 9 y 10; 12.5 |
-| 2 | La prioridad de emergencia, por el centro y por la esquina | PER-2 | PER-1, SEG-3, SEG-4, SEG-7, DIS-3 | Una secuencia por cada camino | Decisión 8; 12.2, 12.3a, 12.4, 12.9 |
+| 1 | La esquina autónoma | TOL-1 | TOL-2, TOL-3, TOL-4, TOL-6, TOL-8, SEG-1, SEG-2, SEG-10, CON-2, CON-3, CON-4 | Diagrama de estados de los modos de la aplicación de control | Decisiones 5, 9 y 10; 12.5 |
+| 2 | La prioridad de emergencia, por el centro y por la esquina | PER-2 | PER-1, TOL-7, SEG-3, SEG-4, SEG-7, SEG-9, DIS-3, DIS-4, INT-5 | Una secuencia por cada camino | Decisión 8; 12.2, 12.3a, 12.4, 12.9 |
 | 3 | Identidad y compromiso de los equipos de campo | SEG-5 | SEG-6 | Secuencia de enrolamiento, y secuencia de compromiso y revocación | Decisiones 6 y 11; 12.1, 12.5, 12.8 |
 | 4 | Validación cruzada de las fuentes | SEG-8 | TOL-5, INT-2 | Topología de la validación cruzada | Decisión 7; 12.2, 12.6 |
 | 5 | Convivencia con los controladores viejos | INT-4 | INT-1 | Componentes del adaptador, y secuencia de una onda verde que cruza de una zona vieja a una nueva | Decisiones 1, 5, 6 y 7; 12.10 |
@@ -1300,7 +1300,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 - **Camino por el centro (PER-2):** despacho → interfaz versionada (INT-3) → servicio de prioridad, con las esquinas en memoria y sin consultar la base en caliente (12.3a) → esquinas del recorrido, calculadas con PostGIS → órdenes por el *exchange* de RabbitMQ, sin pasar por el bus (12.2) → onda verde en menos de 5 s.
 - **Camino por la esquina (PER-1):** vehículo C-V2X → unidad de vía C-V2X (12.9), que reenvía por UDP sin verificar → adaptador → bus del gabinete → la aplicación verifica la firma, la hora y la posición (SEG-4) y decide en menos de 2 s. La respuesta vuelve por *Immediate Forward* y la firma la unidad de vía ([decisión 8](#unidad-de-vía-y-controlador)).
-- **Reglas:** la transición corta el «camine», pero no el despeje peatonal, el amarillo ni el todo rojo (SEG-3); gana el primer pedido válido, y el segundo pasa apenas termina el despeje del primero (SEG-7); un mismo vehículo no sostiene la prioridad más de un tiempo máximo, un escenario que la decisión 8 propone sumar al árbol.
+- **Reglas:** la transición corta el «camine», pero no el despeje peatonal, el amarillo ni el todo rojo (SEG-3); gana el primer pedido válido, y el segundo pasa apenas termina el despeje del primero (SEG-7); un mismo vehículo no sostiene la prioridad más de un tiempo máximo (SEG-9).
 - **Disponibilidad (DIS-3):** el servicio corre en los dos sitios, la central de despacho conoce las dos direcciones y la esquina descarta los pedidos repetidos por su identificador (12.4).
 
 **3. Identidad y compromiso de los equipos de campo.**

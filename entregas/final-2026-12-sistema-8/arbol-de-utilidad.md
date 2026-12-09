@@ -50,9 +50,11 @@ graph LR
   P --> P2[Control adaptativo]
   D --> D1[Servicio central de optimización]
   D --> D2[Recepción de recorridos de emergencia]
+  D --> D3[Autoridad certificante de los vehículos]
   I --> I1[Sensores de distintos fabricantes]
   I --> I2[Sistemas externos]
   I --> I3[Controladores existentes]
+  I --> I4[Vehículos de otras jurisdicciones]
   C --> C1[Controladores de campo]
   C --> C2[Datos de campo]
   M --> M1[Algoritmo de optimización]
@@ -68,37 +70,41 @@ graph LR
 |---|---|---|---|
 | Operación sin accidentes | SEG-1 | El centro envía, por un error o por un ataque, un plan que pone en verde dos movimientos que se cruzan. El controlador lo rechaza antes de aplicarlo, sigue con el plan vigente y avisa al centro. Cero verdes en conflicto | (A, M) |
 | Operación sin accidentes | SEG-2 | Falla el software del propio controlador y quedan encendidos dos verdes en conflicto. Un monitor de conflictos independiente pasa la esquina a amarillo intermitente en menos de 0,5 s | (A, B) |
-| Operación sin accidentes | SEG-3 | Toda transición, incluida la de una prioridad de emergencia, respeta el verde mínimo peatonal, el amarillo y el todo rojo configurados en la esquina. Cumple el 100 % de las transiciones | (A, B) |
-| Operación sin accidentes | SEG-7 | Dos vehículos de emergencia piden paso a la misma esquina por accesos que se cruzan. La esquina resuelve con una regla de desempate fija y configurada de antemano: nunca da los dos verdes, y el segundo vehículo pasa apenas termina el despeje del primero | (A, M) |
-| Protección ante ataques | SEG-4 | Un equipo no autorizado, conectado en un gabinete de la vía pública, envía un pedido de prioridad. La esquina lo rechaza por firma inválida y el centro recibe la alerta en menos de 1 min | (A, B) |
-| Protección ante ataques | SEG-5 | Se compromete un gabinete. El atacante no alcanza otras esquinas ni el centro, y la credencial de ese equipo se revoca en menos de 15 min | (A, A) |
-| Protección ante ataques | SEG-6 | Una persona sin permiso de configuración, por ejemplo un operador que solo monitorea, intenta cambiar los tiempos de una esquina o forzar un corredor. El sistema se lo deniega y registra el intento con su usuario, fecha y hora | (A, B) |
+| Operación sin accidentes | SEG-3 | Toda transición, incluida la de una prioridad de emergencia, puede cortar el «camine», pero nunca acorta el despeje peatonal, el amarillo ni el todo rojo configurados en la esquina. Cumple el 100 % de las transiciones | (A, B) |
+| Operación sin accidentes | SEG-7 | Dos vehículos de emergencia piden paso a la misma esquina por accesos que se cruzan. La esquina resuelve con una regla de desempate fija: ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos van en un nivel inferior y siempre ceden. Nunca da los dos verdes, y el segundo vehículo pasa apenas termina el despeje del primero | (A, M) |
+| Protección ante ataques | SEG-4 | Alguien transmite por radio un pedido de prioridad desde un equipo no autorizado, o graba un pedido válido y lo repite después. La esquina lo rechaza por firma inválida, por hora vencida o por una posición que no corresponde a sus accesos, y el centro recibe la alerta en menos de 1 min | (A, M) |
+| Protección ante ataques | SEG-5 | Se compromete un gabinete. El atacante no alcanza otras esquinas ni el centro, obtiene a lo sumo los minutos de video del búfer, y la credencial de ese equipo se revoca en menos de 15 min | (A, A) |
+| Protección ante ataques | SEG-6 | Una persona sin permiso, por ejemplo un operador que solo monitorea, intenta cambiar los tiempos de una esquina, forzar un corredor, ver un clip preservado o pedir el clip de una cámara. El sistema se lo deniega y registra el intento con su usuario, fecha y hora; todo acceso permitido al video también queda registrado | (A, B) |
 | Protección ante ataques | SEG-8 | Un tercero inyecta reportes de navegación falsos que simulan una congestión. El optimizador los contrasta con las cámaras y los bucles de la zona, los descarta si no coinciden y no cambia los tiempos | (A, A) |
+| Protección ante ataques | SEG-9 | Un vehículo, por ejemplo con un equipo robado, sigue pidiendo paso en la misma esquina. Ningún vehículo sostiene la prioridad en una esquina más de un tiempo máximo configurado; después, la esquina vuelve a su plan | (M, B) |
+| Protección ante ataques | SEG-10 | Alguien falsifica la señal satelital en una zona. Cada esquina detecta el salto de hora o la diferencia con la hora del centro, pasa a su reloj local y avisa al centro | (M, M) |
 
 **Conocimiento general:** el monitor de conflictos de SEG-2 es un dispositivo de hardware habitual en los controladores de semáforos, que actúa con independencia del software. Por eso SEG-2 tiene dificultad baja: se especifica y se compra, no se desarrolla. Los escenarios de operación sin accidentes no dependen de los de protección ante ataques: aunque un atacante tome el centro, la esquina no da verdes en conflicto.
 
-**Inferencia:** el ajuste de los tiempos es automático, así que nadie publica planes a mano. Por eso SEG-6 protege lo que sí hacen las personas: configurar cada esquina y forzar corredores en casos puntuales. SEG-8 cubre el ataque que sale de esa automatización: engañar a los sensores en vez de entrar al sistema.
+**Inferencia:** el ajuste de los tiempos es automático, así que nadie publica planes a mano. Por eso SEG-6 protege lo que sí hacen las personas: configurar cada esquina, forzar corredores en casos puntuales y ver video. SEG-8 cubre el ataque que sale de esa automatización: engañar a los sensores en vez de entrar al sistema.
 
 ### 2. Tolerancia a fallos
 
 | Característica | Id | Escenario | (I, D) |
 |---|---|---|---|
 | Pérdida de conexión con el centro | TOL-1 | Se corta el enlace de una esquina. Dentro del ciclo en curso pasa a ajustarse sola con sus bucles, sin pasar por amarillo intermitente ni cortar una fase | (A, A) |
-| Pérdida de conexión con el centro | TOL-2 | Se cae el centro entero. Todas las esquinas siguen operando y las ondas verdes de las avenidas se mantienen con relojes locales sincronizados, con un desfasaje de menos de 1 s entre esquinas vecinas, durante al menos 24 h sin el centro | (A, M) |
+| Pérdida de conexión con el centro | TOL-2 | Se cae el centro entero. Todas las esquinas siguen operando y las ondas verdes de las avenidas se mantienen sin límite de tiempo, con la hora satelital. Si además falta la señal satelital, el reloj local sostiene un desfasaje de menos de 1 s entre esquinas vecinas durante al menos 24 h | (A, M) |
 | Pérdida de conexión con el centro | TOL-3 | Vuelve el enlace. La esquina retoma el plan central con una transición gradual de no más de 3 ciclos, sin saltos bruscos en los tiempos de verde | (M, M) |
-| Fallas de sensores | TOL-4 | Falla un bucle o una cámara. La esquina lo detecta en menos de 5 min y usa para ese acceso un plan horario fijo; el centro sigue optimizando con las demás fuentes | (M, M) |
+| Pérdida de conexión con el centro | TOL-7 | Se cae el centro entero. Un vehículo de emergencia en servicio obtiene paso en cada esquina de su camino, con la cola despejada al llegar | (A, M) |
+| Pérdida de conexión con el centro | TOL-8 | Se corta la fibra de un tramo. Sus esquinas pasan al enlace celular, y el centro no deja de ver su estado por más de 1 min | (M, M) |
+| Fallas de sensores | TOL-4 | Falla un bucle o una cámara. La esquina lo detecta en menos de 5 min, también porque las dos fuentes dejan de coincidir, y el acceso sigue con la otra fuente; el plan horario fijo queda para cuando no queda ninguna. El centro sigue optimizando con las demás fuentes | (M, M) |
 | Aislamiento entre componentes centrales | TOL-5 | El proveedor de reportes de navegación deja de responder o el módulo que los ingiere se satura. La optimización sigue con cámaras y bucles, y la prioridad de emergencia no se ve afectada | (A, M) |
-| Corte de energía | TOL-6 | Se corta el suministro eléctrico de una zona. Cada esquina sigue operando con batería durante al menos 2 h. Si la batería se agota, la esquina se apaga de forma ordenada; cuando vuelve la energía, arranca sola con una secuencia segura y retoma su plan sin que vaya una cuadrilla | (A, M) |
+| Corte de energía | TOL-6 | Se corta el suministro eléctrico de una zona. Cada esquina sigue operando con batería: de 4 a 6 h las críticas y 2 h el resto. Si la batería se agota, la esquina se apaga de forma ordenada; cuando vuelve la energía, arranca sola con una secuencia segura, la completa antes de atender un pedido de prioridad y retoma su plan sin que vaya una cuadrilla | (A, M) |
 
-**Conocimiento general:** un oscilador de cuarzo común deriva del orden de 1 a 2 s por día. Por eso TOL-2 obliga a que cada esquina tenga una fuente de hora que no dependa del centro, por ejemplo un receptor GPS. Las 24 h de TOL-2 y las 2 h de TOL-6 son supuestos a validar.
+**Conocimiento general:** un oscilador de cuarzo común deriva del orden de 1 a 2 s por día. Por eso TOL-2 obliga a que cada esquina tenga una fuente de hora que no dependa del centro: la [decisión 9](decisiones.md#decisión-9-hora-y-energía) eligió un receptor satelital, con un reloj compensado en temperatura de respaldo. Las 24 h de TOL-2 y las autonomías de TOL-6 son supuestos a validar.
 
 ### 3. Performance
 
 | Característica | Id | Escenario | (I, D) |
 |---|---|---|---|
-| Prioridad de emergencia | PER-1 | Un vehículo de emergencia en servicio pide paso a una esquina. La esquina inicia la transición segura en menos de 2 s desde que recibe el pedido | (A, M) |
+| Prioridad de emergencia | PER-1 | Un vehículo de emergencia en servicio pide paso a una esquina. La esquina lo detecta a unos 580 m en una avenida ancha e inicia la transición segura en menos de 2 s desde que recibe el pedido, de modo que el vehículo encuentra la cola despejada al llegar | (A, M) |
 | Prioridad de emergencia | PER-2 | La central de despacho informa el recorrido de una ambulancia. El centro programa la onda verde de las esquinas de ese recorrido en menos de 5 s | (A, A) |
-| Control adaptativo | PER-3 | Se detecta una congestión en una zona. El nuevo plan se calcula en menos de 30 s y rige desde el ciclo siguiente | (M, M) |
+| Control adaptativo | PER-3 | Se detecta una congestión en una zona. El centro calcula la corrección en menos de 30 s y empieza a corregir el reparto y el desfase desde el ciclo siguiente, con ajustes de pocos segundos por ciclo, sin saltos bruscos | (M, M) |
 | Control adaptativo | PER-4 | Un conteo de bucle está disponible para el optimizador en menos de 2 s desde que se mide, en el percentil 99 | (M, B) |
 
 ### 4. Disponibilidad
@@ -106,8 +112,9 @@ graph LR
 | Característica | Id | Escenario | (I, D) |
 |---|---|---|---|
 | Servicio central de optimización | DIS-1 | El servicio central de optimización cumple un SLO de 99,9 % mensual, unos 43 min de caída por mes | (A, M) |
-| Servicio central de optimización | DIS-2 | Se cae un nodo central. Otro toma la optimización en menos de 5 min, sin perder los planes vigentes; las esquinas no se enteran | (M, M) |
+| Servicio central de optimización | DIS-2 | Se cae un sitio entero, por ejemplo por un incendio o porque su grupo electrógeno no arranca durante un corte de luz. El otro sitio toma el control en menos de 5 min, sin perder los planes vigentes, y el testigo impide que manden los dos a la vez | (M, M) |
 | Recepción de recorridos de emergencia | DIS-3 | La recepción de recorridos desde la central de despacho de emergencias cumple un SLO de 99,95 % mensual | (A, M) |
+| Autoridad certificante de los vehículos | DIS-4 | La autoridad certificante queda fuera de servicio durante varias horas. Ningún vehículo pierde la prioridad, porque los certificados duran un día y se renuevan con anticipación | (A, B) |
 
 **Trade-off:** la tolerancia a fallos de las esquinas permite pedirle al centro una disponibilidad moderada, y así bajar su costo. La concesión está en el umbral de DIS-1, 99,9 % en lugar de 99,99 %, y no en su importancia: sin el centro no hay descongestión, que es el objetivo del sistema. Es la tensión entre disponibilidad y costo que plantea la clase. [CL07-P, p. 28]
 
@@ -119,6 +126,7 @@ graph LR
 | Sistemas externos | INT-2 | El proveedor de reportes de navegación cambia su formato o se lo reemplaza por otro. Solo cambia su adaptador | (M, M) |
 | Sistemas externos | INT-3 | La central de despacho de emergencias envía recorridos por una interfaz documentada y versionada | (A, M) |
 | Controladores existentes | INT-4 | Durante la renovación conviven zonas con controladores viejos y nuevos. El centro opera ambas, y una onda verde cruza de una zona a otra sin cortes | (A, A) |
+| Vehículos de otras jurisdicciones | INT-5 | Un vehículo de emergencia de otra jurisdicción, con un equipo que cumple el estándar (C-V2X y el perfil estadounidense) y un certificado de una autoridad reconocida, obtiene paso sin cambios en las esquinas | (M, M) |
 
 ### 6. Confiabilidad
 
@@ -133,8 +141,8 @@ graph LR
 
 | Característica | Id | Escenario | (I, D) |
 |---|---|---|---|
-| Algoritmo de optimización | MAN-1 | Se cambia el algoritmo de optimización. Se despliega sin tocar la ingesta ni los controladores, en menos de 1 semana entre su aprobación y su puesta en producción | (M, M) |
-| Reglas de prioridad | MAN-2 | Se suma un nuevo tipo de vehículo con prioridad, por ejemplo los colectivos del Metrobus. Es un cambio de configuración y reglas de no más de 2 semanas-persona | (M, B) |
+| Algoritmo de optimización | MAN-1 | Se cambia el algoritmo de optimización. Antes de su aprobación pasa por el simulador con datos grabados y por el modo sombra. Se despliega sin tocar la ingesta ni los controladores, en menos de 1 semana entre su aprobación y su puesta en producción; se activa zona por zona, y si las métricas empeoran se vuelve atrás sin desplegar nada | (M, M) |
+| Reglas de prioridad | MAN-2 | Se suma un nuevo tipo de vehículo con prioridad, por ejemplo los colectivos del Metrobus. Es configurar un rol y su nivel, sin equipos ni mensajes nuevos en la esquina, en no más de 2 semanas-persona | (M, B) |
 | Software de los controladores | MAN-3 | Se detecta un error en el software de los controladores. La corrección llega a todas las esquinas en menos de 2 semanas desde el reporte, por tandas y sin visitar los gabinetes | (A, M) |
 
 ## Escenarios a analizar primero
@@ -162,5 +170,5 @@ El grupo descartó como atributos la escalabilidad, la testeabilidad, la gestion
 - Validar con el grupo los umbrales numéricos.
 - Respaldar con una fuente pública los datos de CABA de la sección «Ciudad de referencia». La cantidad de cruces semaforizados quedó respaldada el 9/12 con el *dataset* oficial, unos 4.000 ([FI] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba)). Faltan los servicios de emergencia, las compras por licitación, los cortes de energía y los carriles exclusivos.
 - ~~Decidir si TOL-2, que exige una fuente de hora propia en cada esquina, se trata como punto crítico propio.~~ Resuelto el 9/12: va dentro del punto crítico 1, la esquina autónoma ([decisión 13](decisiones.md#decisión-13-puntos-críticos)).
-- ~~Definir la regla de desempate de SEG-7.~~ Resuelto en la [decisión 8](decisiones.md#decisión-8-prioridad-de-emergencias): ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos ceden. Falta que el grupo apruebe pasarla al árbol ([cambios propuestos](decisiones.md#cambios-propuestos-al-árbol)).
-- ~~Validar la autonomía de batería de TOL-6 y si es la misma para todas las esquinas.~~ Resuelto en la [decisión 9](decisiones.md#decisión-9-hora-y-energía): de 4 a 6 h en las esquinas críticas y 2 h en el resto. Falta que el grupo apruebe pasarla al árbol ([cambios propuestos](decisiones.md#cambios-propuestos-al-árbol)).
+- ~~Definir la regla de desempate de SEG-7.~~ Resuelto en la [decisión 8](decisiones.md#decisión-8-prioridad-de-emergencias): ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos ceden. Se aplicó al árbol el 9/12 ([cambios al árbol](decisiones.md#cambios-propuestos-al-árbol)).
+- ~~Validar la autonomía de batería de TOL-6 y si es la misma para todas las esquinas.~~ Resuelto en la [decisión 9](decisiones.md#decisión-9-hora-y-energía): de 4 a 6 h en las esquinas críticas y 2 h en el resto. Se aplicó al árbol el 9/12 ([cambios al árbol](decisiones.md#cambios-propuestos-al-árbol)).
