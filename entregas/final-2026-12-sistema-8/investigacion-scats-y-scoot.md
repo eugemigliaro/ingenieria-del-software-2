@@ -391,6 +391,18 @@ Verificación del 8/12 para la pregunta 12 del [registro de decisiones](decision
 - **Garage.** Está diseñado para nodos en lugares físicos distintos. Su documentación dice que no soporta versionado, y que las operaciones de ciclo de vida dependen de él. Varios resultados son de 2021 y 2022. (resumen) [BY]
 - **SeaweedFS.** Tiene licencia Apache 2.0 y replicación asincrónica entre clusters, en uno o dos sentidos. Listados de terceros le atribuyen bloqueo de objetos y reglas de ciclo de vida; no se encontró una página oficial que lo confirme. Tiene una edición paga cuyo alcance no se pudo precisar. (resumen) [BZ]
 
+### Plataforma de despliegue
+
+Verificación del 9/12, toda por resumen de búsqueda.
+
+- **RKE2.** Es una distribución de Kubernetes conforme, de Rancher (SUSE). Su guía de endurecimiento dice que está pensada para estar endurecida por defecto y pasar la mayoría de los controles del estándar CIS sin cambios; algunos, como los permisos del directorio de datos de etcd, requieren pasos manuales. Un perfil de configuración activa el modo endurecido. etcd corre como un *pod* estático con su propio usuario. (resumen) [CA]
+- **Licencia de RKE2.** Los índices de paquetes de Go y de proyectos de GitHub la dan como Apache 2.0. No se leyó el archivo de licencia del repositorio. (resumen) [CF]
+- **Nomad.** El 10/8/2023 HashiCorp anunció que sus productos, Nomad incluido, pasaban de la licencia MPL 2.0 a la Business Source License 1.1, que es de código disponible y no *open source*. El archivo de licencia de Nomad la aplica desde la versión 1.7.0. (resumen) [CB]
+- **Varios servidores de PostgreSQL en una conexión.** El cliente de PostgreSQL (libpq) prueba en orden las direcciones de una lista hasta que una responde. Con `target_session_attrs=read-write`, descarta las que no aceptan escrituras, así que solo se conecta al primario. Una discusión de 2026 en la lista de desarrollo señala que, si un mismo nombre resuelve a varias direcciones, hoy no las prueba todas: conviene listar un nombre por servidor. (resumen) [CC]
+- **etcd entre sitios.** Red Hat recomienda que el sitio árbitro de un plano de control repartido esté a menos de 10 ms de ida y vuelta, discos dedicados de baja latencia para etcd y no compartirlos con otras cargas pesadas. Tres miembros son el mínimo para alta disponibilidad, y cada miembro más suma latencia a las escrituras. (resumen) [CD]
+- **Argo CD.** El proyecto Argo se graduó en la CNCF el 6/12/2022. Argo CD despliega aplicaciones en Kubernetes con el enfoque GitOps: el repositorio Git es la fuente única de verdad, y escala a cientos de clusters. La licencia no apareció en lo consultado. (resumen) [CE]
+- **En la materia.** Los patrones de infraestructura de microservicios van de la máquina física a la virtual, el contenedor y *serverless* [JC06, p. 39]. Kubernetes simplifica la gestión de los contenedores: administra los recursos como si fueran una sola máquina, decide dónde ejecuta cada contenedor y asegura que corra siempre la cantidad deseada de instancias [JC06, p. 43].
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -491,5 +503,14 @@ Consultadas el 8/12/2026:
 - **[BX]** Ceph, «Ceph Object Gateway S3 API», documentación: <https://docs.ceph.com/en/latest/radosgw/s3/> (se usó el resumen de búsqueda)
 - **[BY]** Garage, «S3 compatibility status»: <https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/> (se usó el resumen de búsqueda)
 - **[BZ]** SeaweedFS, README del repositorio: <https://github.com/seaweedfs/seaweedfs> (se usó el resumen de búsqueda)
+
+Consultadas el 9/12/2026:
+
+- **[CA]** RKE2, «CIS Hardening Guide»: <https://docs.rke2.io/security/hardening_guide> (se usó el resumen de búsqueda)
+- **[CB]** HashiCorp, archivo `LICENSE` de Nomad 1.7.5: <https://raw.githubusercontent.com/hashicorp/nomad/v1.7.5/LICENSE>, y «HashiCorp Licensing FAQ»: <https://hashicorp.com/license-faq> (se usó el resumen de búsqueda)
+- **[CC]** PostgreSQL, «Connection Strings», sección de varios servidores, documentación de libpq: <https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-MULTIPLE-HOSTS> (se usó el resumen de búsqueda, que citaba fuentes secundarias y la lista pgsql-hackers)
+- **[CD]** Red Hat, «Recommended etcd practices», documentación de OpenShift Container Platform 4.20: <https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/html/etcd/etcd-practices> (se usó el resumen de búsqueda)
+- **[CE]** CNCF, «The Cloud Native Computing Foundation announces Argo has graduated», 6/12/2022: <https://cncf.io/announcements/2022/12/06/the-cloud-native-computing-foundation-announces-argo-has-graduated> (se usó el resumen de búsqueda)
+- **[CF]** Rancher, repositorio `rke2`: <https://github.com/rancher/rke2> (se usó el resumen de búsqueda; la licencia sale de índices de terceros)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

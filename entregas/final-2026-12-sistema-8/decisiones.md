@@ -1,6 +1,6 @@
 # Sistema 8: registro de decisiones
 
-Estado al 8/12/2026. Registra qué cerró el grupo, qué quedó abierto y qué preguntas faltan, para retomar la discusión. Complementa el [árbol de utilidad](arbol-de-utilidad.md) y la [investigación sobre SCATS y SCOOT](investigacion-scats-y-scoot.md).
+Estado al 9/12/2026. Registra qué cerró el grupo, qué quedó abierto y qué preguntas faltan, para retomar la discusión. Complementa el [árbol de utilidad](arbol-de-utilidad.md) y la [investigación sobre SCATS y SCOOT](investigacion-scats-y-scoot.md).
 
 La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; el mes está sin confirmar. [FINAL-2026-12-1, p. 1]
 
@@ -24,6 +24,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.3a | Base de datos transaccional | PostgreSQL, con un primario en un sitio y una réplica sincrónica en el otro. Patroni cambia de primario solo, y etcd desempata con un miembro por sitio y un tercero en el lugar del testigo | No hace falta escalar escrituras, y primario–secundario es el modelo más soportado [JC05, p. 16]. El tercer voto no guarda datos del sistema, como pide la decisión 11. La réplica sincrónica cumple el «sin perder los planes vigentes» de DIS-2 | [12.3a](#123a-base-de-datos-transaccional); falta que el grupo la confirme |
 | 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde Kafka. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque Kafka conserva días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
 | 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
+| 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan Kafka y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -379,7 +380,7 @@ Un **sitio** es el edificio donde están instalados los servidores del centro: e
 
 1. **Proveedores concretos.** Elegir los dos centros de datos y confirmar que cada uno esté en la zona de una distribuidora distinta; el límite entre Edenor y Edesur no es una línea recta [AT].
 2. **Ubicación del testigo** y su respaldo de energía.
-3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Queda para la pregunta 12.
+3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Resuelto en la pregunta 12: el testigo aloja un nodo de RabbitMQ (12.1), un controlador de Kafka (12.2), un miembro de etcd (12.3a), un ClickHouse Keeper (12.3b) y un monitor de Ceph (12.3c). Kubernetes no tiene nada en el testigo (12.4).
 
 ## Decisión 12: tecnologías
 
@@ -392,7 +393,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.3a | Base de datos transaccional: planes, configuración, usuarios y auditoría | Cerrada: PostgreSQL, con Patroni y etcd |
 | 12.3b | Base de telemetría: historial de conteos y eventos | Cerrada: ClickHouse, con el dato crudo y sin agregados |
 | 12.3c | Almacenamiento de clips de video | Cerrada: Ceph, con su puerta S3 |
-| 12.4 | Plataforma de despliegue del centro | Abierta |
+| 12.4 | Plataforma de despliegue del centro | Cerrada: Kubernetes (RKE2), un cluster por sitio, con los sistemas con estado afuera |
 | 12.5 | Software y hardware de la esquina | Abierta |
 | 12.6 | Lenguajes y frameworks del centro | Abierta |
 | 12.7 | Video a pedido | Abierta |
@@ -488,7 +489,7 @@ El grupo suma un segundo sistema de mensajería, con su consenso propio, para un
 1. **Confirmación del grupo.**
 2. **Configuración de réplicas.** Verificar en la documentación de Kafka los parámetros de réplicas en sincronía y de elección de líder que respaldan la fila «Dos sitios».
 3. **Tópicos.** Definir la lista, las claves y la retención de cada uno, junto con el formato de mensajes de la decisión 6.
-4. **Puente y publicador.** Son servicios propios y sin estado; hay que definir cómo se replican en los dos sitios, en la 12.4.
+4. **Puente y publicador.** Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro): corren en los dos sitios; el puente, con un solo lector activo de la cola de ingesta, y el publicador, en un grupo de consumidores de Kafka.
 
 ### 12.3a Base de datos transaccional
 
@@ -529,13 +530,13 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 |---|---|---|
 | Ventana sin réplica | Mientras un sitio está caído, lo que se confirma queda en un solo sitio. Si ese sitio también falla antes de que vuelva el otro, se pierde | Es una segunda falla. Se respalda con copias y archivo continuo del registro de transacciones en el almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips), y una alarma avisa que la base opera sin réplica |
 | Corte al cambiar de primario | Durante el relevo, que tarda decenas de segundos (**conocimiento general, sin verificar**), nadie puede escribir | Está lejos de los 5 min de DIS-2. Los servicios reintentan, y lo urgente no depende de la base (ver «Consecuencias») |
-| Tercer sistema de consenso | etcd se suma al consenso de RabbitMQ y al de Kafka. Son tres mecanismos para operar y monitorear | La 12.4 evalúa si la plataforma de despliegue ya trae un etcd que se pueda compartir |
+| Tercer sistema de consenso | etcd se suma al consenso de RabbitMQ y al de Kafka. Son tres mecanismos para operar y monitorear | La [12.4](#124-plataforma-de-despliegue-del-centro) descartó compartir el etcd de Kubernetes: con un cluster por sitio, no cruza sitios. Todos los mecanismos siguen el mismo esquema y se instalan con Ansible desde el mismo repositorio |
 
 #### Consecuencias
 
 - **La prioridad de emergencia no consulta la base en caliente.** El servicio de prioridad mantiene en memoria las esquinas y sus ubicaciones, y las refresca cuando cambian. Así los 5 s de PER-2 no dependen de un relevo de la base. Además, la esquina resuelve sola el pedido por radio (decisión 8). **Inferencia.**
 - **El optimizador tampoco.** Lee los planes al arrancar y recibe los cambios como eventos. Un relevo de la base frena los cambios de planes, no la optimización. **Inferencia.**
-- **Encontrar al primario.** Después de un relevo, los servicios tienen que conectarse al primario nuevo. Hace falta un punto de entrada que lo siga. Se define en la 12.4.
+- **Encontrar al primario.** Después de un relevo, los servicios tienen que conectarse al primario nuevo. La [12.4](#124-plataforma-de-despliegue-del-centro) lo resuelve con la lista de nodos del cliente de PostgreSQL y la opción `target_session_attrs=read-write`.
 - **Lecturas en la réplica.** Las consultas pesadas de la consola pueden ir a la réplica, que atiende lecturas en forma independiente [JC05, p. 16].
 - **Latencia.** Cada confirmación espera a la réplica del otro sitio. Dentro de la ciudad es del orden de un milisegundo (decisión 11), y el volumen de escrituras es bajo.
 - **Cifrado.** La replicación viaja por el túnel cifrado entre sitios, y los discos van cifrados (decisión 11).
@@ -545,8 +546,8 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 
 1. **Confirmación del grupo.**
 2. **Abrir las fuentes.** Las de Patroni, CockroachDB, YugabyteDB y Galera se consultaron por resumen de búsqueda. Falta también verificar las licencias de PostGIS, Patroni y etcd.
-3. **Nodos por sitio.** Con un nodo por sitio, cualquier falla del primario cambia de sitio. Con dos por sitio, una falla de servidor se resuelve dentro del mismo sitio. Hay que decidirlo junto con la 12.4.
-4. **Punto de entrada al primario,** en la 12.4.
+3. **Nodos por sitio.** Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro): dos por sitio. Queda verificar cómo se asegura que la réplica sincrónica esté en el otro sitio.
+4. **Punto de entrada al primario.** Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro).
 5. **Copias de respaldo.** Van al almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips), que tiene copias en los dos sitios. Falta decidir si hace falta además una copia fuera de los dos sitios, y cada cuánto se prueba restaurarlas.
 6. **Tiempo de relevo.** Medirlo o tomarlo de la documentación de Patroni, para poner un número en el informe.
 
@@ -586,7 +587,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 | Consultas largas sobre el crudo | Un reporte de meses recorre miles de millones de filas | La tabla se particiona por día y se ordena por esquina y hora. Si no alcanza, se agregan vistas derivadas del crudo: como el crudo sigue guardado, se pueden crear y borrar sin perder nada |
 | Volumen | El tamaño depende de un supuesto: un mensaje por segundo por esquina | Medirlo en el piloto y fijar con ese número cuánto tiempo se conserva el crudo |
 | Pérdida al caer un sitio | Una inserción confirmada por una sola réplica se pierde si ese sitio cae antes de replicarla (resumen) [BP] | Se vuelve a leer de Kafka. La retención de Kafka tiene que cubrir la caída más larga que se quiera tolerar |
-| Cuarto sistema de consenso | Keeper se suma a los de RabbitMQ, Kafka y etcd | Todos siguen el mismo esquema: uno por sitio y un tercer voto. La 12.4 define cómo se operan juntos |
+| Cuarto sistema de consenso | Keeper se suma a los de RabbitMQ, Kafka y etcd | Todos siguen el mismo esquema: uno por sitio y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
 
 #### Consecuencias
 
@@ -646,7 +647,7 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 | Peso operativo | Es la pieza más compleja de operar del centro, para un volumen chico | No está en el camino crítico: si Ceph cae, los semáforos, la optimización y la prioridad siguen, y los clips esperan en las esquinas. El equipo necesita capacitación específica |
 | Video que identifica personas | Es el dato más sensible del centro, concentrado en un lugar | Discos cifrados (decisión 11), acceso solo a través del servicio, auditoría por persona y borrado automático a los 60 días |
 | Recuperación lenta | Después de un corte entre sitios, la resincronización tarda. La documentación recomienda discos de estado sólido para acortarla (resumen) [BV] | Usar discos de estado sólido; el volumen chico lo permite |
-| Quinto mecanismo de consenso | Los monitores de Ceph se suman a RabbitMQ, Kafka, etcd y ClickHouse Keeper | Todos siguen el mismo esquema: los dos sitios y un tercer voto. La 12.4 define cómo se operan juntos |
+| Quinto mecanismo de consenso | Los monitores de Ceph se suman a RabbitMQ, Kafka, etcd y ClickHouse Keeper | Todos siguen el mismo esquema: los dos sitios y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
 
 #### Consecuencias
 
@@ -667,6 +668,70 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 6. **Copia fuera de los dos sitios.** Decidir si las copias de respaldo necesitan una tercera copia fuera de línea.
 7. **Tamaño real.** Los 100 incidentes por día son un supuesto.
 
+### 12.4 Plataforma de despliegue del centro
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve el punto de entrada al primario y los nodos por sitio de la [12.3a](#123a-base-de-datos-transaccional), la replicación del puente y del publicador de la [12.2](#122-bus-interno-del-centro), y cómo se operan juntos los mecanismos de consenso.
+
+En el centro corren dos clases de software:
+
+- **Servicios propios, sin estado.** El puente y el publicador (12.2), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad (decisión 8), los adaptadores de los controladores viejos (decisión 6) y del navegador, el servicio de clips (12.3c) y la consola de los operadores. Si una instancia muere, otra la reemplaza sin perder nada, porque el estado está en Kafka o en las bases.
+- **Sistemas con estado.** RabbitMQ, Kafka, PostgreSQL, ClickHouse y Ceph. Cada uno ya tiene su propio cluster repartido entre los dos sitios y el testigo (12.1 a 12.3c).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Servicios propios | Corren en contenedores sobre Kubernetes, con **un cluster independiente en cada sitio**. Los dos clusters reciben los mismos manifiestos | Un cluster estirado entre los dos sitios, con un nodo de control en el testigo: es un solo dominio de falla, de modo que una actualización mala o un plano de control roto afecta a los dos sitios. Además, el testigo guardaría el estado del cluster, secretos incluidos, y dejaría de ser un equipo que solo vota. Sin orquestador, con máquinas virtuales y servicios del sistema: los reinicios, las réplicas y los despliegues graduales quedarían a mano |
+| Sistemas con estado | Fuera de Kubernetes, en servidores dedicados con discos locales. Se instalan y se configuran con Ansible, desde el mismo repositorio Git | Todo dentro de Kubernetes, con operadores como Strimzi, CloudNativePG o Rook: obliga a usar el cluster estirado, apila el consenso del cluster sobre el de cada sistema y reabre la 12.3a, porque CloudNativePG reemplaza a Patroni. **Conocimiento general, sin verificar** |
+| Distribución | RKE2, que está pensada para estar endurecida por defecto contra el estándar CIS (resumen) [CA] y tiene licencia Apache 2.0 (resumen) [CF] | kubeadm: es el Kubernetes sin agregados, y el endurecimiento queda a cargo del equipo. Talos: su sistema operativo inmutable suma un modelo de operación más. **Conocimiento general.** Nomad: desde la versión 1.7.0 tiene licencia BSL, que no es *open source* (resumen) [CB]. OpenShift: se paga por suscripción. **Conocimiento general, sin verificar** |
+| Tamaño de cada cluster | Tres nodos de control y al menos tres de trabajo por sitio | Un solo nodo de control: si se cae, el sitio no puede reemplazar contenedores |
+| Despliegue | GitOps: una instancia de Argo CD en cada cluster lee el repositorio y aplica los cambios (resumen) [CE]. Un cambio llega primero a un sitio y, si anda, al otro | Una sola instancia de Argo CD que maneje los dos clusters: si cae su sitio, el otro no puede desplegar. Desplegar a mano con `kubectl`: no queda registro de qué corre en cada sitio |
+| Imágenes | Un registro de imágenes propio en cada sitio, Harbor, replicado entre los dos. Los clusters solo bajan imágenes de ahí. **Conocimiento general, sin verificar** | Bajar de registros públicos: un despliegue dependería de Internet y de un tercero |
+| Entrada al primario de PostgreSQL | Los servicios se conectan con la lista de los nodos de PostgreSQL y la opción `target_session_attrs=read-write`: el cliente prueba en orden y solo se queda con el que acepta escrituras (resumen) [CC]. Hay un nombre por servidor | Un HAProxy por sitio que consulte a Patroni: es un componente más, que también hay que replicar. Una IP virtual: no cruza entre dos centros de datos. **Conocimiento general** |
+| Nodos de PostgreSQL | Dos por sitio. Una falla de servidor se resuelve dentro del sitio, y una falla de sitio, en el otro | Uno por sitio: cualquier falla del primario cambia de sitio |
+| etcd de Patroni | Queda el suyo, de tres miembros, como dice la 12.3a | Usar el etcd de Kubernetes: con un cluster por sitio, ese etcd no cruza sitios y no puede desempatar entre ellos. Además, se recomienda no darle a etcd otras cargas (resumen) [CD] |
+
+#### Por qué
+
+- **Un sitio, un dominio de falla.** Es el argumento con que el grupo descartó el nodo regional en la decisión 5: un despliegue defectuoso falla igual en todos los lugares que comparten el software. Con dos clusters, un error de configuración o una actualización de Kubernetes que sale mal se detecta en el primer sitio, mientras el otro sigue atendiendo. **Inferencia.**
+- **El relevo entre sitios no depende de Kubernetes.** Ya lo resuelven los grupos de consumidores de Kafka (12.2) y Patroni (12.3a). Si cae un sitio, las instancias del otro toman las particiones y la base, y Kubernetes solo tiene que mantener vivas las instancias de su propio sitio. **Inferencia.**
+- **Kubernetes asegura la cantidad de instancias.** La clase lo presenta como lo que simplifica la gestión de contenedores: decide dónde corre cada uno y asegura que siempre esté la cantidad deseada [JC06, p. 43]. Eso cubre las fallas de servidor dentro de un sitio sin intervención, como pide DIS-2.
+- **El testigo sigue siendo testigo.** Solo aloja votos: un miembro de etcd, un controlador de Kafka, un ClickHouse Keeper y un monitor de Ceph. La excepción es el nodo de RabbitMQ de la 12.1, que guarda colas. Ningún estado de Kubernetes sale de los sitios. **Inferencia.**
+- **Los sistemas con estado ya tienen su replicación.** Ponerlos dentro de Kubernetes sumaría una capa de consenso arriba de la que ya trae cada uno. Afuera, cada sistema usa discos locales y se opera con su documentación. Es lo que hizo la resolución de ejemplo [RES-FINAL-2026-07-2E].
+- **Seguridad primero.** RKE2 parte endurecido contra el estándar CIS (resumen) [CA], y la seguridad encabeza el orden de atributos. El registro propio acota qué código entra al centro. **Inferencia.**
+- **Ayuda a MAN-1.** Un algoritmo nuevo es una imagen y un cambio en Git. Se despliega en un sitio, se observa y pasa al otro, sin tocar la ingesta ni los controladores. **Inferencia.**
+
+#### Trade-off que se acepta
+
+El grupo opera dos modelos: Kubernetes para los servicios propios y Ansible para los sistemas con estado, y además dos clusters en lugar de uno. Lo acepta a cambio de que ningún error de plataforma alcance a los dos sitios a la vez, y de que el testigo no guarde estado.
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Sitios que divergen | Los dos clusters quedan con versiones distintas por más tiempo del previsto | Argo CD muestra en cada sitio qué difiere del repositorio, y una alarma avisa si un sitio queda atrás. **Inferencia** |
+| Réplica sincrónica en el mismo sitio | Con dos nodos de PostgreSQL por sitio, la réplica que confirma puede ser la del mismo sitio. Si cae ese sitio, se pierde lo último confirmado | Hay que configurar Patroni para que toda confirmación incluya un nodo del otro sitio. Falta verificar cómo (ver pendientes) |
+| Conocimiento | Kubernetes, Ansible y cinco sistemas con consenso piden un equipo capacitado | El grupo ya operó contenedores en el TPIF. Todos los sistemas con estado siguen el mismo esquema: los dos sitios y un tercer voto |
+
+#### Consecuencias
+
+- **Instancias en los dos sitios.** Cada servicio propio corre con al menos dos instancias por sitio. Los que leen de Kafka, como el optimizador o el publicador, comparten un grupo de consumidores entre los dos sitios, así que Kafka reparte las particiones. Si cae un sitio, el otro las toma. **Inferencia.**
+- **El puente, con un solo lector activo.** Para no desordenar los mensajes de una esquina, la cola de ingesta tiene un solo consumidor activo, y los demás esperan. Si cae, otro toma el lugar. RabbitMQ trae esta función (**conocimiento general, sin verificar**).
+- **Servicio de prioridad.** Corre en los dos sitios. La central de despacho conoce las direcciones de los dos y, si una no responde, prueba la otra. Cada pedido lleva un identificador, así que la esquina descarta los repetidos. **Inferencia.**
+- **Entrada desde afuera.** Cada sitio publica sus servicios en sus propias direcciones, detrás de un balanceador. La consola, la central de despacho y el adaptador del navegador conocen las de los dos sitios. **Inferencia.**
+- **Lenguajes.** Los contenedores no imponen un lenguaje: la 12.6 queda libre, salvo lo que ya pidió Kafka Streams.
+- **Secretos e identidad.** Cómo reciben los contenedores sus certificados y claves queda para la 12.8.
+- **Vista física.** Cada sitio tiene seis servidores de Kubernetes, más los de RabbitMQ, Kafka, PostgreSQL, ClickHouse y Ceph. El testigo, uno o dos servidores chicos. El número exacto sale de la vista física.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Sobre todo el archivo de licencia de RKE2 y la página de libpq. Verificar también las licencias de Argo CD y Harbor.
+3. **Réplica sincrónica en el otro sitio.** Con dos nodos por sitio, ver en la documentación de Patroni cómo exigir que cada confirmación incluya un nodo del otro sitio, por ejemplo con el modo de quórum.
+4. **Sistema operativo** de los servidores.
+5. **Firma de imágenes.** Decidir si los clusters solo aceptan imágenes firmadas, junto con la 12.10.
+6. **Copias del estado de cada cluster.** Cada cuánto se respalda el etcd de cada sitio y a dónde va. El almacenamiento de objetos de la 12.3c es el candidato.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -683,7 +748,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.4 a 12.10 de la [decisión 12](#decisión-12-tecnologías): plataforma de despliegue, software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.5 a 12.10 de la [decisión 12](#decisión-12-tecnologías): software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
