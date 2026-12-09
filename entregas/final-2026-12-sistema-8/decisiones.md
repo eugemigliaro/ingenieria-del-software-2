@@ -28,6 +28,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina); falta que el grupo la confirme |
 | 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con Kafka Streams para la validación cruzada. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | Kafka Streams ya obliga a usar la JVM, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro); falta que el grupo la confirme |
 | 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido); falta que el grupo la confirme |
+| 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -400,7 +401,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.5 | Software y hardware de la esquina | Cerrada: hardware ATC con aplicación de control de la Ciudad en Rust |
 | 12.6 | Lenguajes y frameworks del centro | Cerrada: Java con Spring Boot, mensajes en Protocol Buffers y consola en React |
 | 12.7 | Video a pedido | Cerrada: MediaMTX, SRT desde la esquina y WebRTC hacia la consola |
-| 12.8 | Observabilidad, identidad y secretos | Abierta |
+| 12.8 | Observabilidad, identidad y secretos | Cerrada: OpenBao, Keycloak, cert-manager y Prometheus con Loki, Tempo y Grafana |
 | 12.9 | Variante de radio V2X | Abierta |
 | 12.10 | Metodologías y procesos | Abierta |
 
@@ -894,6 +895,60 @@ El flujo ya lo fijó la decisión 7: el operador elige una cámara, el centro pu
 4. **Tiempo máximo de sesión** y cuántas sesiones simultáneas admite cada sitio.
 5. **Ventana de latencia de SRT** para el celular: más ventana recupera más pérdidas, pero suma retraso.
 
+### 12.8 Observabilidad, identidad y secretos
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve tres pendientes: cómo reciben los servicios sus certificados y claves (12.4), la identidad de los operadores en la consola (12.6) y quién emite el certificado de cada esquina (decisión 6). La autoridad certificante de la ASI de la [decisión 11](#decisión-11-alojamiento-del-centro) es solo para los vehículos.
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Secretos | OpenBao, en los dos sitios. Guarda las credenciales de las bases y de los brokers, y se las entrega a cada servicio. Es un *fork* de Vault con licencia MPL 2.0 y compatible con su API (resumen) [CW] | HashiCorp Vault, que usó la resolución de ejemplo [RES-FINAL-2026-07-2E]: tiene licencia BSL desde agosto de 2023, así que no es *open source* (resumen) [CW]. Secretos de Kubernetes cargados a mano: no rotan, y quedan copiados en cada cluster |
+| Autoridad interna | Una raíz X.509 propia, fuera de línea, en el HSM de la ASI, con la misma custodia que la de los vehículos (decisión 11). Debajo, una autoridad intermedia en OpenBao, que emite los certificados de las esquinas y de los servicios del centro | Una raíz en línea en el centro: quien tome el centro podría emitir certificados de esquina. Usar la raíz de los vehículos: los certificados de V2X tienen otro formato, IEEE 1609.2 (**conocimiento general, sin verificar**), y mezclar las dos jerarquías ampliaría lo que se pierde si una se compromete |
+| Certificados de las esquinas | Cada equipo genera su clave dentro de su propio chip (TPM) y nunca la saca. El pliego de la 12.5 lo exige para el controlador y la computadora de video. En la instalación, el técnico da de alta el equipo en la consola y recibe un token de un solo uso, con el que el equipo pide su primer certificado. Después lo renueva solo, antes de que venza. **Conocimiento general** | Cargar la clave en fábrica: la clave pasa por manos del fabricante. Un certificado que no vence: un equipo robado sirve hasta que alguien lo revoque |
+| Servicios del centro | TLS mutuo entre todos los servicios, con certificados cortos que emite cert-manager (resumen) [CZ] contra la autoridad de OpenBao, y que se renuevan solos | Una malla de servicios como Istio: cubre lo mismo con más piezas, para unos diez servicios. Sin TLS adentro del centro: quien entra a la red de un sitio lee todo |
+| Operadores | Keycloak, con OpenID Connect y segundo factor obligatorio (resumen) [CY]. Roles: operador, supervisor, funcionario habilitado para ver video y clips, y administrador. Se federa con el directorio de la Ciudad si existe, para que las altas y bajas de personal lleguen solas | Usuarios propios en la base de la 12.3a: es un sistema de identidad hecho a mano, con su segundo factor y su recuperación de cuentas |
+| Instrumentación | OpenTelemetry en todos los servicios, que es el estándar neutral para métricas, registros y trazas (resumen) [DA] | La biblioteca de un proveedor de monitoreo: ata la instrumentación a ese proveedor |
+| Métricas y alertas | Prometheus y Alertmanager en cada sitio (resumen) [DB]. El Prometheus de cada sitio también vigila al otro, y los Alertmanager de los dos sitios forman un cluster, así que una alerta llega aunque se caiga un sitio entero. **Conocimiento general, sin verificar** | Un solo Prometheus central: cae junto con su sitio, justo cuando más hace falta |
+| Registros, trazas y tableros | Loki para los registros, Tempo para las trazas y Grafana para los tableros, en cada sitio y con discos propios. Tienen licencia AGPL desde 2021, que es *open source* (resumen) [CX] | Llevar los registros a ClickHouse o a Ceph, que ya se operan: si se cae la base, también se pierde la forma de ver por qué se cayó. OpenSearch: es otro motor pesado para un volumen chico. **Conocimiento general** |
+
+#### Por qué
+
+- **Ningún componente del centro puede emitir identidades válidas por su cuenta.** La raíz de los equipos y la de los vehículos están fuera de línea en la ASI. Si alguien toma el centro, se revoca la autoridad intermedia y se emite otra desde la raíz, sin tocar las claves precargadas en las esquinas. Es el mismo criterio de la decisión 11. **Inferencia.**
+- **Una clave que no sale del chip no se puede copiar.** Quien roba un gabinete se lleva un equipo cuyo certificado se revoca, pero no puede clonar su identidad en otro equipo. Es lo que pide SEG-5. **Inferencia.**
+- **Las licencias ya cambiaron una vez.** Vault pasó a BSL en 2023. La resolución de ejemplo lo eligió como si fuera *open source* [RES-FINAL-2026-07-2E]. OpenBao mantiene la misma API con licencia MPL 2.0 (resumen) [CW]. **Inferencia.**
+- **Los roles de Keycloak alimentan la Ley 2602.** El servicio de video (12.7) y el de clips (12.3c) autorizan según el rol del operador, y el registro de auditoría guarda la identidad real de cada persona, no una cuenta compartida. **Inferencia.**
+- **La observabilidad no puede caer junto con lo que observa.** Por eso cada sitio tiene la suya, con discos propios, y vigila al otro. No depende de Ceph, de ClickHouse ni del otro sitio. **Inferencia.**
+- **Los SLO del árbol se miden.** DIS-1 (99,9 % de la optimización) y DIS-3 (99,95 % de la recepción de recorridos) se calculan en Prometheus, con alertas cuando se consume el margen de error del mes. Las trazas de un pedido de prioridad, desde el despacho hasta la confirmación de la esquina, miden los 5 s de PER-2. **Inferencia.**
+- **El estado de las esquinas también se vigila.** Las esquinas que dejaron de reportar, las que están con el enlace celular y las que funcionan con batería se derivan de lo que publican por MQTT y llegan como métricas a Prometheus. Así el servicio de mantenimiento ve las fallas de CON-1. **Inferencia.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| OpenBao sellado | Después de un reinicio, OpenBao arranca sellado y no entrega secretos hasta que se lo abre | Los certificados vigentes siguen sirviendo mientras tanto, así que un sellado breve no corta nada. Cómo se abre, con claves repartidas entre custodios o con un HSM, queda pendiente |
+| Datos del testigo | OpenBao guarda sus datos replicados por consenso, con un miembro en cada sitio y otro en el testigo. El testigo guarda una copia | OpenBao cifra todo lo que guarda, así que el testigo solo tiene datos cifrados, inútiles sin la clave de apertura. **Conocimiento general, sin verificar** |
+| Esquina con el certificado vencido | Una esquina que pasa semanas sin conexión no puede renovar a tiempo, y al volver el broker la rechaza | Sin el centro, la esquina sigue operando sola (TOL-1). Una alerta avisa qué esquinas no renovaron, y el técnico la vuelve a enrolar. La duración de los certificados tiene que ser bastante más larga que un corte habitual |
+| Keycloak caído | Los operadores no pueden iniciar sesión en la consola | Corre en los dos sitios. Los semáforos, la optimización y la prioridad no dependen de la consola |
+| Más componentes | Se suman OpenBao, Keycloak y la pila de observabilidad | Son proyectos estándar en Kubernetes. Keycloak guarda sus datos en el PostgreSQL de la 12.3a, en una base aparte |
+
+#### Consecuencias
+
+- **El pliego de la 12.5 suma un chip seguro** en el controlador ATC y en la computadora de video.
+- **La clave que firma los paquetes** de la 12.5 se guarda en el HSM de la ASI, junto a las raíces.
+- **Auditoría y registros son dos cosas distintas.** Quién vio qué cámara o qué clip queda en la auditoría de PostgreSQL (12.3a), con la retención que fije la Ley 2602. Los registros técnicos van a Loki, con una retención corta.
+- **Dónde corre.** Keycloak, la pila de observabilidad y cert-manager corren en el Kubernetes de cada sitio (12.4). OpenBao va con los sistemas con estado, fuera de Kubernetes, porque su consenso cruza sitios.
+- **Las guardias.** Alertmanager avisa a la guardia por correo y por un servicio de mensajes. Cuál se usa, sin depender de un servicio privativo, queda para la 12.10.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Sobre todo que el emisor de cert-manager funcione con OpenBao, y las licencias de Prometheus y cert-manager.
+3. **Apertura de OpenBao.** Ver qué mecanismos de apertura automática admite, por ejemplo con un HSM, o definir los custodios de las claves.
+4. **Protocolo de enrolamiento** de las esquinas, por ejemplo EST o ACME, y la duración de sus certificados.
+5. **Federación con la Ciudad.** Confirmar qué directorio de personal usa el Gobierno de la Ciudad.
+6. **Retención** de registros y trazas.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -910,7 +965,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.8 a 12.10 de la [decisión 12](#decisión-12-tecnologías): observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.9 y 12.10 de la [decisión 12](#decisión-12-tecnologías): variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 

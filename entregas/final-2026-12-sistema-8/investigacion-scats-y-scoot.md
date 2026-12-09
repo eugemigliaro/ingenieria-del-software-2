@@ -433,6 +433,17 @@ Verificación del 9/12, toda por resumen de búsqueda.
 - **SRT.** Haivision lo liberó como *open source* en 2017, y la biblioteca de referencia tiene licencia MPL 2.0 (resumen) [CT]; [CU]. Cifra con AES de 128 a 256 bits, en modo contador. Recupera los paquetes perdidos por retransmisión (ARQ), pero solo durante la ventana de latencia que configura la aplicación, que por defecto es de 120 ms. Se presentó a la IETF como borrador en 2020 (resumen) [CV]
 - **Modos de conexión.** La SRT Alliance dice que cualquier extremo puede ser emisor, receptor o encuentro (*rendezvous*). No se confirmó en lo consultado la terminología de llamador y oyente. (resumen) [CU]
 
+### Observabilidad, identidad y secretos
+
+Verificación del 9/12, toda por resumen de búsqueda.
+
+- **OpenBao.** Salió de Vault 1.14, la última versión con licencia MPL 2.0, después de que HashiCorp pasara Vault a la Business Source License en agosto de 2023. Sigue con licencia MPL 2.0 y mantiene la compatibilidad con la API de Vault en muchos usos. Lo gobierna la Linux Foundation, dentro de la OpenSSF desde 2025; las fuentes no coinciden en el mes. (resumen) [CW]
+- **Grafana, Loki y Tempo.** El 20/4/2021 Grafana Labs anunció que pasaban de Apache 2.0 a AGPL 3.0, desde Grafana 8 y Tempo 0.7. Eligió la AGPL, y no la SSPL, porque la SSPL no es una licencia *open source* aprobada. Los complementos, los agentes y algunas bibliotecas siguieron con Apache 2.0. (resumen) [CX]
+- **Keycloak.** Entró a la CNCF el 10/4/2023, en nivel de incubación. Tiene licencia Apache 2.0, soporta OpenID Connect, OAuth 2.0 y SAML 2.0, autenticación de varios factores y federación con LDAP y Active Directory. (resumen) [CY]
+- **cert-manager.** Se graduó en la CNCF el 12/11/2024. Automatiza la emisión y la renovación de certificados X.509 para las cargas de Kubernetes, y admite emisores externos como Vault. La documentación de HashiCorp describe otra integración, la de su Vault Secrets Operator, que exige Vault Enterprise; no se confirmó que el emisor propio de cert-manager funcione con OpenBao. (resumen) [CZ]
+- **OpenTelemetry.** Se graduó en la CNCF el 21/5/2026. Es un proyecto *open source* y neutral respecto de los proveedores, que estandariza la recolección, el procesamiento y la exportación de métricas, registros y trazas, y funciona junto a Prometheus. (resumen) [DA]
+- **Prometheus.** Fue el segundo proyecto graduado de la CNCF, en 2018, después de Kubernetes. No se confirmó su licencia en lo consultado. (resumen) [DB]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -558,5 +569,11 @@ Consultadas el 9/12/2026:
 - **[CT]** Haivision, «Introduction to SRT»: <https://doc.haivision.com/additional-resources/introduction-to-srt> (se usó el resumen de búsqueda)
 - **[CU]** SRT Alliance, «Frequently Asked Questions»: <https://srtalliance.org/faq/> (se usó el resumen de búsqueda)
 - **[CV]** M. P. Sharabayko y otros, «The SRT Protocol», borrador de la IETF: <https://datatracker.ietf.org/doc/html/draft-sharabayko-srt> (se usó el resumen de búsqueda)
+- **[CW]** The New Stack, «Meet OpenBao, an Open Source Fork of HashiCorp Vault»: <https://thenewstack.io/meet-openbao-an-open-source-fork-of-hashicorp-vault/>; The Register, 8/12/2023: <https://www.theregister.com/2023/12/08/hashicorp_openbao_fork/>, y OpenBao: <https://openbao.org> (se usó el resumen de búsqueda)
+- **[CX]** Grafana Labs, «Grafana, Loki, and Tempo will be relicensed to AGPLv3», 20/4/2021: <https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3> (se usó el resumen de búsqueda)
+- **[CY]** CNCF, «Keycloak joins CNCF as an incubating project», 11/4/2023: <https://cncf.io/blog/2023/04/11/keycloak-joins-cncf-as-an-incubating-project>, y página del proyecto: <https://www.cncf.io/projects/keycloak> (se usó el resumen de búsqueda)
+- **[CZ]** cert-manager, anuncio de la graduación, 12/11/2024: <https://cert-manager.io/announcements/2024/11/12/cert-manager-graduation>, y HashiCorp, «Issue certificates with cert-manager»: <https://developer.hashicorp.com/vault/docs/deploy/kubernetes/vso/cert-manager> (se usó el resumen de búsqueda)
+- **[DA]** CNCF, anuncio de la graduación de OpenTelemetry, 21/5/2026: <https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation/>, y OpenTelemetry, «Prometheus and OpenTelemetry - Better Together»: <https://opentelemetry.io/blog/2024/prom-and-otel/> (se usó el resumen de búsqueda)
+- **[DB]** O'Reilly, *Cloud Native Observability*, capítulo 4: <https://www.oreilly.com/library/view/cloud-native-observability/9781098158958/ch04.html> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
