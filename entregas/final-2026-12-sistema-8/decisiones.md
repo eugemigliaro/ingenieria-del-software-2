@@ -1431,6 +1431,32 @@ Son unos 21 diagramas: 3 de C4 de contexto y contenedores, 2 más de la vista l�
 3. **Herramienta de diagramas.** Decidir si se hacen como código desde un solo modelo, por ejemplo con Structurizr DSL o C4-PlantUML, o a mano. **Conocimiento general, sin verificar.** Verificarlo antes de elegir, como se hizo con las herramientas de la 12.10.
 4. ~~**Repositorios.**~~ Resuelto el 9/12 en la [12.10](#repositorio-y-plataforma): un monorepo en un servidor Git *open source* autoalojado.
 
+## Informe
+
+Redactado el 9/12 en [`informe.md`](informe.md), a partir de este registro y del [árbol de utilidad](arbol-de-utilidad.md). `python3 render.py` genera `informe.pdf`: 36 páginas y 18 diagramas. Una revisión independiente lo comparó con este registro y con la consigna: no encontró contradicciones con las decisiones, y sus observaciones ya están aplicadas.
+
+La redacción completó detalles que este registro no fija. Todo lo de la tabla es **inferencia**, y **falta que el grupo lo valide**.
+
+| Tema | Qué puso el informe | Sección |
+|---|---|---|
+| Carátula | Integrantes: Branda, Costa y Garbarz, con los legajos del TPIF. Confirmar si falta alguien | — |
+| Funcionalidad | Diez funciones ordenadas, de operar cada cruce sin conflictos a administrar usuarios. El grupo nunca las ordenó | 2 |
+| Atributos | Una justificación de negocio por atributo. El orden es el de la decisión 2 | 3.1 |
+| Hora del centro | La esquina contrasta su hora por NTP con el servidor de cada sitio (decisión 13), y esa consulta se suma a lo que deja pasar el firewall de la decisión 6, que no la preveía | 4.5 y 6.3 |
+| Mensaje `evento` | Suma el pedido de prioridad rechazado: sin él, SEG-4 no tiene cómo alertar al centro | 4.5 |
+| Firma del paquete de la esquina | Es una compuerta manual del pipeline, porque la clave está fuera de línea (12.5 y 12.8) | 4.10 |
+| Servicio de operación | Es el *backend* de la consola: configuración, altas y revocación de equipos, corredores forzados y estado en vivo | 4.6 |
+| Interfaces externas | HTTPS con TLS mutuo para el despacho, HTTPS para el proveedor de navegación y RTSP para las cámaras | 4.3 y 6.3 |
+| Componentes internos | Los de la aplicación de control, el servicio de prioridad (con un componente de seguimiento que lee el *stream* de eventos), la validación cruzada y el adaptador | Figuras 6, 8, 13 y 14 |
+| Modos de la esquina | Estados y transiciones. En modo local, la esquina toma el ciclo y el desfase de un plan local por franja horaria, anclados a la hora satelital | 5.1 |
+| Validación cruzada | Las cuatro reglas del comparador, y un *circuit breaker* en el adaptador de navegación | 5.4 |
+| INT-5 | Reconocer a la autoridad de otra jurisdicción es distribuir su clave a las esquinas, como una actualización más | 5.2 |
+| Modelo de datos | Las entidades del diagrama | 4.8 |
+| Vista física | Harbor y el servidor Git, fuera de Kubernetes; un *switch* en el gabinete; la cantidad de servidores por sitio; Linux, sin nombrar la distribución (pendiente 4 de la 12.4) | 6 |
+| Testigo | La sala de operadores figura como candidata y como supuesto, no como hecho (pendiente 2 de la decisión 11) | 5.6 y 7.1 |
+| Supuestos, riesgos, no riesgos y *trade-offs* | La selección y la justificación de negocio de cada uno: 14, 14, 10 y 13 | 7 |
+| Diagramas | Son 18 y no los 21 de la decisión 14: salió el del entorno de pruebas, el modelo de mensajes es una tabla, y la validación cruzada junta componentes y flujo en una figura. Están hechos en Mermaid, lo que cierra el pendiente 3 de esa decisión | 4.1 |
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |

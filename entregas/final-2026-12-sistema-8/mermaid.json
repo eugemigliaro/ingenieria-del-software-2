@@ -1,0 +1,13 @@
+{
+  "theme": "neutral",
+  "themeVariables": { "fontFamily": "Helvetica, Arial, sans-serif", "fontSize": "17px" },
+  "flowchart": {
+    "nodeSpacing": 26, "rankSpacing": 36, "padding": 9, "htmlLabels": true,
+    "wrappingWidth": 460, "subGraphTitleMargin": { "top": 4, "bottom": 14 }
+  },
+  "sequence": {
+    "wrap": true, "width": 150, "actorMargin": 34, "messageMargin": 26,
+    "boxMargin": 6, "noteMargin": 8, "mirrorActors": false
+  },
+  "er": { "layoutDirection": "LR", "nodeSpacing": 28, "rankSpacing": 70 }
+}
