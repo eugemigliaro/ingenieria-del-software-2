@@ -403,6 +403,16 @@ Verificación del 9/12, toda por resumen de búsqueda.
 - **Argo CD.** El proyecto Argo se graduó en la CNCF el 6/12/2022. Argo CD despliega aplicaciones en Kubernetes con el enfoque GitOps: el repositorio Git es la fuente única de verdad, y escala a cientos de clusters. La licencia no apareció en lo consultado. (resumen) [CE]
 - **En la materia.** Los patrones de infraestructura de microservicios van de la máquina física a la virtual, el contenedor y *serverless* [JC06, p. 39]. Kubernetes simplifica la gestión de los contenedores: administra los recursos como si fueran una sola máquina, decide dónde ejecuta cada contenedor y asegura que corra siempre la cantidad deseada de instancias [JC06, p. 43].
 
+### Esquina
+
+Verificación del 9/12, toda por resumen de búsqueda.
+
+- **Controlador ATC.** La norma ATC 5201 pone el cómputo en una placa chica, la «placa motor», con procesador, memoria y Linux, que se enchufa en un módulo que da la energía y las entradas y salidas. La versión publicada es la v06A, y hay una revisión v06B en curso. (resumen) [CG] Econolite y Swarco venden controladores que cumplen la norma, con Linux en la placa motor. (resumen) [CI]
+- **Interfaz de programación ATC 5401.** Se ubica entre las aplicaciones y el sistema operativo del controlador. Con ella, una aplicación corre en cualquier controlador ATC, sin importar el fabricante, y puede ser de un proveedor distinto del que hizo el equipo. Desde la versión 2 admite varias aplicaciones a la vez, que comparten el panel y las entradas y salidas. Define funciones en lenguaje C, y tiene una suite de validación para comprobar que una implementación cumple la norma. La versión 1 se aprobó en 2007. (resumen) [CH]
+- **RAUC.** Gestiona las actualizaciones de sistemas Linux embebidos. Después de arrancar una versión nueva y comprobar que funciona, la marca como buena y reinicia el contador de intentos del cargador de arranque; si no se marca, el cargador vuelve a la anterior. Soporta U-Boot, GRUB, Barebox y UEFI. Una presentación de 2021 le da licencia LGPL 2.1. (resumen) [CJ]
+- **Cola de Mosquitto mientras el puente está desconectado.** Guarda los mensajes de un puente caído, pero la cola está limitada por la memoria y por un máximo de mensajes, que por defecto es 100; lo que pasa ese máximo se descarta. La persistencia en disco de la cola aparece en la documentación de Cedalo, la empresa detrás de Mosquitto, ligada a un complemento y a una licencia. (resumen) [CK]
+- **Ultralytics YOLO.** Se distribuye con licencia AGPL 3.0 o con una licencia comercial paga. La AGPL alcanza también a los modelos entrenados con su código, aunque se exporten a ONNX u OpenVINO. (resumen) [CL]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -512,5 +522,11 @@ Consultadas el 9/12/2026:
 - **[CD]** Red Hat, «Recommended etcd practices», documentación de OpenShift Container Platform 4.20: <https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/html/etcd/etcd-practices> (se usó el resumen de búsqueda)
 - **[CE]** CNCF, «The Cloud Native Computing Foundation announces Argo has graduated», 6/12/2022: <https://cncf.io/announcements/2022/12/06/the-cloud-native-computing-foundation-announces-argo-has-graduated> (se usó el resumen de búsqueda)
 - **[CF]** Rancher, repositorio `rke2`: <https://github.com/rancher/rke2> (se usó el resumen de búsqueda; la licencia sale de índices de terceros)
+- **[CG]** ITE, «ATC Controller», página de la norma ATC 5201: <https://ite.org/technical-resources/standards/atc-controller> (se usó el resumen de búsqueda)
+- **[CH]** ITE, «ATC API», página de la norma ATC 5401: <https://ite.org/technical-resources/standards/atc-api>, y USDOT, ficha de la norma: <https://www.standards.its.dot.gov/Factsheets/Factsheet/14> (se usó el resumen de búsqueda)
+- **[CI]** Econolite, hoja de datos del ATC 2070LX, 2024: <https://econolite.com/wp-content/uploads/2024/10/ATC2070LX_datasheet_2024_digital.pdf>, y Swarco, «ATC FLeX Controller»: <https://swarco.com/products/traffic-light-controllers/atc-ex-controllers/atc-flexr-controller> (se usó el resumen de búsqueda)
+- **[CJ]** RAUC, «Using RAUC», documentación: <https://rauc.readthedocs.io/en/stable/using.html>, y Bootlin, presentación sobre RAUC, 2021: <https://bootlin.com/pub/conferences/2021/lee/bouhara-rauc/bouhara-rauc.pdf> (se usó el resumen de búsqueda)
+- **[CK]** Cedalo, «Mosquitto persistent queue», documentación de la versión 2.9: <https://docs.cedalo.com/mosquitto/2.9/broker/Mosquitto%20Manual/mosquitto-persistent-queue>, y lista `mosquitto-dev` de Eclipse: <https://www.eclipse.org/lists/mosquitto-dev/msg01424.html> (se usó el resumen de búsqueda)
+- **[CL]** Ultralytics, «Licensing»: <https://www.ultralytics.com/licensing> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

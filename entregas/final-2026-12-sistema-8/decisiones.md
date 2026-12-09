@@ -25,6 +25,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde Kafka. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque Kafka conserva días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
 | 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
 | 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan Kafka y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro); falta que el grupo la confirme |
+| 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -200,7 +201,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 
 ### Qué queda pendiente
 
-1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*.
+1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*. El almacenamiento de clips se resolvió en la [12.3c](#123c-almacenamiento-de-clips), y el *runtime* y el hardware, en la [12.5](#125-software-y-hardware-de-la-esquina). Queda el protocolo del video a pedido, en la 12.7.
 2. **Duración del búfer.** Los 15 minutos son un supuesto: dependen de cuánto tarda hoy en llegar un aviso al centro.
 3. **Detección automática de incidentes.** Qué cuenta como incidente y qué tasa de falsas alarmas se tolera. Una falsa alarma solo preserva un clip de más.
 
@@ -394,7 +395,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.3b | Base de telemetría: historial de conteos y eventos | Cerrada: ClickHouse, con el dato crudo y sin agregados |
 | 12.3c | Almacenamiento de clips de video | Cerrada: Ceph, con su puerta S3 |
 | 12.4 | Plataforma de despliegue del centro | Cerrada: Kubernetes (RKE2), un cluster por sitio, con los sistemas con estado afuera |
-| 12.5 | Software y hardware de la esquina | Abierta |
+| 12.5 | Software y hardware de la esquina | Cerrada: hardware ATC con aplicación de control de la Ciudad en Rust |
 | 12.6 | Lenguajes y frameworks del centro | Abierta |
 | 12.7 | Video a pedido | Abierta |
 | 12.8 | Observabilidad, identidad y secretos | Abierta |
@@ -732,6 +733,64 @@ El grupo opera dos modelos: Kubernetes para los servicios propios y Ansible para
 5. **Firma de imágenes.** Decidir si los clusters solo aceptan imágenes firmadas, junto con la 12.10.
 6. **Copias del estado de cada cluster.** Cada cuánto se respalda el etcd de cada sitio y a dónde va. El almacenamiento de objetos de la 12.3c es el candidato.
 
+### 12.5 Software y hardware de la esquina
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve el *runtime* de los modelos y el hardware del gabinete que dejó pendientes la [decisión 7](#decisión-7-cámaras).
+
+Lo que hay en el gabinete ya lo fijaron otras decisiones: la unidad de vía V2X (decisión 8), el receptor satelital, el reloj local y la batería (decisión 9), el módem celular (decisión 6) y la computadora de video (decisión 7). Esa computadora va separada del controlador, porque con batería se apaga y el controlador sigue (decisión 9). El monitor de conflictos es hardware que se compra (SEG-2).
+
+Faltaba decidir de quién es el software del controlador. Ahí viven casi todos los escenarios de la esquina: el control con los bucles sin el centro (TOL-1), el rechazo de verdes en conflicto (SEG-1), la transición de prioridad (PER-1, SEG-3), la vuelta gradual al plan central (TOL-3), el registro de 24 h (CON-4), el *watchdog* (CON-2), la actualización con vuelta atrás (CON-3) y la corrección en dos semanas (MAN-3).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Controlador | Hardware según la norma ATC 5201: una placa con Linux, enchufada en un módulo de entradas y salidas (resumen) [CG]. Se compra por licitación, y lo venden varios fabricantes (resumen) [CI] | Controlador cerrado de fabricante que hable el formato de la Ciudad: habría un software distinto por cada fabricante que gane una licitación, MAN-3 dependería de todos ellos y TOL-1 se reduciría a «lo hace el fabricante», cuando la consigna pide detallar los puntos críticos [FINAL-2026-12-1, p. 1]. Una sola computadora para todo: una falla del video arrastraría al control, y con batería no se podría apagar solo el video, como pide la decisión 9 |
+| Software de control | Una aplicación de la Ciudad, igual en todas las esquinas nuevas, que usa la interfaz de la norma ATC 5401. Esa interfaz permite que una aplicación corra en cualquier controlador ATC, sin importar el fabricante (resumen) [CH] | La aplicación de control del fabricante: es el mismo *lock-in* de la opción cerrada, con hardware abierto |
+| Seguridad | El monitor de conflictos es hardware certificado e independiente de la aplicación. Si aparecen dos verdes en conflicto o la aplicación deja de dar señales de vida, pasa la esquina a amarillo intermitente (SEG-2). **Conocimiento general, sin verificar** | Confiar la seguridad a la validación de la aplicación: SEG-1 la exige, pero no alcanza sola |
+| Procesos | En el controlador corren procesos separados: la aplicación de control, el agente de enlace con el centro y un Mosquitto local. Si falla el agente o el bus, el control sigue | Todo en un proceso: una falla de comunicaciones podría tirar el control |
+| Bus del gabinete | Un Mosquitto de un solo nodo une la aplicación de control, la computadora de video y la unidad de vía. Ahí no hace falta cluster, que era lo que le faltaba para el centro (12.1) | Conexiones directas entre cada par de equipos: cada equipo nuevo obliga a cambiar los demás |
+| Registro de 24 h (CON-4) | El agente de enlace guarda cada conteo y cada evento en una base SQLite local, con su número de secuencia, y lo borra cuando el centro confirma que lo recibió | La cola del puente de Mosquitto: está limitada por la memoria, descarta lo que pasa de un máximo, que por defecto es de 100 mensajes, y la persistencia en disco aparece atada a un complemento con licencia (resumen) [CK]. Perder datos de un corte largo es lo que CON-4 prohíbe |
+| Lenguaje | Rust para la aplicación de control y el agente de enlace, con un enlace a las funciones en C de la ATC 5401 (resumen) [CH] | C o C++: son lo habitual en el sector, pero los errores de memoria que Rust evita son justo los que pueden colgar un controlador. Java o Go: las pausas del recolector de basura no convienen para el tiempo real, y la placa tiene pocos recursos. **Conocimiento general** |
+| Actualizaciones (CON-3, MAN-3) | Paquetes firmados por la Ciudad, que la esquina descarga del centro por una conexión que abre ella (decisión 6). La computadora de video usa dos particiones con RAUC: si la versión nueva no se marca como buena, el cargador de arranque vuelve a la anterior (resumen) [CJ]. En el controlador, la aplicación tiene dos versiones instaladas y un supervisor vuelve a la anterior si la nueva no arranca. El pliego exige lo mismo para el sistema base del fabricante. El centro las distribuye por tandas, empezando por una zona piloto | Actualizar en el lugar, sin copia anterior: una actualización fallida deja la esquina fuera de servicio, en contra de CON-3. Visitar los gabinetes: no cumple las dos semanas de MAN-3 en unas 3.900 esquinas |
+| Computadora de video | PC industrial sin ventilador, apta para el calor del gabinete, con un acelerador de inferencia. Los modelos corren en ONNX Runtime u OpenVINO, que son abiertos. **Conocimiento general, sin verificar** | Pilas cerradas de un fabricante de aceleradores: atan cada licitación a ese fabricante. Modelos de Ultralytics: su licencia AGPL alcanza a los modelos entrenados, o hay que pagar una comercial (resumen) [CL] |
+
+#### Por qué
+
+- **Es el mismo criterio de las decisiones 6, 8 y 10.** El hardware se compra a cualquier fabricante que cumpla una norma, y la lógica es de la Ciudad. La norma ATC existe para eso: separar el hardware del software de aplicación (resumen) [CH]. **Inferencia.**
+- **MAN-3 depende de la Ciudad.** Con una sola aplicación en todas las esquinas, una corrección se escribe una vez y se distribuye por tandas. Con controladores cerrados, cada fabricante tendría su propio ciclo de corrección. **Inferencia.**
+- **La seguridad no depende del software propio.** El árbol ya lo planteaba: el monitor de conflictos se especifica y se compra, no se desarrolla. Si la aplicación de la Ciudad falla, lo peor es el amarillo intermitente, no un choque. **Inferencia.**
+- **El grupo puede diseñar los puntos críticos.** TOL-1, SEG-1 y PER-1 pasan a ser componentes propios, que se pueden mostrar en UML: los modos de la esquina, la validación de un plan y la transición de prioridad. **Inferencia.**
+- **Cada equipo cae solo.** El video, el enlace y el control son procesos o equipos distintos, así que la falla de uno no se lleva a los otros. Es la táctica de aislamiento de TOL-5, aplicada al gabinete. **Inferencia.**
+- **Un registro propio para no perder datos.** Con número de secuencia y borrado recién al confirmar, el centro detecta huecos y la esquina reenvía lo que falta. Los mismos números permiten que los lectores del centro descarten repetidos (12.2). **Inferencia.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| La Ciudad desarrolla software de control | Un error en la aplicación puede dejar una esquina mal sincronizada o en amarillo intermitente | El monitor de conflictos impide los verdes en conflicto. Antes de llegar a la calle, la aplicación pasa por pruebas con el controlador en banco y por el simulador de la decisión 10, y después se despliega por tandas |
+| Pocos programadores de Rust y de la norma ATC | Cuesta formar y mantener el equipo | La parte en Rust es chica: el control, la validación y el enlace. El video y el centro no dependen de ese lenguaje. **Inferencia** |
+| Diferencias entre fabricantes | Dos controladores que cumplen la norma pueden comportarse distinto en detalles | El pliego exige pasar la suite de validación de la ATC 5401 (resumen) [CH] y una prueba en banco con la aplicación de la Ciudad antes de aceptar un modelo |
+| Placa con pocos recursos | La placa motor puede quedar justa para el control, el agente y el bus | El video va en su propia computadora. Hay que medir el consumo en un controlador real |
+
+#### Consecuencias
+
+- **Cambia el pliego de la decisión 6.** El formato MQTT de la Ciudad lo implementa la aplicación propia, así que el pliego de controladores pide hardware ATC que pase la validación de la ATC 5401, en lugar de pedir que el fabricante implemente el formato. Los controladores viejos siguen con los adaptadores del centro (INT-4).
+- **Detección local para TOL-1.** La computadora de video publica sus conteos en el bus del gabinete, y la aplicación de control los usa sin el centro. Si la computadora de video se apaga por batería, el control sigue con los bucles.
+- **Prioridad.** La unidad de vía entrega los pedidos de prioridad en el bus del gabinete, y la aplicación de control decide y ejecuta la transición. Quién verifica la firma, la unidad de vía o la aplicación, depende de la interfaz que queda pendiente en la decisión 8.
+- **Un servicio de actualizaciones en el centro.** Corre en Kubernetes (12.4), decide las tandas por zona y guarda los paquetes firmados en el almacenamiento de objetos de la 12.3c.
+- **Firma de paquetes.** La clave que firma los paquetes queda fuera de los servidores del centro, como la de la autoridad certificante (decisión 11). Si alguien toma el centro, no puede instalar software en las esquinas. **Inferencia.**
+- **Lenguajes del centro.** La 12.6 no tiene que coincidir con el de la esquina: se hablan por MQTT con el formato de la Ciudad.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Las normas ATC 5201 y 5401 en el sitio del ITE, la licencia de RAUC en su repositorio, y las licencias de ONNX Runtime, OpenVINO y Mosquitto.
+3. **Señal de vida entre la aplicación y el monitor de conflictos.** Verificar cómo detecta el monitor que la aplicación dejó de responder, para CON-2 y SEG-2.
+4. **Acelerador de la computadora de video** y su rango de temperatura. Queda para la vista física.
+5. **Modelos de video.** Con qué modelos y con qué datos se entrenan, con licencias que permitan usarlos sin pagar ni publicar el sistema.
+6. **Recursos de la placa motor.** Medir si alcanzan para el control, el agente y el bus.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -748,7 +807,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.5 a 12.10 de la [decisión 12](#decisión-12-tecnologías): software y hardware de la esquina, lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.6 a 12.10 de la [decisión 12](#decisión-12-tecnologías): lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
