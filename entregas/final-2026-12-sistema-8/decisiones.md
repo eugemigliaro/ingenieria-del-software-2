@@ -29,6 +29,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con Kafka Streams para la validación cruzada. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | Kafka Streams ya obliga a usar la JVM, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro); falta que el grupo la confirme |
 | 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido); falta que el grupo la confirme |
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos); falta que el grupo la confirme |
+| 12.9 | Variante de radio V2X | El pliego exige unidades de vía de modo dual, con radios ITS-G5 y C-V2X activas a la vez. La flota del SAME y de Bomberos usa C-V2X | Las unidades de vía son caras de cambiar, y la flota no. C-V2X es la dirección de Estados Unidos y de Brasil, y Europa sigue neutral. Cualquier vehículo con un equipo estándar obtiene paso | [12.9](#129-variante-de-radio-v2x); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -255,7 +256,7 @@ Los dos primeros motivos son los principales.
 | **La banda no está atribuida.** No se encontró ninguna resolución de ENACOM que atribuya 5,9 GHz a transporte inteligente (resumen), y no se sabe con qué autorización opera la prueba de Kapsch | Plan alternativo: el mismo mensaje firmado sobre una radio de banda libre, con otro adaptador. Falta leer el Cuadro de Atribución de Bandas de Frecuencias |
 | **Alcance.** A 5,9 GHz la señal se atenúa más que a 900 MHz y rodea peor los edificios (**conocimiento general**). Los 580 m no están validados | El vehículo suele venir por la misma avenida, con línea de vista hacia la esquina. Mientras el centro funciona, PER-2 anticipa el pedido. Hay que medirlo en el terreno |
 | **Costo.** Una unidad de vía cuesta más que un receptor de radio simple (**conocimiento general**), y son unas 3.900 esquinas | Se despliega por etapas, junto con la renovación gradual de la decisión 1, empezando por las avenidas. Una esquina sin unidad de vía solo recibe la prioridad de PER-2 |
-| **Variante de radio equivocada.** Si se elige la que después se abandona, hay que cambiar las radios | La radio queda detrás de un adaptador; los mensajes y la seguridad no cambian |
+| **Variante de radio equivocada.** Si se elige la que después se abandona, hay que cambiar las radios | La radio queda detrás de un adaptador; los mensajes y la seguridad no cambian. La [12.9](#129-variante-de-radio-v2x) pide unidades de vía duales, así que solo cambiarían las unidades de a bordo |
 
 ### Consecuencias
 
@@ -271,7 +272,7 @@ Los dos primeros motivos son los principales.
 ### Qué queda pendiente
 
 1. **Confirmación del grupo.** El cambio del 8/12 lo decidió Franco; falta que el grupo lo apruebe.
-2. **Variante de radio.** ITS-G5 o C-V2X, en la pregunta 12. La nota de Kapsch no dice cuál usa la prueba [AV].
+2. ~~**Variante de radio.** ITS-G5 o C-V2X, en la pregunta 12. La nota de Kapsch no dice cuál usa la prueba [AV].~~ Resuelto en la [12.9](#129-variante-de-radio-v2x): unidades de vía duales y flota en C-V2X.
 3. **Autorización de la banda.** Con qué permiso opera la prueba y qué haría falta para un despliegue permanente.
 4. **Perfil de mensajes.** Las normas exactas del pedido de prioridad, de su respuesta y de la firma, según el perfil estadounidense o el europeo. **Conocimiento general, sin verificar:** SRM y SSM en SAE J2735, SREM y SSEM en ETSI, y firma según IEEE 1609.2.
 5. **Interfaz entre la unidad de vía y el controlador,** para los controladores nuevos y para los viejos.
@@ -402,7 +403,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.6 | Lenguajes y frameworks del centro | Cerrada: Java con Spring Boot, mensajes en Protocol Buffers y consola en React |
 | 12.7 | Video a pedido | Cerrada: MediaMTX, SRT desde la esquina y WebRTC hacia la consola |
 | 12.8 | Observabilidad, identidad y secretos | Cerrada: OpenBao, Keycloak, cert-manager y Prometheus con Loki, Tempo y Grafana |
-| 12.9 | Variante de radio V2X | Abierta |
+| 12.9 | Variante de radio V2X | Cerrada: unidades de vía duales y flota en C-V2X |
 | 12.10 | Metodologías y procesos | Abierta |
 
 ### 12.1 Broker MQTT
@@ -949,6 +950,50 @@ Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda
 5. **Federación con la Ciudad.** Confirmar qué directorio de personal usa el Gobierno de la Ciudad.
 6. **Retención** de registros y trazas.
 
+### 12.9 Variante de radio V2X
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve el pendiente 2 de la [decisión 8](#decisión-8-prioridad-de-emergencias).
+
+La decisión 8 dejó la radio detrás de un adaptador, porque V2X tiene dos variantes en 5,9 GHz que no se entienden entre sí (resumen) [DG]: ITS-G5, basada en 802.11p como el DSRC estadounidense, y C-V2X, de origen celular, que sigue con LTE-V2X y 5G NR-V2X. Las dos comparten los mensajes y la seguridad (**conocimiento general**). Las letras entre corchetes remiten a la sección [Variante de radio V2X](investigacion-scats-y-scoot.md#variante-de-radio-v2x) de la investigación.
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Unidades de vía | El pliego exige unidades de vía de modo dual, con una radio ITS-G5 y una C-V2X activas a la vez. Existen en el mercado: la RIS-9260 de Kapsch, por ejemplo, funciona así en más de 100 unidades de un corredor de Colorado (resumen) [DC]; [DD]. Debería haber más fabricantes con unidades duales para que la licitación no quede atada a uno: falta verificarlo | Unidades de una sola variante: si la región elige la otra, hay que cambiar unas 3.900 unidades montadas en postes |
+| Unidades de a bordo | La flota del SAME y de Bomberos usa C-V2X | ITS-G5 en la flota: Estados Unidos abandonó la misma radio física, DSRC [AF, párr. 60], así que su ecosistema se achica. Unidades de a bordo duales: suman costo en cientos de vehículos sin una ganancia, porque las esquinas ya escuchan las dos variantes |
+| Canales | Cada variante usa su propio canal dentro de la banda, para que convivan sin interferirse. El plan de canales se ajusta a lo que atribuya ENACOM. **Conocimiento general, sin verificar** | Compartir canal entre las dos: se interfieren |
+
+#### Por qué
+
+- **La incertidumbre se cubre donde un error sale más caro.** Las unidades de vía son unas 3.900, montadas en postes y con su instalación. La flota son unos cientos de vehículos. Con unidades duales, si la región termina eligiendo ITS-G5, se cambian unidades de a bordo, no esquinas. **Inferencia.**
+- **C-V2X es la dirección de la región.** Estados Unidos dejó el tramo superior de la banda para C-V2X [AF, párr. 2], y Brasil reservó espectro y apuesta a C-V2X (resumen) [DE]; [DF]. Lo que haga ENACOM probablemente tome en cuenta al Mercosur. **Inferencia.**
+- **Europa no cierra la discusión.** La Unión Europea dejó la banda neutral entre tecnologías y rechazó en 2019 imponer ITS-G5 (resumen) [DG]. El vínculo de la Ciudad con ASFINAG [AW] podría inclinarla hacia el modelo europeo. Las unidades duales cubren ese caso. **Inferencia.**
+- **Cualquier vehículo con un equipo estándar obtiene paso.** Una ambulancia de la Provincia, un colectivo (MAN-2) o, a futuro, un auto particular con V2X, sea cual sea su variante. Es el escenario INT nuevo que propuso la revisión de la decisión 8. **Inferencia.**
+- **Es el adaptador de la decisión 8 llevado al pliego.** La seguridad está en el mensaje firmado, no en la radio, así que la aplicación de control de la 12.5 recibe el mismo pedido de prioridad por cualquiera de las dos radios. **Inferencia.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Costo | Cada unidad de vía lleva dos radios y cuesta más | Se despliega por etapas, empezando por las avenidas (decisión 8). La diferencia se paga una sola vez, contra el costo de reemplazar todas las unidades |
+| Pocos fabricantes de unidades duales | La licitación podría tener un solo oferente | Verificar el mercado antes del pliego. Si no hay competencia, se aceptan unidades de una sola variante que se puedan ampliar con un módulo |
+| La banda sigue sin atribuir | Es el riesgo de la decisión 8, que esta elección no cambia | El plan alternativo de la decisión 8: el mismo mensaje firmado sobre una radio de banda libre |
+
+#### Consecuencias
+
+- **La flota define el perfil de mensajes.** Con la flota en C-V2X, el perfil estadounidense de mensajes y de firma (SAE J2735 e IEEE 1609.2) es el candidato natural para el pendiente 4 de la decisión 8. Las unidades duales soportan también el perfil europeo (resumen) [DC]. **Inferencia.**
+- **Certificados de las unidades de vía.** Las dos radios de una misma unidad firman con el certificado que le emite la autoridad de los vehículos de la ASI (decisión 8).
+- **Energía.** Las dos radios consumen de la batería de la decisión 9. Hay que sumarlas al cálculo de autonomía.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes,** sobre todo la de Brasil, cuyas cifras no coinciden, y buscar una decisión europea reciente.
+3. **Otros fabricantes** de unidades de vía duales.
+4. **Qué variante usa la prueba de Kapsch** en Buenos Aires: la nota no lo dice [AV].
+5. **Plan de canales,** cuando ENACOM atribuya la banda.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -965,7 +1010,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.9 y 12.10 de la [decisión 12](#decisión-12-tecnologías): variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Queda la subpregunta 12.10 de la [decisión 12](#decisión-12-tecnologías): metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 

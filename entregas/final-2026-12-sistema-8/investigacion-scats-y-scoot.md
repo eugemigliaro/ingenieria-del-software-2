@@ -444,6 +444,16 @@ Verificación del 9/12, toda por resumen de búsqueda.
 - **OpenTelemetry.** Se graduó en la CNCF el 21/5/2026. Es un proyecto *open source* y neutral respecto de los proveedores, que estandariza la recolección, el procesamiento y la exportación de métricas, registros y trazas, y funciona junto a Prometheus. (resumen) [DA]
 - **Prometheus.** Fue el segundo proyecto graduado de la CNCF, en 2018, después de Kubernetes. No se confirmó su licencia en lo consultado. (resumen) [DB]
 
+### Variante de radio V2X
+
+Verificación del 9/12, toda por resumen de búsqueda. Completa lo que ya decía la sección [Espectro](#espectro) sobre la FCC [AF].
+
+- **Unidad de vía de modo dual.** La RIS-9260 de Kapsch admite hasta tres radios de 5,9 GHz, dos 802.11p y una C-V2X (LTE-V2X), que se activan por configuración y pueden funcionar a la vez. Soporta los estándares ETSI ITS-G5, IEEE WAVE y SAE J2735. En 2020 Kapsch la presentó a la certificación de doble uso de OmniAir. (resumen) [DC]
+- **Despliegue dual.** Más de 100 RIS-9260 funcionan en las 90 millas del corredor I-70 de Colorado, que Kapsch presenta como el primer despliegue del mundo con unidades de vía duales DSRC y C-V2X. La fuente es el propio fabricante. (resumen) [DD]
+- **Brasil.** Anatel reservó 60 MHz en la banda de 5,9 GHz para aplicaciones vehiculares, y el país sigue la tendencia mundial y apuesta a C-V2X. (resumen) [DE] Un informe de la UIT de 2023 lista para Brasil la banda de 5.855 a 5.925 MHz, 70 MHz, para comunicaciones entre vehículos y con la infraestructura, con despliegues a partir de una norma técnica revisada. Las cifras de las dos fuentes no coinciden. (resumen) [DF]
+- **Unión Europea.** En 2019 el Parlamento y los embajadores del Consejo rechazaron el acto delegado de C-ITS, que se apoyaba en ITS-G5. Volkswagen y Renault apoyaban ITS-G5; BMW, Daimler y Ford, C-V2X. La banda europea de 5,9 GHz quedó atribuida al transporte sin especificar la tecnología, por neutralidad tecnológica. No se encontró una decisión de 2025 o 2026. (resumen) [DG]
+- **Las dos variantes no se entienden entre sí,** aunque comparten la banda. (resumen) [DG]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -575,5 +585,10 @@ Consultadas el 9/12/2026:
 - **[CZ]** cert-manager, anuncio de la graduación, 12/11/2024: <https://cert-manager.io/announcements/2024/11/12/cert-manager-graduation>, y HashiCorp, «Issue certificates with cert-manager»: <https://developer.hashicorp.com/vault/docs/deploy/kubernetes/vso/cert-manager> (se usó el resumen de búsqueda)
 - **[DA]** CNCF, anuncio de la graduación de OpenTelemetry, 21/5/2026: <https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation/>, y OpenTelemetry, «Prometheus and OpenTelemetry - Better Together»: <https://opentelemetry.io/blog/2024/prom-and-otel/> (se usó el resumen de búsqueda)
 - **[DB]** O'Reilly, *Cloud Native Observability*, capítulo 4: <https://www.oreilly.com/library/view/cloud-native-observability/9781098158958/ch04.html> (se usó el resumen de búsqueda)
+- **[DC]** Kapsch TrafficCom, hoja de datos de la RIS-9260: <https://www.kapsch.net/_Resources/Persistent/3d251a8445e0bf50093903ad70b3dbed34dec7e7/KTC-CVS_RIS-9260_DataSheet.pdf> (se usó el resumen de búsqueda)
+- **[DD]** Kapsch TrafficCom, «DOT I-70 Mountain Corridor», proyecto de referencia: <https://www.kapsch.net/en/newsroom/reference-projects/dot-i-70-mountain-corridor> (se usó el resumen de búsqueda)
+- **[DE]** Teletime, «V2X no Brasil: segurança, padronização e desafios da conectividade veicular», 27/11/2025: <https://teletime.com.br/27/11/2025/v2x-no-brasil-seguranca-padronizacao-e-desafios-da-conectividade-veicular/> (se usó el resumen de búsqueda)
+- **[DF]** UIT-R, Informe M.2444-1, 2023: <https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-M.2444-1-2023-PDF-E.pdf> (se usó el resumen de búsqueda)
+- **[DG]** GSMA, «EU Member States reject connected cars legislation after telecoms lobby»: <https://www.gsma.com/about-us/regions/europe/news/eu-member-states-reject-connected-cars-legislation-after-telecoms-lobby/>, y RCR Wireless, 23/4/2019: <https://www.rcrwireless.com/20190423/5g/wi-fi-edges-europes-fight-over-driving-tech> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
