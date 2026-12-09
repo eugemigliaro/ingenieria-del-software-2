@@ -77,13 +77,13 @@ En los dos sistemas, la coordinación sin conexión depende de relojes locales:
 
 ## Datos de CABA
 
-Todos salen de resúmenes de búsqueda; ninguna nota se leyó completa.
+El 9/12 se buscaron fuentes oficiales: la cantidad de cruces tiene un *dataset* del Gobierno de la Ciudad, que se leyó completo. El resto sale de prensa.
 
 | Dato | Valor | Fuente |
 |---|---|---|
-| Cruces semaforizados | Entre 3.836 y unos 3.900 | [K]; [L] |
-| Semáforos | 23.609 vehiculares y 16.848 peatonales | Nota de prensa sin enlace verificado |
-| Cruces centralizados | Cerca del 80 %, monitoreados en tiempo real desde el Centro de Gestión de la Movilidad | [K] |
+| Cruces semaforizados | Unos 4.000 registros en el *dataset* oficial «Cruces Semaforizados», actualizado el 25/11/2026, que incluye los titilantes; su año de inauguración más reciente es 2018, así que puede estar desactualizado. La prensa da entre 3.836 (2018) y casi 3.900 (2026) | [FI]; [K]; [L] |
+| Semáforos | 23.609 vehiculares y 16.848 peatonales, en unas 4.000 intersecciones, en 2022 | [FJ], contenido patrocinado por el Gobierno de la Ciudad |
+| Cruces centralizados | Cerca del 80 %, monitoreados en tiempo real desde el Centro de Gestión de la Movilidad, en 2018. No hay fuente oficial del porcentaje, y el *dataset* no tiene un campo de centralización | [K]; [FI] |
 | Control adaptativo existente | En algunas avenidas de alto caudal, según notas de prensa | Sin enlace verificado |
 | Uso de IA | Un proyecto con Google que sugiere ajustes de tiempos a los ingenieros | [M] |
 
@@ -117,6 +117,7 @@ Verificación del 7/12 para la pregunta 6 del [registro de decisiones](decisione
 
 - **La Ciudad tiene fibra óptica propia.** En 2018 anunció que ampliaba su red de 200 a 635 km y de 10 a 100 Gbps, con una inversión de 230 millones de pesos, para conectar escuelas, hospitales, sedes comunales y unas 2.500 cámaras de seguridad. La nota no menciona semáforos ni dice si la red tiene forma de anillo. [N]
 - **Además, tiene una red de comunicaciones específica para tránsito.** En 2026 licitó sus «obras, mantenimiento y actualización»: tendidos de fibra óptica, cableado estructurado, enlaces inalámbricos, equipamiento activo y pasivo, y la adecuación de módems y routers con tecnología 4G o 5G. El contrato dura 60 meses, se divide en dos áreas y suma unos $20.928 millones; es la Licitación Pública 10241-0044-LPU26, autorizada por la Resolución 211/2026 del Ministerio de Movilidad e Infraestructura. [O] La nota no dice qué medio usa cada cruce.
+- **El pliego de la licitación dice qué medios hay.** Conviven tres: pares de cobre de «sistemas antiguos», que unen cada controlador con los vecinos o con la computadora de tránsito; fibra, con una red troncal y una de última milla con equipos de tipo GPON; y 4G o 5G en las zonas sin fibra, con routers con SIM, plan M2M, VPN y varios APN. No dice qué proporción usa cada medio, no menciona anillos ni redundancia de la fibra, y no nombra marcas ni protocolos de los controladores. Las fallas llegan desde la Central de Tránsito Urbano y se gestionan en SAP; la reparación es de 48 h hábiles para fibra o cobre y de 24 h hábiles para los enlaces inalámbricos. [FK]
 - **Hoy la pérdida de conexión deja al centro a ciegas.** El manual de la sala de operaciones del Centro de Monitoreo y Gestión de la Movilidad dice que la falla típica es la de comunicación: el centro pierde la conexión con el equipo de la calle y no sabe si el semáforo está apagado o funcionando, así que lo valida con cámaras o agentes. [P, p. 17]
 - **Solo algunos cruces tienen UPS.** Ante un corte de luz, el manual no manda agentes a los «semáforos críticos con UPS». [P, p. 14] Si más del 20 % de los semáforos figura sin conexión, se trata como un posible corte de luz. [P, p. 38]
 
@@ -128,7 +129,7 @@ Verificación del 7/12 para la pregunta 6 del [registro de decisiones](decisione
 | NTCIP 1202 | Define los datos que un centro intercambia con un controlador actuado, en formato SNMP. La versión 3 es de 2019; la 4 pasa a SNMPv3 y abandona SNMPv1, y estaba en votación. La desarrollan ITE, AASHTO y NEMA, de Estados Unidos | [S] |
 | OCIT-O | Interfaz entre el centro y los controladores de semáforos que se usa en la Unión Europea. Es un protocolo propietario y publicado de la OCIT Developer Group, una asociación de fabricantes de semáforos con sede en Alemania. No es un estándar formal hecho con reglas abiertas, y ARC-IT señala que no da seguridad | [T] |
 | UTMC | Programa británico que estandariza datos compartidos entre sistemas de tránsito. Wikipedia no le atribuye una interfaz con los controladores | [U] |
-| APN privado | Claro Argentina lo ofrece como una «red privada construida sobre la red de Claro» para comunicación entre máquinas, en un caso de 2024. No se verificó la oferta de los demás operadores | [V] |
+| APN privado | Claro Argentina lo ofrece como una «red privada construida sobre la red de Claro» para comunicación entre máquinas [V], y lo nombra en otros casos de éxito [FM]. Movistar ofrece conectividad IoT gestionada y redes privadas móviles LTE y 5G, pero su página no habla de APN privado [FN]. La oferta de Personal no se pudo verificar | [V]; [FM]; [FN] |
 | Ancho de banda de una cámara | Para 1080p entre 15 y 30 cuadros por segundo: 1,5 a 2,5 Mbps con H.264 y 1 a 2 Mbps con H.265 | [W] |
 
 ### Qué se puede tomar para el informe
@@ -250,6 +251,7 @@ Verificación del 7/12 para la pregunta 9 del [registro de decisiones](decisione
 ### Energía
 
 - **Respaldo de batería en semáforos.** Según el manual de semáforos de Texas, una intersección con lámparas LED consume de 400 a 600 W y cuatro baterías de 12 V la sostienen de cuatro a seis horas. Para tener respaldo, la intersección tiene que ser LED. [AJ]
+- **Semáforos LED en CABA.** En 2017, la Ciudad informó que el 100 % de sus semáforos era LED. [FL] Es prensa de 2017: no se encontró una fuente oficial vigente.
 - **Arranque después de un corte.** Si una esquina vuelve de un corte y recibe un pedido de prioridad, el MUTCD recomienda evitar indicaciones que confundan. Una de las opciones es completar la secuencia normal de arranque antes de atender el pedido. [AG, p. 709]
 - **Cortes de luz en CABA.**
   - Una auditoría del ENRE midió que, entre septiembre de 2024 y febrero de 2025, cada usuario de Edesur estuvo en promedio 7,37 h sin luz, contra una meta de 3,81 h. Las comunas 9, 7, 4 y 8 son las de más horas de corte. [AK]
@@ -365,6 +367,17 @@ Verificación del 8/12 para la pregunta 12 del [registro de decisiones](decision
 - **Proxy MQTT de Confluent.** Permite que clientes MQTT 3.1.1 publiquen directo en Kafka. Está marcado como obsoleto desde Confluent Platform 7.9 y se va a retirar, y Confluent recomienda usar un broker MQTT con conectores. [BF] Figura entre los componentes de la licencia Enterprise de Confluent Platform 8.4. [BG]
 - **Kafka en la materia.** La clase lo da como tecnología típica del procesamiento de flujos de eventos. [CL08-P, p. 54]
 
+Verificación del 9/12, para la revisión de la [12.2](decisiones.md#122-bus-interno-del-centro), que pasó a RabbitMQ solo:
+
+- **RabbitMQ: *streams*.** Un *stream* es un log replicado y persistente: los mensajes no se borran al leerlos, sino por retención, según el tamaño total, la antigüedad o las dos cosas. Un lector puede empezar desde el principio, el final, un offset o una hora. Los clientes AMQP 0.9.1 los leen como colas, con argumentos propios. No soportan prioridades, colas de mensajes muertos ni QoS global. [FP]
+- **RabbitMQ: *streams* sin compactación.** La documentación solo describe la retención por tamaño y por antigüedad; no hay una opción que conserve el último mensaje de cada clave. La deduplicación de publicaciones es otra cosa: usa el nombre del productor y un identificador de publicación. [FP]
+- **RabbitMQ: réplicas de un *stream*.** Tiene un líder y réplicas, y es un sistema de quórum: con tres réplicas tolera la caída de una sin perder disponibilidad. La confirmación al productor sale recién cuando una mayoría de réplicas tiene el mensaje. Los *streams* no fuerzan la escritura a disco, así que un apagado brusco puede perder datos en la réplica de ese nodo; la documentación da a las colas de quórum como más seguras. [FP]
+- **RabbitMQ: *super streams*.** Un *super stream* es un *stream* lógico particionado en *streams* comunes, uno por partición. La partición la elige el cliente que publica, con una clave que saca del mensaje: por *hash* o por correspondencia directa con la clave. La documentación advierte que suman complejidad y no son la opción por defecto. [FP]; [FQ]
+- **RabbitMQ: consumidor activo único.** Está desde la versión 3.11. Entre las instancias de un lector con el mismo nombre, solo una recibe mensajes, y si se detiene o cae, otra toma su lugar. En un *super stream* hay un consumidor activo por partición. El lector guarda en el broker hasta dónde leyó, en forma automática o manual, y retoma desde ahí. [FP]; [FQ] Está documentado en el cliente Java del protocolo de *streams* [FQ] y en Spring AMQP, que publica en *super streams* y los consume con consumidores activos únicos [FR]. No se encontró si funciona con clientes AMQP 0.9.1.
+- **RabbitMQ: procesamiento de flujos.** Las páginas leídas no describen ventanas, agregaciones ni joins. [FP]
+- **Kafka Streams: ventanas y joins.** El DSL tiene ventanas de salto, fijas, deslizantes y de sesión, y joins entre flujos, que siempre son por ventana; un ejemplo usa ventanas fijas de un minuto. Los joins exigen que las entradas estén particionadas igual. [FT] (resumen, salvo los nombres de las ventanas)
+- **Kafka: compactación.** Un tópico compactado conserva al menos el último valor de cada clave, y es lo que respalda una KTable. [FT] (resumen)
+
 ### Base transaccional
 
 - **Licencias de la base transaccional.** PostGIS va bajo GPL versión 2 o posterior, con algunas partes bajo MIT o BSD y la documentación bajo CC BY-SA 3.0. Patroni va bajo MIT, y etcd bajo Apache 2.0. [DX]
@@ -385,6 +398,7 @@ Verificación del 8/12 para la pregunta 12 del [registro de decisiones](decision
 - **Replicación de ClickHouse.** Por defecto, una inserción espera la confirmación de una sola réplica; si esa réplica desaparece antes de propagar los datos, se pierden. Una opción hace esperar a más réplicas. Los bloques idénticos (mismo tamaño, mismas filas, en el mismo orden) se escriben una sola vez, sin importar a qué réplica llegue el reintento. La replicación es asincrónica y multiprimaria, y la documentación dice que duplicar datos entre centros de datos es su propósito principal. [BP]
 - **Motor de tablas Kafka.** El consumo lo impulsa una vista materializada, que lee del tópico en segundo plano. La documentación advierte que las filas ya consumidas se pueden perder si se descarta la caché del sistema operativo antes de escribirlas a disco, y recomienda activar `fsync_after_insert` y `fsync_part_directory` en la tabla de destino; eso achica la ventana de pérdida, pero no la elimina. [BQ] La guía de integración dice que entrega al menos una vez, así que puede haber repetidos, por ejemplo al rebalancear Kafka. [DZ]
 - **Kafka con Protocol Buffers en ClickHouse.** El motor acepta todos los formatos de ClickHouse, y la documentación trae un ejemplo con `kafka_format = 'ProtobufSingle'`, que es el que corresponde cuando cada mensaje de Kafka es un solo Protobuf. Hace falta el esquema: un archivo `.proto` en el directorio de esquemas del servidor, indicado como `'archivo.proto:Mensaje'`. Para mensajes mal formados, `kafka_handle_error_mode` admite una cola de descarte. [BQ]; [EG]
+- **Motor de tablas RabbitMQ de ClickHouse.** Declara sus propias colas, durables, o lee de colas existentes. Cada mensaje se lee una sola vez, y confirma al broker después de pasar cada lote a las vistas materializadas. La página no menciona los *streams* ni la lectura desde un offset. Tiene la misma advertencia que el motor Kafka sobre la caché del sistema operativo, y recomienda `fsync_after_insert`. [FS]
 - **ClickHouse Keeper.** Coordina la replicación y usa Raft. Con tres nodos sigue funcionando si cae uno, y la guía tiene un ejemplo con un tercer nodo que solo desempata, sin datos. [BS] La documentación recomienda servidores dedicados en producción. [EA] Poner cada nodo en un dominio de falla distinto no está en la documentación oficial: se deduce del quórum por mayoría, porque con dos sitios el que tiene dos nodos se lleva el quórum. **Inferencia.**
 - **En la materia.** Las bases de uso analítico guardan grandes volúmenes históricos, solo reciben agregados de filas y precalculan agregaciones [JC05, p. 10]. Las bases columnares guardan los datos por columna: aceleran las búsquedas y las proyecciones sobre pocas columnas, y dificultan las escrituras y las consultas de muchas columnas [JC05, p. 32].
 
@@ -702,5 +716,17 @@ Consultadas el 9/12/2026:
 - **[FF]** Configuración de Alertmanager: <https://prometheus.io/docs/alerting/latest/configuration/>; integraciones de Prometheus: <https://prometheus.io/docs/operating/integrations/>; Jasmin: <https://github.com/jookies/jasmin>; Gammu: <https://docs.gammu.org/smsd/>
 - **[FG]** GitLab, documentación de Code Owners, aprobaciones, reglas de aprobación y ramas protegidas: <https://docs.gitlab.com/user/project/codeowners/>, <https://docs.gitlab.com/user/project/merge_requests/approvals/>, <https://docs.gitlab.com/user/project/merge_requests/approvals/rules/>, <https://docs.gitlab.com/user/project/repository/branches/protected/>
 - **[FH]** Forgejo, ramas protegidas, preguntas frecuentes y versiones: <https://forgejo.org/docs/latest/user/protection/>, <https://forgejo.org/faq/>, <https://forgejo.org/releases/>
+- **[FI]** Gobierno de la Ciudad de Buenos Aires, *dataset* «Cruces Semaforizados», BA Data, actualizado el 25/11/2026: <https://data.buenosaires.gob.ar/dataset/cruces-semaforizados>; archivo CSV: <https://cdn.buenosaires.gob.ar/datosabiertos/datasets/transporte-y-obras-publicas/cruces-semaforizados/cruces-semaforizados.csv>
+- **[FJ]** La Nación, «Semáforos en CABA: ¿sabés cómo funcionan?», 30/10/2022, contenido patrocinado por el Gobierno de la Ciudad: <https://www.lanacion.com.ar/autos/semaforos-en-caba-sabes-como-funcionan-nid30102022/>
+- **[FK]** Gobierno de la Ciudad, Resolución 211/MMIGC/26, Boletín Oficial N.º 7402, 3/7/2026: <https://documentosboletinoficial.buenosaires.gob.ar/publico/20260703.pdf>; Pliego de Condiciones Particulares: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MMIGC-MMIGC-211-26-ANX.pdf>; Pliego de Especificaciones Técnicas: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MMIGC-MMIGC-211-26-ANX-1.pdf>; Pliego de Condiciones Técnicas para el Mantenimiento: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MMIGC-MMIGC-211-26-ANX-2.pdf>
+- **[FL]** Ecoticias, «La Ciudad de Buenos Aires continúa con el recambio de luminarias LED», 9/11/2017: <https://www.ecoticias.com/eco-america/176780_la-ciudad-de-buenos-aires-continua-con-el-recambio-de-luminarias-led>
+- **[FM]** Claro Argentina, casos de éxito de Ellie Care y de SILSTECH: <https://www.claro.com.ar/empresas/servicios/casos_de_exito/ellie_care_iot>, <https://landing.claro.com.ar/p/casos-de-exito/caso-silstech.pdf>
+- **[FN]** Movistar Empresas Argentina, «IoT»: <https://www.movistarempresas.com.ar/corporativos/iot>
+- **[FO]** Auditoría General de la Ciudad de Buenos Aires, Proyecto N.º 10.23.04, «Registro Informatizado de Bienes y Servicios», informe final, septiembre de 2024: <https://www.agcba.gov.ar/docs/inf-20240917_REGISTRO-INFORMATIZADO-DE-BIENES-Y-SERVICIOS.pdf>
+- **[FP]** RabbitMQ, «Streams and Super Streams» y «Stream Plugin», documentación de la versión 4.4: <https://www.rabbitmq.com/docs/streams>, <https://www.rabbitmq.com/docs/stream>; «RabbitMQ 3.11 Feature Preview: Super Streams» y «Single Active Consumer for Streams», blog, julio de 2022: <https://www.rabbitmq.com/blog/2022/07/13/rabbitmq-3-11-feature-preview-super-streams>, <https://www.rabbitmq.com/blog/2022/07/05/rabbitmq-3-11-feature-preview-single-active-consumer-for-streams>
+- **[FQ]** RabbitMQ, cliente Java de *streams*, documentación de la versión 1.13.2: <https://rabbitmq.github.io/rabbitmq-stream-java-client/stable/htmlsingle/>. Las secciones de creación de *super streams* y de filtrado se vieron solo por resumen
+- **[FR]** Spring AMQP, «Using the RabbitMQ Stream Plugin», versión 4.2.0: <https://docs.spring.io/spring-amqp/reference/stream.html>
+- **[FS]** ClickHouse, documentación del motor de tablas RabbitMQ: <https://clickhouse.com/docs/engines/table-engines/integrations/rabbitmq>
+- **[FT]** Apache Kafka, «Streams DSL» y «Design», documentación de la versión 4.1: <https://kafka.apache.org/41/streams/developer-guide/dsl-api/>, <https://kafka.apache.org/41/design/design/>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

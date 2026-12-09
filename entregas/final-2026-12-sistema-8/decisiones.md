@@ -19,14 +19,14 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 | 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
 | 11 | Alojamiento del centro | Los servidores del centro corren replicados en dos centros de datos comerciales de Buenos Aires (*colocation*), uno en zona Edenor y otro en zona Edesur, con un testigo en un tercer lugar que solo vota. La autoridad certificante de los vehículos la opera la ASI, con la clave raíz fuera de línea | Un mismo corte de luz no apaga los dos sitios; sin nube, la restricción IaaS se cumple sin discusión; el testigo evita el *split brain*; otro organismo emite los certificados | [Decisión 11](#decisión-11-alojamiento-del-centro) |
-| 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Las colas de ingesta del centro se replican por consenso; las sesiones de las esquinas, no | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); falta que el grupo la confirme |
-| 12.2 | Bus interno del centro | Apache Kafka, alimentado por un puente propio desde RabbitMQ y particionado por zona. La prioridad de emergencia no pasa por Kafka | Aísla la red de campo de los lectores internos (TOL-5), da un optimizador por zona con relevo automático (decisión 5, DIS-2) y trae resuelto el cruce de fuentes de SEG-8. Se acepta operar un segundo sistema de mensajería | [12.2](#122-bus-interno-del-centro); falta que el grupo la confirme |
+| 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Lo que publican las esquinas va a *streams* replicados por consenso, que son también el bus interno (12.2); las sesiones de las esquinas no se replican | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); falta que el grupo la confirme |
+| 12.2 | Bus interno del centro | *Streams* de RabbitMQ, en el mismo cluster de la 12.1, sin Kafka. Los conteos validados van en un *super stream* con una partición por zona. La prioridad de emergencia no depende del bus | Da relectura, varios lectores y un optimizador por zona con relevo automático (decisión 5, DIS-2) sin sumar otro sistema ni un puente. El cruce de fuentes de SEG-8 y el último valor por esquina son código propio. Se acepta que el cluster de las esquinas atienda también a los lectores internos | [12.2](#122-bus-interno-del-centro); revisada el 9/12, falta que el grupo la confirme |
 | 12.3a | Base de datos transaccional | PostgreSQL, con un primario en un sitio y una réplica sincrónica en el otro. Patroni cambia de primario solo, y etcd desempata con un miembro por sitio y un tercero en el lugar del testigo | No hace falta escalar escrituras, y primario–secundario es el modelo más soportado [JC05, p. 16]. El tercer voto no guarda datos del sistema, como pide la decisión 11. La réplica sincrónica cumple el «sin perder los planes vigentes» de DIS-2 | [12.3a](#123a-base-de-datos-transaccional); falta que el grupo la confirme |
-| 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde Kafka. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque Kafka conserva días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
+| 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde los *streams* de RabbitMQ por un cargador propio. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque los *streams* conservan días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
 | 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
-| 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan Kafka y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro) |
+| 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan el consumidor activo único de RabbitMQ y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro) |
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina) |
-| 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con Kafka Streams para la validación cruzada. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | Kafka Streams ya obliga a usar la JVM, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro) |
+| 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con el soporte de *streams* de Spring AMQP para leer y escribir el bus. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | El relevo por zona de los *streams* está documentado para Java y Spring, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro) |
 | 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido) |
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos) |
 | 12.9 | Variante de radio V2X | El pliego exige unidades de vía de modo dual, con radios ITS-G5 y C-V2X activas a la vez. La flota del SAME y de Bomberos usa C-V2X | Las unidades de vía son caras de cambiar, y la flota no. C-V2X es la dirección de Estados Unidos y de Brasil, y Europa sigue neutral. Cualquier vehículo con un equipo estándar obtiene paso | [12.9](#129-variante-de-radio-v2x) |
@@ -170,17 +170,17 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Estructura | Un árbol por esquina: `v1/esquina/{id}/{tipo}`. El ID de la esquina no lleva puntos, por ejemplo `E01234`, y coincide con el nombre de su certificado (12.8). El centro lee con comodines, por ejemplo `v1/esquina/+/conteo`. La esquina no sabe a qué zona pertenece: el puente la agrega al pasar a Kafka (12.2) | Por zona, `v1/zona/{z}/esquina/{id}/{tipo}`: la zona deja de ser lógica, porque mover una esquina de zona obliga a reconfigurarla, y suma niveles y permisos más difíciles. Por tipo, con el ID dentro del mensaje, `v1/conteo`: el broker no puede impedir que una esquina publique con el ID de otra, en contra de SEG-5, ni mandarle una orden a una sola esquina |
+| Estructura | Un árbol por esquina: `v1/esquina/{id}/{tipo}`. El ID de la esquina no lleva puntos, por ejemplo `E01234`, y coincide con el nombre de su certificado (12.8). El centro lee con comodines, por ejemplo `v1/esquina/+/conteo`. La esquina no sabe a qué zona pertenece: la validación cruzada la agrega al escribir los conteos validados (12.2) | Por zona, `v1/zona/{z}/esquina/{id}/{tipo}`: la zona deja de ser lógica, porque mover una esquina de zona obliga a reconfigurarla, y suma niveles y permisos más difíciles. Por tipo, con el ID dentro del mensaje, `v1/conteo`: el broker no puede impedir que una esquina publique con el ID de otra, en contra de SEG-5, ni mandarle una orden a una sola esquina |
 | Permisos | Cada esquina escribe solo en `v1/esquina/{username}/(conteo\|estado\|evento\|respuesta)` y lee solo `v1/esquina/{username}/(parametros\|prioridad\|orden)`. Sin permisos definidos, todo queda permitido [EK]; [EL] | — |
 | Sobre común | Todo mensaje lleva el ID de la esquina, que el centro compara con el certificado; el número de secuencia de CON-4, para descartar repetidos y detectar huecos; la hora satelital (decisión 9) y la versión del formato | — |
 | Vencimiento | Los parámetros, las prioridades y las órdenes llevan dentro del mensaje la hora en que vencen, medida con la hora satelital de la esquina | El *message expiry* de MQTT 5: depende del broker, y no se verificó cómo lo trata RabbitMQ. **Inferencia** |
-| Confirmación | El agente de enlace borra un mensaje de SQLite al recibir el PUBACK, que RabbitMQ envía recién cuando una mayoría de réplicas de la cola de quórum lo guardó [EI] | Una confirmación propia del centro: repite lo que ya garantiza el PUBACK |
+| Confirmación | El agente de enlace borra un mensaje de SQLite al recibir el PUBACK, que RabbitMQ envía recién cuando una mayoría de réplicas del *stream* lo guardó [EI]; [FP] | Una confirmación propia del centro: repite lo que ya garantiza el PUBACK |
 
 **De la esquina al centro**, con QoS 1:
 
 | Tipo | Contenido | Cuándo |
 |---|---|---|
-| `conteo` | Por acceso: vehículos, ocupación, fuente (bucle o cámara) y estado del detector | Uno por ciclo. Kafka Streams lo agrupa por minuto para SEG-8 |
+| `conteo` | Por acceso: vehículos, ocupación, fuente (bucle o cámara) y estado del detector | Uno por ciclo. La validación cruzada lo agrupa por minuto para SEG-8 |
 | `estado` | Modo (plan central, adaptativo local, horario fijo o intermitente), parámetros vigentes, fase en curso, versión del software, fuente de hora, batería y enlace activo (fibra o celular) | Al conectarse y cada minuto. Si deja de llegar, la esquina está caída o aislada |
 | `evento` | Cambio de modo, falla de un detector, actuación del monitor de conflictos, prioridad atendida por V2X (PER-1), clip preservado y puerta abierta | Cuando ocurre |
 | `respuesta` | Si aplicó o rechazó una orden o unos parámetros, y por qué; por ejemplo, porque no pasaron la matriz de conflictos (SEG-1) | Ante cada mensaje del centro |
@@ -204,7 +204,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 - **Una orden a toda la ciudad son 3.900 mensajes.** El centro los publica en un bucle. Pasa poco: por ejemplo, al cambiar de versión del formato.
 - **La versión del tópico solo cambia ante una ruptura.** Las versiones compatibles del formato solo agregan campos (12.6) y conviven bajo `v1`.
-- **Tópicos de Kafka.** Se derivan de estos tipos en la [12.2](#122-bus-interno-del-centro).
+- ***Streams* del centro.** Se derivan de estos tipos en la [12.2](#streams-del-centro).
 - **Diagrama.** El modelo de mensajes en Protobuf va en la vista lógica (decisión 14).
 
 ### Qué queda pendiente
@@ -299,7 +299,7 @@ Los dos primeros motivos son los principales.
 
 | Riesgo | Cómo se acota |
 |---|---|
-| **La banda no está atribuida.** No se encontró ninguna resolución de ENACOM que atribuya 5,9 GHz a transporte inteligente (resumen), y no se sabe con qué autorización opera la prueba de Kapsch | Plan alternativo: el mismo mensaje firmado sobre una radio de banda libre, con otro adaptador. Falta leer el Cuadro de Atribución de Bandas de Frecuencias |
+| **La banda no está atribuida.** No se encontró ninguna resolución de ENACOM que atribuya 5,9 GHz a transporte inteligente [FA], y no se sabe con qué autorización opera la prueba de Kapsch | Plan alternativo: el mismo mensaje firmado sobre una radio de banda libre, con otro adaptador. Falta leer el Cuadro de Atribución de Bandas de Frecuencias |
 | **Alcance.** A 5,9 GHz la señal se atenúa más que a 900 MHz y rodea peor los edificios (**conocimiento general**). Los 580 m no están validados | El vehículo suele venir por la misma avenida, con línea de vista hacia la esquina. Mientras el centro funciona, PER-2 anticipa el pedido. Hay que medirlo en el terreno |
 | **Costo.** Una unidad de vía cuesta más que un receptor de radio simple (**conocimiento general**), y son unas 3.900 esquinas | Se despliega por etapas, junto con la renovación gradual de la decisión 1, empezando por las avenidas. Una esquina sin unidad de vía solo recibe la prioridad de PER-2 |
 | **Variante de radio equivocada.** Si se elige la que después se abandona, hay que cambiar las radios | La radio queda detrás de un adaptador; los mensajes y la seguridad no cambian. La [12.9](#129-variante-de-radio-v2x) pide unidades de vía duales, así que solo cambiarían las unidades de a bordo |
@@ -390,7 +390,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 
 - **Detección de falsificaciones.** Si la hora satelital salta o se aleja de la del centro más allá de un umbral, la esquina deja de usarla, sigue con su reloj local y avisa al centro. Sin el centro, solo puede detectar los saltos.
 - **Arranque después de un corte.** La esquina completa su secuencia de arranque antes de atender un pedido de prioridad, una de las opciones que da el MUTCD [AG, p. 709].
-- **Lámparas LED.** El manual de Texas exige que la intersección sea LED para tener respaldo de batería [AJ]. Queda como supuesto que los semáforos de CABA ya lo son.
+- **Lámparas LED.** El manual de Texas exige que la intersección sea LED para tener respaldo de batería [AJ]. En 2017, la Ciudad informó que el 100 % de sus semáforos era LED [FL]; es prensa y no hay fuente oficial vigente, así que queda como supuesto.
 - **Hora del centro.** Desde la [decisión 13](#hora-de-los-controladores-viejos), cada sitio tiene un servidor NTP con receptor satelital, contra el que la esquina compara su hora.
 - **Nodos de agregación.** Sus UPS de la decisión 6 tienen que durar al menos lo mismo que las esquinas críticas, de 4 a 6 h, para que esas esquinas no pierdan la conexión. **Inferencia.**
 - **Gabinete.** Cada esquina suma un receptor satelital con su antena, un TCXO y un banco de baterías dimensionado según su criticidad.
@@ -399,7 +399,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 
 1. **Umbral de falsificación.** Cuánta diferencia entre la hora satelital y la del centro dispara la alarma.
 2. **Vista física.** Sumar al gabinete el receptor satelital y las baterías, y la autonomía de los nodos de agregación.
-3. **Tabla de criticidad.** Confirmar qué criterios usa la Ciudad. El manual la menciona, pero no la describe [P, p. 32].
+3. **Tabla de criticidad.** El manual la menciona, pero no la describe [P, p. 32], y el 9/12 no se encontró ninguna publicación con sus criterios: el pliego de mantenimiento deja la prioridad de los reclamos a criterio de la Gerencia de Sistemas Inteligentes de Tránsito [FK]. Presentarla en el informe como supuesto del diseño.
 
 ## Decisión 10: algoritmo adaptativo
 
@@ -433,7 +433,7 @@ La estructura de dos niveles ya venía de la decisión 5. La esquina hace el con
 
 ### Qué queda pendiente
 
-1. ~~**Interfaz del algoritmo.**~~ Resuelto el 9/12 por Francisco, falta que el grupo lo confirme. Sale de los [tópicos de Kafka](#tópicos-de-kafka):
+1. ~~**Interfaz del algoritmo.**~~ Resuelto el 9/12 por Francisco, falta que el grupo lo confirme. Sale de los [*streams* del centro](#streams-del-centro):
 
    | | Contenido | De dónde |
    |---|---|---|
@@ -482,7 +482,7 @@ Un **sitio** es el edificio donde están instalados los servidores del centro: e
 
 1. **Proveedores concretos.** Elegir los dos centros de datos y confirmar que cada uno esté en la zona de una distribuidora distinta; el límite entre Edenor y Edesur no es una línea recta [AT].
 2. **Ubicación del testigo** y su respaldo de energía.
-3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Resuelto en la pregunta 12: el testigo aloja un nodo de RabbitMQ (12.1), un controlador de Kafka (12.2), un miembro de etcd (12.3a), un ClickHouse Keeper (12.3b) y un monitor de Ceph (12.3c). Kubernetes no tiene nada en el testigo (12.4).
+3. **Tecnología de consenso.** Qué componentes usan el testigo: base de datos, broker y orquestación. Resuelto en la pregunta 12: el testigo aloja un nodo de RabbitMQ (12.1), un miembro de etcd (12.3a), un ClickHouse Keeper (12.3b) y un monitor de Ceph (12.3c). Kubernetes no tiene nada en el testigo (12.4).
 
 ## Decisión 12: tecnologías
 
@@ -491,7 +491,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | # | Subpregunta | Estado |
 |---|---|---|
 | 12.1 | Broker MQTT entre las esquinas y el centro | Cerrada: RabbitMQ |
-| 12.2 | Bus interno del centro e historial de eventos | Cerrada: Kafka, alimentado por un puente desde RabbitMQ |
+| 12.2 | Bus interno del centro e historial de eventos | Cerrada: *streams* de RabbitMQ, sin Kafka (revisada el 9/12) |
 | 12.3a | Base de datos transaccional: planes, configuración, usuarios y auditoría | Cerrada: PostgreSQL, con Patroni y etcd |
 | 12.3b | Base de telemetría: historial de conteos y eventos | Cerrada: ClickHouse, con el dato crudo y sin agregados |
 | 12.3c | Almacenamiento de clips de video | Cerrada: Ceph, con su puerta S3 |
@@ -515,22 +515,22 @@ El broker es la única puerta entre las esquinas y el centro. Tiene que hablar M
 |---|---|---|
 | Broker | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno en cada sitio y un tercero, chico, en el lugar del testigo | EMQX: desde la versión 5.9.0 usa la licencia BSL 1.1, que permite un solo nodo en producción; un cluster exige licencia comercial [AZ]. Mosquitto: es de un solo nodo, y el clustering está solo en la edición paga [BA]; [BB]. VerneMQ: los binarios oficiales tienen una licencia con cuota anual para uso comercial, y por defecto, durante una partición, deja de aceptar conexiones y publicaciones [BC]; [BD] |
 | Sesiones de las esquinas | Cada esquina se conecta con su certificado X.509, del que el broker toma el usuario y el identificador de cliente [AX]. Sus colas no se replican. Si cae un nodo, la esquina se conecta al otro sitio, se vuelve a suscribir y el centro le reenvía los parámetros vigentes | Una cola replicada por esquina: la documentación las recomienda para unos cientos de clientes de larga vida [AX], y son unas 3.900 esquinas. Mensajes retenidos: se guardan en un solo nodo y no se replican [AX] |
-| Ingesta en el centro | Los conteos y los eventos que publican las esquinas se enrutan a pocas colas replicadas por consenso, de las que leen los servicios del centro. Desde la [12.2](#122-bus-interno-del-centro), es una cola de quórum que lee el puente hacia Kafka. La declara el puente, ligada al exchange de tópicos, antes de que publiquen las esquinas: el plugin MQTT crea colas clásicas por defecto, y un mensaje sin cola destino se confirma igual y se pierde [EI]; [EK] | Colas sin replicar: si cae el nodo, se pierde lo que la esquina ya dio por entregado, en contra de CON-4 |
+| Ingesta en el centro | Los conteos y los eventos que publican las esquinas se enrutan a *streams* replicados por consenso, de los que leen los servicios del centro. Desde la revisión de la [12.2](#122-bus-interno-del-centro), son el bus interno, sin una cola intermedia. Se declaran ligados al exchange de tópicos antes de que publiquen las esquinas: el plugin MQTT crea colas clásicas por defecto, y un mensaje sin cola destino se confirma igual y se pierde [EI]; [EK] | Colas sin replicar: si cae el nodo, se pierde lo que la esquina ya dio por entregado, en contra de CON-4 |
 
 #### Por qué
 
 - **Es el único candidato con clustering libre.** El servidor y sus plugins principales, entre ellos el de MQTT, tienen licencia MPL 2.0 [AY]. EMQX es la elección habitual, pero dejó de ser *open source* para lo que el sistema necesita [AZ], y la consigna reprueba lo privativo [FINAL-2026-12-1, p. 1].
 - **El consenso coincide con la decisión 11.** Las colas replicadas de RabbitMQ necesitan al menos tres réplicas [AX], que es el esquema de dos sitios más un tercer voto. **Conocimiento general:** usan Raft, que exige mayoría para aceptar una escritura, así que dos sitios nunca mandan a la vez.
-- **Responde a las dos advertencias de la clase.** El estilo *broker* tiene una desventaja: el broker es un punto único de falla con estado [JC02, p. 24]. Acá el broker es un cluster repartido en tres lugares, y la esquina sigue con su plan local si no lo alcanza (decisión 5). El estilo *publish–subscribe* exige tratar la pérdida de eventos [JC02, p. 26]. Acá la cubren el QoS 1, la cola de ingesta replicada y las 24 h que la esquina guarda sin enlace (CON-4).
-- **Consistencia donde no se puede perder, disponibilidad donde se puede rehacer.** Es la elección del teorema CAP, que la clase de persistencia incluye [JC05, p. 21], aplicada por tipo de dato. Los conteos y los eventos van a colas replicadas. Las sesiones de las esquinas no se replican, porque la esquina conserva sus últimos parámetros (decisión 10) y el centro puede reenviarlos. **Inferencia.**
+- **Responde a las dos advertencias de la clase.** El estilo *broker* tiene una desventaja: el broker es un punto único de falla con estado [JC02, p. 24]. Acá el broker es un cluster repartido en tres lugares, y la esquina sigue con su plan local si no lo alcanza (decisión 5). El estilo *publish–subscribe* exige tratar la pérdida de eventos [JC02, p. 26]. Acá la cubren el QoS 1, los *streams* replicados y las 24 h que la esquina guarda sin enlace (CON-4).
+- **Consistencia donde no se puede perder, disponibilidad donde se puede rehacer.** Es la elección del teorema CAP, que la clase de persistencia incluye [JC05, p. 21], aplicada por tipo de dato. Los conteos y los eventos van a *streams* replicados. Las sesiones de las esquinas no se replican, porque la esquina conserva sus últimos parámetros (decisión 10) y el centro puede reenviarlos. **Inferencia.**
 - **Cumple la decisión 6 sin agregados.** Soporta MQTT 5.0, TLS y autenticación con certificado de cliente, y puede exigir que el identificador de cliente coincida con el del certificado [AX].
-- **Los servicios del centro leen por AMQP.** Una cola enlazada al *exchange* de MQTT recibe lo que publican las esquinas, y un servicio la consume por AMQP [AX]. Así lee el puente hacia Kafka de la [12.2](#122-bus-interno-del-centro).
+- **Los servicios del centro no hablan MQTT.** Una cola o un *stream* enlazado al *exchange* de MQTT recibe lo que publican las esquinas [AX], y los servicios lo leen con el cliente de *streams* ([12.2](#122-bus-interno-del-centro)).
 - **El volumen es un no riesgo.** Con uno o dos clientes por esquina y un mensaje por segundo cada uno (supuesto), son unas 8.000 conexiones y menos de 10.000 mensajes por segundo. La documentación describe como carga habitual cientos de miles de dispositivos [AX].
 
 #### Consecuencias
 
 - **Reenvío al reconectar.** Como los mensajes retenidos no se replican [AX], no se usan. Cuando una esquina se conecta, publica su estado y el centro le responde con los parámetros vigentes.
-- **El tercer nodo guarda datos.** La decisión 11 describe un testigo «sin datos, que solo vota». Para RabbitMQ, el tercer voto es un nodo chico, pero miembro pleno del cluster, con su réplica de las colas de ingesta. Hay que ajustar esa descripción en la decisión 11.
+- **El tercer nodo guarda datos.** La decisión 11 describe un testigo «sin datos, que solo vota». Para RabbitMQ, el tercer voto es un nodo chico, pero miembro pleno del cluster, con su réplica de los *streams*. Hay que ajustar esa descripción en la decisión 11.
 - **Límites del plugin.** No soporta QoS 2 ni suscripciones compartidas [AX]. No hacen falta: la decisión 6 usa QoS 1 y la esquina descarta los repetidos.
 - **Formato de los tópicos.** El plugin traduce la barra de MQTT al punto de AMQP, así que los tópicos no pueden llevar puntos, y conviene que tengan pocos niveles [AX]. Condiciona el formato de mensajes pendiente de la decisión 6.
 - **Permisos por esquina.** Cada esquina solo puede leer su propia cola de suscripción y publicar en sus tópicos [AX]. Refuerza SEG-5: un gabinete comprometido no lee lo de otra esquina.
@@ -539,13 +539,13 @@ El broker es la única puerta entre las esquinas y el centro. Tiene que hablar M
 #### Qué queda pendiente
 
 1. **Confirmación del grupo.**
-2. ~~**Confirmación del QoS 1.**~~ Resuelto el 9/12: el PUBACK sale recién cuando confirma la última cola destino, y en una cola de quórum eso es una mayoría de réplicas [EI]; [EJ]. Condición: la cola de quórum del puente tiene que existir antes de que publiquen las esquinas.
+2. ~~**Confirmación del QoS 1.**~~ Resuelto el 9/12: el PUBACK sale recién cuando confirma la última cola destino, y en una cola de quórum eso es una mayoría de réplicas [EI]; [EJ], y en un *stream*, también [FP]. Condición: los *streams* tienen que existir antes de que publiquen las esquinas.
 3. **Reconexión masiva.** Si cae un sitio, unas 3.900 esquinas se reconectan a la vez. Hay que acotar ese tiempo frente a los 5 min de DIS-2, por ejemplo con una espera aleatoria en cada esquina.
-4. ~~**Tipo de cola de la ingesta,** en la 12.2.~~ Resuelto en la [12.2](#122-bus-interno-del-centro): una cola de quórum, que lee el puente hacia Kafka.
+4. ~~**Tipo de cola de la ingesta,** en la 12.2.~~ Resuelto en la [12.2](#122-bus-interno-del-centro), revisada el 9/12: *streams*, sin cola intermedia.
 
 ### 12.2 Bus interno del centro
 
-Franco la decidió el 8/12, después de verificar las fuentes. **Falta que el grupo la confirme.**
+Franco la decidió el 8/12 con Kafka. Andrés la revisó el 9/12, después de verificar las fuentes, y la pasó a RabbitMQ solo. **Falta que el grupo la confirme.**
 
 Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno lee a su ritmo: el algoritmo estratégico, el algoritmo nuevo en modo sombra (decisión 10), la validación cruzada de fuentes (SEG-8), la base de telemetría y la consola de los operadores. Además, la saturación de una fuente no puede frenar la optimización (TOL-5), y la prioridad de emergencia no puede depender de nada de lo anterior (PER-2, DIS-3).
 
@@ -553,65 +553,62 @@ Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Bus | Apache Kafka como bus interno. RabbitMQ queda dedicado a las esquinas | Solo RabbitMQ, con *streams*: cumple, pero el relevo por zona, el cruce por ventanas y el último valor por esquina habría que programarlos a mano, y el cluster de las esquinas compartiría carga con los lectores internos. Sin bus: un lector caído pierde mensajes y no hay relectura |
-| Entrada | Un puente propio lee la cola replicada de RabbitMQ, escribe en Kafka y recién entonces le confirma a RabbitMQ. Los reportes de navegación entran directo a Kafka desde su adaptador | Kafka de cara a las esquinas: no habla MQTT, y un cliente Kafka tiene que alcanzar a todos los nodos del cluster, en contra del firewall de la decisión 6 (**conocimiento general**). El proxy MQTT de Confluent: tiene licencia comercial [BG], está marcado como obsoleto y su función es publicar hacia Kafka [BF], así que no reemplaza a un broker para enviar parámetros a las esquinas |
-| Salida | El algoritmo publica los parámetros en un tópico de Kafka. Un servicio publicador los lee y los envía a las esquinas por RabbitMQ | Que el algoritmo publique directo en RabbitMQ: los parámetros no quedarían en el log, y el modo sombra no tendría con qué compararse |
-| Prioridad de emergencia | No pasa por Kafka. Va del despacho al servicio de prioridad, y de ahí a las esquinas por RabbitMQ. A Kafka va solo una copia, para el registro | Pasarla por Kafka: PER-2 y DIS-3 dependerían del bus y de sus lectores |
-| Particiones | Los tópicos de conteos, eventos y parámetros se particionan por zona. Cada zona tiene su grupo de consumidores | Una partición única: no permite un optimizador aislado por zona, como pide la decisión 5 |
-| Dos sitios | Nodos de Kafka en los dos sitios, y en el lugar del testigo, un controlador que vota y no guarda datos [BE]. Cada partición tiene cuatro réplicas, dos por sitio, y acepta escrituras mientras queden dos en sincronía | Exigir siempre una réplica en cada sitio: no se pierde ningún mensaje, pero al caer un sitio se frenan las escrituras [BE], en contra de los 5 min de DIS-2 |
+| Bus | *Streams* de RabbitMQ, en el mismo cluster de la [12.1](#121-broker-mqtt). Un *stream* es un log replicado y persistente: cada lector lee a su ritmo, desde el principio, desde un offset o desde una hora, y los mensajes se borran solo por antigüedad o por tamaño [FP] | Kafka, alimentado por un puente desde RabbitMQ, que era la versión del 8/12: suma un segundo sistema de mensajería con su propio consenso, un puente que repite mensajes y un tercer sistema en serie en el camino de la optimización, para un volumen que RabbitMQ maneja solo. Lo que Kafka trae y RabbitMQ no, la compactación y el procesamiento por ventanas [FT], se resuelve con poco código (ver «Por qué»). Colas de quórum como bus: el mensaje se borra al confirmarlo, así que no hay relectura para el modo sombra. Sin bus: un lector caído pierde mensajes |
+| Entrada | Cada tipo de mensaje de las esquinas tiene su *stream*, enlazado al *exchange* de tópicos del plugin MQTT; por ejemplo, `conteos`, con la clave `v1.esquina.*.conteo`. El broker escribe directo en el *stream*, sin puente, y el PUBACK sale recién cuando lo guardó una mayoría de réplicas [AX]; [EI]; [FP]. Los reportes de navegación entran a su *stream* desde su adaptador | Una cola de quórum de ingesta con un puente hacia el bus: es la versión del 8/12, con un salto y un servicio más |
+| Salida | El optimizador publica los parámetros en el *exchange* de tópicos, con la clave de cada esquina. El broker los entrega a la sesión de la esquina y, por otro enlace, al *stream* `parametros`, que queda como registro | Un publicador que lea el log y reenvíe a las esquinas: es un servicio más para hacer lo que el *exchange* ya hace |
+| Prioridad de emergencia | No depende del bus. Va del despacho al servicio de prioridad, y de ahí a las esquinas por el *exchange*. Un enlace copia cada pedido al *stream* `prioridades`, para el registro | Que el servicio de prioridad lea del bus: PER-2 y DIS-3 dependerían de sus lectores |
+| Zonas | La validación cruzada escribe los conteos validados en un *super stream*, `conteos-validados`, con una partición por zona: usa la zona como clave para elegir la partición [FQ] | Particionar la entrada por zona: el broker no sabe a qué zona pertenece cada esquina, y en un *super stream* la partición la elige el cliente que publica [FP]. Haría falta otro servicio solo para agregar la zona |
+| Relevo | Cada lector usa el consumidor activo único: entre las instancias con el mismo nombre, solo una lee, y si se detiene o cae, otra toma su lugar. En el *super stream* hay un consumidor activo por partición, así que cada zona tiene su optimizador con relevo automático. El lector guarda en el broker hasta dónde leyó y retoma desde ahí [FP]; [FQ] | — |
+| Dos sitios | Los *streams* se replican en los tres nodos de la 12.1: uno en cada sitio y el tercero en el lugar del testigo. Son sistemas de quórum, y con tres réplicas toleran la caída de una sin perder disponibilidad [FP] | — |
 
-#### Tópicos de Kafka
+#### Streams del centro
 
-Francisco los derivó el 9/12 de los [tópicos y mensajes](#tópicos-y-mensajes) de la decisión 6. **Falta que el grupo los confirme.** Todos tienen una partición por zona, y el ID de la esquina como clave salvo donde se indica. Como la clave es la esquina y la partición es la zona, el puente y el optimizador eligen la partición con un particionador propio, que busca la zona de cada esquina. **Inferencia.**
+Francisco derivó los tópicos el 9/12 de los [tópicos y mensajes](#tópicos-y-mensajes) de la decisión 6, para Kafka. Con la revisión del 9/12 pasaron a *streams* de RabbitMQ. **Falta que el grupo los confirme.**
 
-| Tópico | Quién escribe | Quién lee | Retención |
+| *Stream* | Quién escribe | Quién lee | Retención |
 |---|---|---|---|
-| `conteos` | El puente, desde `conteo` | La validación cruzada y ClickHouse | 7 días |
-| `navegacion` | El adaptador del proveedor de navegación. Clave: la zona | La validación cruzada y ClickHouse | 7 días |
-| `conteos-validados` | La validación cruzada. Clave: la zona | El optimizador y el modo sombra | 7 días |
-| `estados` | El puente, desde `estado` | La consola, con el último estado por esquina armado en Kafka Streams, y ClickHouse | 7 días |
-| `eventos` | El puente, desde `evento` y `respuesta` | La consola, el servicio de clips y ClickHouse | 7 días |
-| `parametros` | El optimizador | El publicador, que los envía por RabbitMQ, y ClickHouse | Compactado, después de 7 días: queda el último valor de cada esquina, que el publicador reenvía cuando la esquina se reconecta |
-| `parametros-sombra` | El algoritmo en modo sombra | La comparación del modo sombra y ClickHouse | 7 días |
-| `prioridades` | El servicio de prioridad, como copia. Clave: el ID del pedido | ClickHouse | 7 días |
+| `conteos` | Las esquinas, desde `conteo` | La validación cruzada y el cargador de ClickHouse (12.3b) | 7 días |
+| `navegacion` | El adaptador del proveedor de navegación | La validación cruzada y el cargador | 7 días |
+| `conteos-validados` | La validación cruzada. Es un *super stream*, con una partición por zona | El optimizador y el modo sombra, con un consumidor activo por zona, y el cargador | 7 días |
+| `estados` | Las esquinas, desde `estado` | La consola y el cargador | 7 días |
+| `eventos` | Las esquinas, desde `evento` y `respuesta` | La consola, el servicio de clips y el cargador | 7 días |
+| `parametros` | El broker, con una copia de cada mensaje `parametros` que sale hacia las esquinas | La comparación del modo sombra y el cargador | 7 días |
+| `parametros-sombra` | El algoritmo en modo sombra | La comparación del modo sombra y el cargador | 7 días |
+| `prioridades` | El broker, con una copia de cada pedido de prioridad | El cargador | 7 días |
 
-- **Los 7 días son un supuesto.** Tienen que cubrir la caída más larga de ClickHouse que se quiera tolerar (12.3b) y las relecturas del modo sombra.
-- **Compactar después de 7 días** deja el historial reciente para comparar con el modo sombra y el último valor para siempre. Se configura con `cleanup.policy=compact` y `min.compaction.lag.ms`. **Conocimiento general, sin verificar.**
-- **Las órdenes no pasan por Kafka.** Como la prioridad, las de video, clips y actualizaciones van del servicio que las emite a RabbitMQ, y quedan en la auditoría de PostgreSQL (12.3a).
-- **Mover una esquina de zona** cambia su partición. Conviene que el optimizador vuelva a publicar sus parámetros en la partición nueva. **Inferencia.**
+- **Los 7 días son un supuesto.** Tienen que cubrir la caída más larga de ClickHouse que se quiera tolerar (12.3b) y las relecturas del modo sombra. Las relecturas más largas se hacen sobre ClickHouse.
+- **Sin compactación, el último valor sale de otro lado.** Los *streams* solo borran por antigüedad o por tamaño [FP]. Los parámetros vigentes los conoce el optimizador de cada zona: cuando una esquina se reconecta, publica su `estado`, y si trae parámetros distintos de los vigentes, el optimizador se los vuelve a enviar. Si el optimizador se reinicia, relee `parametros` desde el comienzo de su vigencia. La consola arma el último estado de cada esquina leyendo los últimos minutos de `estados`, porque cada esquina lo publica cada minuto. **Inferencia.**
+- **Las órdenes no pasan por el bus.** Como la prioridad, las de video, clips y actualizaciones van del servicio que las emite al *exchange*, y quedan en la auditoría de PostgreSQL (12.3a).
+- **Mover una esquina de zona** cambia la partición de sus conteos validados. La validación cruzada toma la zona de cada esquina de la configuración en PostgreSQL (12.3a), y el optimizador de la zona nueva tiene que publicar sus parámetros. **Inferencia.**
 
 #### Por qué
 
-- **Aísla la red de campo de los lectores internos.** Si el modo sombra relee días de conteos o un lector se traba, la carga cae sobre Kafka. El cluster de RabbitMQ, del que dependen las 3.900 esquinas, no se entera. Es el aislamiento que pide TOL-5. **Inferencia.**
-- **Un optimizador por zona, con relevo automático.** Con una partición por zona, cada optimizador lee la suya y el orden de los mensajes de cada esquina se conserva. Si cae el nodo que optimiza una zona, otro miembro del grupo toma la partición y sigue desde el último punto confirmado [EH]. Es DIS-2 casi sin código propio. **Inferencia.**
-- **Cruce de fuentes por ventanas de tiempo.** La validación cruzada de SEG-8 compara, por zona y por minuto, lo que dicen los bucles, las cámaras y los reportes de navegación. Kafka Streams trae ese cruce resuelto. **Conocimiento general, sin verificar.**
-- **Último valor por esquina.** Un tópico compactado conserva el último mensaje de cada clave. Sirve para reenviar los parámetros vigentes cuando una esquina se reconecta, que es la consecuencia que dejó la 12.1. **Conocimiento general, sin verificar.**
-- **Es la tecnología de la materia.** La clase la da como tecnología típica del procesamiento de flujos de eventos [CL08-P, p. 54], y el grupo ya la operó en el TPIF.
-- **Dos sistemas, dos trabajos.** RabbitMQ conecta dispositivos: habla MQTT y maneja una sesión y un certificado por equipo. Kafka es el log durable del que leen los servicios del centro. **Inferencia.**
-- **El tercer lugar no guarda datos.** En la disposición de dos sitios y medio, el controlador del tercer lugar solo vota [BE]. Coincide con el testigo de la decisión 11.
-- **Disponibilidad antes que durabilidad para los conteos.** Un conteo perdido queda viejo en un ciclo, y frenar las escrituras frena la optimización de toda la ciudad. Por eso el bus sigue aceptando escrituras con un solo sitio. Es la pérdida de eventos que el estilo *publish–subscribe* obliga a considerar [JC02, p. 26], acotada y aceptada. **Inferencia.**
+- **Cubre lo que se le pedía al bus con el broker que ya está.** Varios lectores, cada uno a su ritmo; relectura para el modo sombra; un optimizador por zona con relevo automático. Lo dan los *streams*, los *super streams* y el consumidor activo único [FP]; [FQ]. El cluster de la 12.1 ya está repartido en los dos sitios y el testigo. Es DIS-2 casi sin código propio. **Inferencia.**
+- **Menos piezas en serie.** Con Kafka, un conteo pasaba por RabbitMQ, el puente y Kafka, y para cumplir el 99,9 % de DIS-1 cada uno necesitaba cerca de 99,97 %. Ahora pasa por un solo sistema. **Inferencia.**
+- **El cruce por ventanas es chico.** La validación cruzada de SEG-8 compara, por zona y por minuto, lo que dicen los bucles, las cámaras y los reportes de navegación. Con menos de 10.000 mensajes por segundo (supuesto), las ventanas de un minuto de toda la ciudad son un estado chico, que el servicio guarda en memoria. Si la instancia activa cae, la que la reemplaza relee los últimos minutos desde una hora dada [FP]. Kafka Streams trae ventanas y joins [FT], pero exige Kafka. **Inferencia.**
+- **Un solo sistema de mensajería.** El equipo aprende, opera y monitorea uno solo, con un solo consenso menos que mantener. Es mantenibilidad, el séptimo atributo del árbol. **Inferencia.**
+- **El estilo de la materia no depende de la marca.** La clase usa Kafka como ejemplo de *pipes and filters*, con los tópicos como *pipes* [CL08-P, p. 33], y lo da como tecnología típica del procesamiento de flujos de eventos [CL08-P, p. 54]. Acá los *pipes* son *streams* de RabbitMQ, y la validación cruzada es un filtro. **Inferencia.**
+- **Disponibilidad al caer un sitio.** El sitio que queda y el testigo son mayoría, así que los *streams* siguen aceptando escrituras [FP]. Es la pérdida de eventos que el estilo *publish–subscribe* obliga a considerar [JC02, p. 26], acotada a una segunda falla. **Inferencia.**
 
 #### Trade-off que se acepta
 
-El grupo suma un segundo sistema de mensajería, con su consenso propio, para un volumen que RabbitMQ solo podría manejar. Lo acepta a cambio del aislamiento entre la red de campo y los lectores internos, y de tener resueltos el relevo por zona y el cruce de fuentes. No se justifica por el volumen: son menos de 10.000 mensajes por segundo (supuesto).
+El cluster de RabbitMQ, del que dependen las 3.900 esquinas, atiende también a los lectores internos: si el modo sombra relee días de conteos o un lector se traba, la carga cae sobre el mismo cluster. Además, el cruce por ventanas y el último valor por esquina son código propio. El grupo lo acepta a cambio de operar un solo sistema de mensajería. El volumen es chico, menos de 10.000 mensajes por segundo (supuesto), y las relecturas largas van a ClickHouse. Si en el piloto la carga de los lectores se nota en las esquinas, los *streams* pasan a un segundo cluster de RabbitMQ: la misma tecnología, con un salto más. **Inferencia.**
 
 #### Consecuencias
 
-- **Repetidos.** El puente entrega al menos una vez: si falla entre escribir en Kafka y confirmar a RabbitMQ, el mensaje se repite. Cada mensaje lleva el identificador de la esquina y un número de secuencia, y los lectores descartan los repetidos.
-- **Disponibilidad en serie.** El camino de la optimización pasa por RabbitMQ, el puente y Kafka. Para cumplir el 99,9 % de DIS-1, cada uno necesita cerca de 99,97 %, porque 0,9997³ ≈ 0,9991. **Inferencia.**
-- **Latencia.** El conteo suma dos saltos antes de llegar al optimizador. Cada uno es del orden de milisegundos, lejos de los 2 s de PER-4. **Conocimiento general.**
-- **Pérdida posible al caer un sitio.** Con escrituras confirmadas por todas las réplicas en sincronía, un mensaje confirmado está normalmente en los dos sitios. Solo se pierde si las réplicas del otro sitio ya se habían atrasado cuando cae el sitio que las tenía al día. No se elige un líder desactualizado: esa partición queda detenida hasta que vuelve el sitio. **Conocimiento general, sin verificar.**
-- **Latencia entre sitios.** La fuente recomienda menos de 50 ms entre sitios [BE]. Entre dos centros de datos de Buenos Aires es del orden de 1 ms (decisión 11).
-- **Cola de ingesta de RabbitMQ.** Es una cola de quórum, que lee solo el puente. Resuelve el pendiente 4 de la [12.1](#121-broker-mqtt).
-- **Lenguaje de los servicios de flujo.** Kafka Streams es una biblioteca para la JVM. Condiciona la 12.6. **Conocimiento general.**
-- **Historial.** Kafka guarda días de mensajes para relecturas y para el modo sombra. El historial largo va a la base de telemetría de la 12.3b.
+- **Repetidos.** Con QoS 1, la esquina vuelve a publicar un mensaje si no recibe el PUBACK. Cada mensaje lleva el identificador de la esquina y un número de secuencia, y los lectores descartan los repetidos.
+- **Escritura a disco.** Los *streams* no fuerzan la escritura a disco: si un nodo se apaga de golpe, su réplica puede perder datos, y la documentación da a las colas de quórum como más seguras [FP]. Un mensaje confirmado se pierde solo si se apagan de golpe dos de los tres nodos, que están en lugares distintos. Como la esquina lo borra de su registro al recibir el PUBACK (decisión 6), esa doble falla es el límite de CON-4. **Inferencia.**
+- **Latencia.** El conteo llega al optimizador con un salto por el broker y otro por la validación cruzada. Cada uno es del orden de milisegundos, lejos de los 2 s de PER-4. **Conocimiento general.**
+- **Clientes.** El consumidor activo único y los *super streams* están documentados en el cliente Java del protocolo de *streams* [FQ] y en Spring AMQP [FR]. No se encontró si funcionan con clientes AMQP 0.9.1. Condiciona la 12.6.
+- **ClickHouse lee con un cargador propio.** Su motor de tablas RabbitMQ lee cada mensaje una sola vez y su documentación no menciona los *streams* [FS]. Lo resuelve la 12.3b.
+- **Historial.** Los *streams* guardan días de mensajes para relecturas y para el modo sombra. El historial largo va a la base de telemetría de la 12.3b.
 
 #### Qué queda pendiente
 
 1. **Confirmación del grupo.**
-2. ~~**Configuración de réplicas.**~~ Resuelto el 9/12: `min.insync.replicas=2`, que hay que configurar porque vale 1 por defecto; `acks=all` y `unclean.leader.election.enable=false`, que ya son los valores por defecto; y `broker.rack` con un rack por sitio [EM].
-3. ~~**Tópicos.**~~ Resuelto el 9/12 en [Tópicos de Kafka](#tópicos-de-kafka), a partir de los [tópicos y mensajes](#tópicos-y-mensajes) de la decisión 6.
-4. **Puente y publicador.** Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro): corren en los dos sitios; el puente, con un solo lector activo de la cola de ingesta, y el publicador, en un grupo de consumidores de Kafka.
+2. **Retención y tamaño de los *streams*.** Fijar la antigüedad máxima y el tamaño de los segmentos con el volumen medido en el piloto.
+3. **Carga de los lectores.** Medir en el piloto si las relecturas afectan a las sesiones de las esquinas, que es la condición para separar los *streams* en otro cluster.
+4. **Fuentes por resumen.** La creación de *super streams* y el filtrado del cliente Java se vieron solo por resumen [FQ].
 
 ### 12.3a Base de datos transaccional
 
@@ -640,7 +637,7 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 #### Por qué
 
 - **Es el modelo más soportado, y alcanza.** La clase del jefe de cátedra describe primario–secundario como el modelo más ampliamente soportado, en el que los secundarios eligen un nuevo primario si el primero falla [JC05, p. 16]. Primario–primario es para escalar escrituras, y trae límites de tamaño y requisitos adicionales [JC05, pp. 18–19].
-- **El tercer voto no guarda datos del sistema.** El miembro de etcd del tercer lugar guarda solo el estado del cluster: quién es el primario. Coincide con el testigo «que solo vota» de la decisión 11, igual que el controlador de Kafka de la 12.2 y a diferencia del tercer nodo de RabbitMQ de la 12.1. **Inferencia.**
+- **El tercer voto no guarda datos del sistema.** El miembro de etcd del tercer lugar guarda solo el estado del cluster: quién es el primario. Coincide con el testigo «que solo vota» de la decisión 11, a diferencia del tercer nodo de RabbitMQ de la 12.1. **Inferencia.**
 - **Consistencia para elegir al primario, disponibilidad para replicar.** Es otra aplicación del teorema CAP [JC05, p. 21]. Ante una partición, solo el lado que conserva la mayoría de etcd puede tener primario, así que nunca hay dos (**conocimiento general, sin verificar**). En cambio, si se pierde la réplica, el primario sigue aceptando escrituras [BJ]. **Inferencia.**
 - **Cumple DIS-2 sin perder planes.** Mientras los dos sitios están en pie, un plan confirmado está en los dos. Si cae el sitio del primario, la réplica promovida ya lo tiene. **Inferencia.**
 - **Son datos relacionales.** Planes, esquinas, zonas, usuarios y roles se relacionan entre sí y necesitan reglas de integridad. Es el uso que la clase da a las bases relacionales transaccionales [JC05, p. 9].
@@ -652,7 +649,7 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 |---|---|---|
 | Ventana sin réplica | Mientras un sitio está caído, lo que se confirma queda en un solo sitio. Si ese sitio también falla antes de que vuelva el otro, se pierde | Es una segunda falla. Se respalda con copias y archivo continuo del registro de transacciones en el almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips), y una alarma avisa que la base opera sin réplica |
 | Corte al cambiar de primario | Durante el relevo, que tarda decenas de segundos (**conocimiento general, sin verificar**), nadie puede escribir | Está lejos de los 5 min de DIS-2. Los servicios reintentan, y lo urgente no depende de la base (ver «Consecuencias») |
-| Tercer sistema de consenso | etcd se suma al consenso de RabbitMQ y al de Kafka. Son tres mecanismos para operar y monitorear | La [12.4](#124-plataforma-de-despliegue-del-centro) descartó compartir el etcd de Kubernetes: con un cluster por sitio, no cruza sitios. Todos los mecanismos siguen el mismo esquema y se instalan con Ansible desde el mismo repositorio |
+| Segundo sistema de consenso | etcd se suma al consenso de RabbitMQ. Son dos mecanismos para operar y monitorear | La [12.4](#124-plataforma-de-despliegue-del-centro) descartó compartir el etcd de Kubernetes: con un cluster por sitio, no cruza sitios. Todos los mecanismos siguen el mismo esquema y se instalan con Ansible desde el mismo repositorio |
 
 #### Consecuencias
 
@@ -680,7 +677,7 @@ Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas 
 Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la calibración del algoritmo, la comparación del modo sombra y el simulador (decisión 10), y la investigación de incidentes. Se distingue de la base transaccional por dos rasgos:
 
 - **Mucho volumen, y solo se agrega.** Con un mensaje por segundo por esquina (supuesto), son unos 340 millones de filas por día. Una fila nunca se modifica, y las consultas son por rangos de tiempo.
-- **No está en el camino crítico.** El optimizador lee de Kafka, no de esta base. Y Kafka conserva días de mensajes (12.2), así que si la base se cae, después se pone al día.
+- **No está en el camino crítico.** El optimizador lee de los *streams* de RabbitMQ, no de esta base. Y los *streams* conservan días de mensajes (12.2), así que si la base se cae, después se pone al día.
 
 #### Qué se decidió
 
@@ -688,8 +685,8 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 |---|---|---|
 | Motor | ClickHouse, una base columnar con licencia Apache 2.0 [BR] | TimescaleDB: los agregados continuos y el almacenamiento columnar están bajo una licencia propia que prohíbe ofrecerla como servicio; la edición Apache no los trae [BN]. Que esa licencia no es *open source* es **Inferencia**. InfluxDB 3 Core: tiene licencia libre, pero es de un solo nodo; la alta disponibilidad está en la edición paga [BO]; [DT]. Solo PostgreSQL: sin compresión, el crudo ocupa del orden de terabytes por año (**conocimiento general, sin verificar**) |
 | Qué se guarda | El dato crudo: cada conteo y cada evento, tal como lo publicó la esquina. No se guardan agregados precalculados; los totales se calculan al consultar | Guardar solo agregados por minuto: ocupa mucho menos, pero lo que se descarta no se recupera. Guardar el crudo y además agregados: son dos versiones del mismo dato, que hay que mantener iguales |
-| Entrada | ClickHouse lee los tópicos de Kafka con su motor de tablas Kafka. Una vista materializada copia cada fila a la tabla final, sin agregar [BQ] | Un servicio propio que lea de Kafka e inserte: es código que el motor ya trae |
-| Dos sitios | Una réplica en cada sitio, con replicación asincrónica. La inserción se confirma con una sola réplica [BP]. El coordinador, ClickHouse Keeper, tiene tres nodos: uno por sitio y el tercero en el lugar del testigo, que solo desempata, como en el ejemplo de la documentación [BS] | Exigir la confirmación de las dos réplicas: con un sitio caído se frena la ingesta. No hace falta, porque lo que se pierda se vuelve a leer de Kafka |
+| Entrada | Un cargador propio lee los *streams* de la 12.2, inserta en lotes en la tabla final, sin agregar, y recién entonces guarda en el broker hasta dónde leyó [FQ]. Si ClickHouse no responde, deja de avanzar y retoma desde ahí | El motor de tablas RabbitMQ de ClickHouse: lee cada mensaje una sola vez y su documentación no menciona los *streams* [FS], así que leería de colas propias, sin relectura, que crecerían en el cluster de las esquinas si ClickHouse se cae. **Inferencia** |
+| Dos sitios | Una réplica en cada sitio, con replicación asincrónica. La inserción se confirma con una sola réplica [BP]. El coordinador, ClickHouse Keeper, tiene tres nodos: uno por sitio y el tercero en el lugar del testigo, que solo desempata, como en el ejemplo de la documentación [BS] | Exigir la confirmación de las dos réplicas: con un sitio caído se frena la ingesta. No hace falta, porque lo que se pierda se vuelve a leer de los *streams* |
 
 #### Por qué
 
@@ -708,14 +705,14 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 |---|---|---|
 | Consultas largas sobre el crudo | Un reporte de meses recorre miles de millones de filas | La tabla se particiona por día y se ordena por esquina y hora. Si no alcanza, se agregan vistas derivadas del crudo: como el crudo sigue guardado, se pueden crear y borrar sin perder nada |
 | Volumen | El tamaño depende de un supuesto: un mensaje por segundo por esquina | Medirlo en el piloto y fijar con ese número cuánto tiempo se conserva el crudo |
-| Pérdida al caer un sitio | Una inserción confirmada por una sola réplica se pierde si ese sitio cae antes de replicarla [BP] | Se vuelve a leer de Kafka. La retención de Kafka tiene que cubrir la caída más larga que se quiera tolerar |
-| Cuarto sistema de consenso | Keeper se suma a los de RabbitMQ, Kafka y etcd | Todos siguen el mismo esquema: uno por sitio y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
+| Pérdida al caer un sitio | Una inserción confirmada por una sola réplica se pierde si ese sitio cae antes de replicarla [BP] | El cargador vuelve a leer los *streams* desde antes de la caída. Su retención tiene que cubrir la caída más larga que se quiera tolerar |
+| Tercer sistema de consenso | Keeper se suma a los de RabbitMQ y etcd | Todos siguen el mismo esquema: uno por sitio y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
 
 #### Consecuencias
 
-- **Repetidos.** El motor de tablas Kafka entrega al menos una vez, así que puede repetir filas [DZ]. Cada mensaje ya lleva el identificador de la esquina y un número de secuencia (12.2), y con esa clave se descartan.
-- **Escritura a disco.** La documentación advierte que una fila leída de Kafka se puede perder si se descarta la caché del sistema operativo antes de escribirla a disco, y recomienda activar `fsync_after_insert` y `fsync_part_directory` en la tabla final [BQ]. Eso achica la ventana de pérdida, pero no la elimina; lo que se pierda se vuelve a leer de Kafka.
-- **Quién lee.** La consola, los reportes, la calibración y el simulador leen de ClickHouse. El optimizador en vivo sigue leyendo de Kafka.
+- **Repetidos.** El cargador entrega al menos una vez: si cae entre insertar y guardar hasta dónde leyó, repite filas. Cada mensaje ya lleva el identificador de la esquina y un número de secuencia (12.2), y con esa clave se descartan.
+- **Escritura a disco.** La documentación de los motores de integración advierte que una fila ya insertada se puede perder si se descarta la caché del sistema operativo antes de escribirla a disco, y recomienda activar `fsync_after_insert` en la tabla final [BQ]; [FS]. Eso achica la ventana de pérdida, pero no la elimina; lo que se pierda se vuelve a leer de los *streams*.
+- **Quién lee.** La consola, los reportes, la calibración y el simulador leen de ClickHouse. El optimizador en vivo sigue leyendo de los *streams*.
 - **Datos de las esquinas.** Para agrupar por zona o por avenida, ClickHouse necesita una copia de la tabla de esquinas de la base transaccional. Hay que definir cómo se actualiza.
 - **Cifrado.** La replicación viaja por el túnel cifrado entre sitios, y los discos van cifrados (decisión 11).
 - **Privacidad.** Son conteos y eventos, sin imágenes ni patentes (decisión 7), así que guardar el crudo no suma datos personales. **Inferencia.**
@@ -769,7 +766,7 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 | Peso operativo | Es la pieza más compleja de operar del centro, para un volumen chico | No está en el camino crítico: si Ceph cae, los semáforos, la optimización y la prioridad siguen, y los clips esperan en las esquinas. El equipo necesita capacitación específica |
 | Video que identifica personas | Es el dato más sensible del centro, concentrado en un lugar | Discos cifrados (decisión 11), acceso solo a través del servicio, auditoría por persona y borrado automático a los 60 días |
 | Recuperación lenta | Después de un corte entre sitios, la resincronización tarda. La documentación de la versión estable recomienda discos de estado sólido para acortarla [BV] | Usar discos de estado sólido; el volumen chico lo permite |
-| Quinto mecanismo de consenso | Los monitores de Ceph se suman a RabbitMQ, Kafka, etcd y ClickHouse Keeper | Todos siguen el mismo esquema: los dos sitios y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
+| Cuarto mecanismo de consenso | Los monitores de Ceph se suman a RabbitMQ, etcd y ClickHouse Keeper | Todos siguen el mismo esquema: los dos sitios y un tercer voto. Se instalan con Ansible, fuera de Kubernetes ([12.4](#124-plataforma-de-despliegue-del-centro)) |
 
 #### Consecuencias
 
@@ -786,7 +783,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Qué se respalda | PostgreSQL, que incluye los usuarios de Keycloak y la auditoría (12.3a, 12.8); las instantáneas de OpenBao (12.8), y los repositorios de Git, que con GitOps guardan toda la configuración (12.4, 12.10) | ClickHouse: se reconstruye en parte desde Kafka, y su historial es el dato más voluminoso. Los clips: la Ley 2602 los borra a los 60 días, y los vinculados ya quedan bloqueados |
+| Qué se respalda | PostgreSQL, que incluye los usuarios de Keycloak y la auditoría (12.3a, 12.8); las instantáneas de OpenBao (12.8), y los repositorios de Git, que con GitOps guardan toda la configuración (12.4, 12.10) | ClickHouse: se reconstruye en parte desde los *streams*, y su historial es el dato más voluminoso. Los clips: la Ley 2602 los borra a los 60 días, y los vinculados ya quedan bloqueados |
 | Primera copia | En el *bucket* de respaldo de Ceph, versionado y con bloqueo en modo *compliance*, que nadie levanta, ni el administrador [BW] | — |
 | Tercera copia | Todo pasa primero por el *bucket* de respaldo: PostgreSQL con pgBackRest (12.10). Un servidor de respaldo en un centro de datos de la ASI, que ya custodia las raíces fuera de línea (decisión 11). Ese servidor **trae** las copias desde el centro y las guarda inmutables: las credenciales del centro no pueden borrarlas | Solo el bloqueo en Ceph: no cubre una falla del propio Ceph ni un error de configuración del cluster. Cintas o discos llevados a otro lugar cada semana: es manual, lento para restaurar y pierde hasta una semana. Un almacenamiento de objetos de una nube pública: es un servicio gestionado, que la consigna reprueba [FINAL-2026-12-1, p. 1] |
 | Prueba | Una restauración automática por mes en el entorno de pruebas, que verifica que la copia levanta y que los datos están completos. Se suma a la prueba anual de caída de un sitio de la 12.10 | Probar solo cuando hace falta restaurar |
@@ -807,19 +804,19 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 ### 12.4 Plataforma de despliegue del centro
 
-Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Francisco la confirmó el 9/12. Resuelve el punto de entrada al primario y los nodos por sitio de la [12.3a](#123a-base-de-datos-transaccional), la replicación del puente y del publicador de la [12.2](#122-bus-interno-del-centro), y cómo se operan juntos los mecanismos de consenso.
+Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Francisco la confirmó el 9/12. Resuelve el punto de entrada al primario y los nodos por sitio de la [12.3a](#123a-base-de-datos-transaccional), la replicación de los lectores de la [12.2](#122-bus-interno-del-centro), y cómo se operan juntos los mecanismos de consenso.
 
 En el centro corren dos clases de software:
 
-- **Servicios propios, sin estado.** El puente y el publicador (12.2), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad (decisión 8), los adaptadores de los controladores viejos (decisión 6) y del navegador, el servicio de clips (12.3c) y la consola de los operadores. Si una instancia muere, otra la reemplaza sin perder nada, porque el estado está en Kafka o en las bases.
-- **Sistemas con estado.** RabbitMQ, Kafka, PostgreSQL, ClickHouse y Ceph. Cada uno ya tiene su propio cluster repartido entre los dos sitios y el testigo (12.1 a 12.3c).
+- **Servicios propios, sin estado.** El cargador de ClickHouse (12.3b), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad (decisión 8), los adaptadores de los controladores viejos (decisión 6) y del navegador, el servicio de clips (12.3c) y la consola de los operadores. Si una instancia muere, otra la reemplaza sin perder nada, porque el estado está en los *streams* o en las bases.
+- **Sistemas con estado.** RabbitMQ, PostgreSQL, ClickHouse y Ceph. Cada uno ya tiene su propio cluster repartido entre los dos sitios y el testigo (12.1 a 12.3c).
 
 #### Qué se decidió
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
 | Servicios propios | Corren en contenedores sobre Kubernetes, con **un cluster independiente en cada sitio**. Los dos clusters reciben los mismos manifiestos | Un cluster estirado entre los dos sitios, con un nodo de control en el testigo: es un solo dominio de falla, de modo que una actualización mala o un plano de control roto afecta a los dos sitios. Además, el testigo guardaría el estado del cluster, secretos incluidos, y dejaría de ser un equipo que solo vota. Sin orquestador, con máquinas virtuales y servicios del sistema: los reinicios, las réplicas y los despliegues graduales quedarían a mano |
-| Sistemas con estado | Fuera de Kubernetes, en servidores dedicados con discos locales. Se instalan y se configuran con Ansible, desde el mismo repositorio Git | Todo dentro de Kubernetes, con operadores como Strimzi, CloudNativePG o Rook: obliga a usar el cluster estirado, apila el consenso del cluster sobre el de cada sistema y reabre la 12.3a, porque CloudNativePG reemplaza a Patroni. **Conocimiento general, sin verificar** |
+| Sistemas con estado | Fuera de Kubernetes, en servidores dedicados con discos locales. Se instalan y se configuran con Ansible, desde el mismo repositorio Git | Todo dentro de Kubernetes, con operadores como el de RabbitMQ, CloudNativePG o Rook: obliga a usar el cluster estirado, apila el consenso del cluster sobre el de cada sistema y reabre la 12.3a, porque CloudNativePG reemplaza a Patroni. **Conocimiento general, sin verificar** |
 | Distribución | RKE2, que está pensada para estar endurecida por defecto contra el estándar CIS [CA] y tiene licencia Apache 2.0 [CF] | kubeadm: es el Kubernetes sin agregados, y el endurecimiento queda a cargo del equipo. Talos: su sistema operativo inmutable suma un modelo de operación más. **Conocimiento general.** Nomad: desde la versión 1.7.0 tiene licencia BSL [CB], que no es *open source* (**conocimiento general**). OpenShift: se paga por suscripción. **Conocimiento general, sin verificar** |
 | Tamaño de cada cluster | Tres nodos de control y al menos tres de trabajo por sitio | Un solo nodo de control: si se cae, el sitio no puede reemplazar contenedores |
 | Despliegue | GitOps: una instancia de Argo CD en cada cluster lee el repositorio y aplica los cambios [CE]. Un cambio llega primero a un sitio y, si anda, al otro | Una sola instancia de Argo CD que maneje los dos clusters: si cae su sitio, el otro no puede desplegar. Desplegar a mano con `kubectl`: no queda registro de qué corre en cada sitio |
@@ -831,9 +828,9 @@ En el centro corren dos clases de software:
 #### Por qué
 
 - **Un sitio, un dominio de falla.** Es el argumento con que el grupo descartó el nodo regional en la decisión 5: un despliegue defectuoso falla igual en todos los lugares que comparten el software. Con dos clusters, un error de configuración o una actualización de Kubernetes que sale mal se detecta en el primer sitio, mientras el otro sigue atendiendo. **Inferencia.**
-- **El relevo entre sitios no depende de Kubernetes.** Ya lo resuelven los grupos de consumidores de Kafka (12.2) y Patroni (12.3a). Si cae un sitio, las instancias del otro toman las particiones y la base, y Kubernetes solo tiene que mantener vivas las instancias de su propio sitio. **Inferencia.**
+- **El relevo entre sitios no depende de Kubernetes.** Ya lo resuelven el consumidor activo único de los *streams* (12.2) y Patroni (12.3a). Si cae un sitio, las instancias del otro toman los *streams* y la base, y Kubernetes solo tiene que mantener vivas las instancias de su propio sitio. **Inferencia.**
 - **Kubernetes asegura la cantidad de instancias.** La clase lo presenta como lo que simplifica la gestión de contenedores: decide dónde corre cada uno y asegura que siempre esté la cantidad deseada [JC06, p. 43]. Eso cubre las fallas de servidor dentro de un sitio sin intervención, como pide DIS-2.
-- **El testigo sigue siendo testigo.** Solo aloja votos: un miembro de etcd, un controlador de Kafka, un ClickHouse Keeper y un monitor de Ceph. La excepción es el nodo de RabbitMQ de la 12.1, que guarda colas. Ningún estado de Kubernetes sale de los sitios. **Inferencia.**
+- **El testigo sigue siendo testigo.** Solo aloja votos: un miembro de etcd, un ClickHouse Keeper y un monitor de Ceph. La excepción es el nodo de RabbitMQ de la 12.1, que guarda colas y *streams*. Ningún estado de Kubernetes sale de los sitios. **Inferencia.**
 - **Los sistemas con estado ya tienen su replicación.** Ponerlos dentro de Kubernetes sumaría una capa de consenso arriba de la que ya trae cada uno. Afuera, cada sistema usa discos locales y se opera con su documentación. Es lo que hizo la resolución de ejemplo [RES-FINAL-2026-07-2E].
 - **Seguridad primero.** RKE2 parte endurecido contra el estándar CIS [CA], y la seguridad encabeza el orden de atributos. El registro propio acota qué código entra al centro. **Inferencia.**
 - **Ayuda a MAN-1.** Un algoritmo nuevo es una imagen y un cambio en Git. Se despliega en un sitio, se observa y pasa al otro, sin tocar la ingesta ni los controladores. **Inferencia.**
@@ -848,17 +845,16 @@ El grupo opera dos modelos: Kubernetes para los servicios propios y Ansible para
 |---|---|---|
 | Sitios que divergen | Los dos clusters quedan con versiones distintas por más tiempo del previsto | Argo CD muestra en cada sitio qué difiere del repositorio, y una alarma avisa si un sitio queda atrás. **Inferencia** |
 | Réplica sincrónica en el mismo sitio | Con dos nodos de PostgreSQL por sitio, la réplica que confirma puede ser la del mismo sitio. Si cae ese sitio, se pierde lo último confirmado | Hay que configurar Patroni para que toda confirmación incluya un nodo del otro sitio. Falta verificar cómo (ver pendientes) |
-| Conocimiento | Kubernetes, Ansible y cinco sistemas con consenso piden un equipo capacitado | El grupo ya operó contenedores en el TPIF. Todos los sistemas con estado siguen el mismo esquema: los dos sitios y un tercer voto |
+| Conocimiento | Kubernetes, Ansible y cuatro sistemas con consenso piden un equipo capacitado | El grupo ya operó contenedores en el TPIF. Todos los sistemas con estado siguen el mismo esquema: los dos sitios y un tercer voto |
 
 #### Consecuencias
 
-- **Instancias en los dos sitios.** Cada servicio propio corre con al menos dos instancias por sitio. Los que leen de Kafka, como el optimizador o el publicador, comparten un grupo de consumidores entre los dos sitios, así que Kafka reparte las particiones. Si cae un sitio, el otro las toma. **Inferencia.**
-- **El puente, con un solo lector activo.** Para no desordenar los mensajes de una esquina, la cola de ingesta tiene un solo consumidor activo, y los demás esperan. Si cae, otro toma el lugar. RabbitMQ trae esta función (**conocimiento general, sin verificar**).
+- **Instancias en los dos sitios.** Cada servicio propio corre con al menos dos instancias por sitio. Los que leen de los *streams*, como el optimizador o la validación cruzada, usan el consumidor activo único con el mismo nombre en los dos sitios: lee una instancia por *stream* o por partición, y si cae su sitio, toma el lugar una del otro [FP]. **Inferencia.**
 - **Servicio de prioridad.** Corre en los dos sitios. La central de despacho conoce las direcciones de los dos y, si una no responde, prueba la otra. Cada pedido lleva un identificador, así que la esquina descarta los repetidos. **Inferencia.**
 - **Entrada desde afuera.** Cada sitio publica sus servicios en sus propias direcciones, detrás de un balanceador. La consola, la central de despacho y el adaptador del navegador conocen las de los dos sitios. **Inferencia.**
-- **Lenguajes.** Los contenedores no imponen un lenguaje: la 12.6 queda libre, salvo lo que ya pidió Kafka Streams.
+- **Lenguajes.** Los contenedores no imponen un lenguaje: la 12.6 queda libre, salvo que el relevo por zona de los *streams* está documentado para Java (12.2).
 - **Secretos e identidad.** Cómo reciben los contenedores sus certificados y claves queda para la 12.8.
-- **Vista física.** Cada sitio tiene seis servidores de Kubernetes, más los de RabbitMQ, Kafka, PostgreSQL, ClickHouse y Ceph. El testigo, uno o dos servidores chicos. El número exacto sale de la vista física.
+- **Vista física.** Cada sitio tiene seis servidores de Kubernetes, más los de RabbitMQ, PostgreSQL, ClickHouse y Ceph. El testigo, uno o dos servidores chicos. El número exacto sale de la vista física.
 
 #### Qué queda pendiente
 
@@ -931,23 +927,23 @@ Faltaba decidir de quién es el software del controlador. Ahí viven casi todos 
 
 Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Francisco la confirmó el 9/12.
 
-Son los servicios propios del centro: el puente y el publicador (12.2), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad, los adaptadores, el servicio de clips, el de actualizaciones y la consola de los operadores. Dos decisiones anteriores ponen condiciones. La 12.2 eligió Kafka Streams para la validación cruzada, y es una biblioteca de Java [CP]. La 12.5 puso la esquina en Rust, y los dos lados tienen que compartir el formato de los mensajes (pendiente 3 de la [decisión 6](#decisión-6-red-de-campo)).
+Son los servicios propios del centro: el cargador de ClickHouse (12.3b), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad, los adaptadores, el servicio de clips, el de actualizaciones y la consola de los operadores. Dos decisiones anteriores ponen condiciones. La 12.2 se apoya en los *super streams* con consumidor activo único, documentados en el cliente Java de RabbitMQ y en Spring AMQP [FQ]; [FR]. La 12.5 puso la esquina en Rust, y los dos lados tienen que compartir el formato de los mensajes (pendiente 3 de la [decisión 6](#decisión-6-red-de-campo)).
 
 #### Qué se decidió
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Servicios del centro | Java 25, la versión con soporte extendido vigente (resumen) [CN], con Spring Boot 4, que la admite [CM]. Todos los servicios en el mismo lenguaje | Un lenguaje por servicio (Java para los flujos, Python para el optimizador, Go para el puente): cuatro lenguajes para mantener sin una ganancia clara, porque Webster es poco cómputo (decisión 10). TypeScript, como los *workers* del TPIF: no tiene Kafka Streams, así que el cruce por ventanas de SEG-8 habría que programarlo a mano, que es lo que la 12.2 quiso evitar. Rust, como la esquina: tampoco tiene Kafka Streams, y su ecosistema para servicios web es más chico. **Conocimiento general** |
+| Servicios del centro | Java 25, la versión con soporte extendido vigente (resumen) [CN], con Spring Boot 4, que la admite [CM]. Todos los servicios en el mismo lenguaje | Un lenguaje por servicio (Java para los flujos, Python para el optimizador, Go para el cargador): cuatro lenguajes para mantener sin una ganancia clara, porque Webster es poco cómputo (decisión 10). TypeScript, como los *workers* del TPIF, o Rust, como la esquina: no se verificó que sus clientes de RabbitMQ tengan *super streams* con consumidor activo único, que la 12.2 usa para el relevo por zona. Rust tiene, además, un ecosistema más chico para servicios web. **Conocimiento general** |
 | JDK | Eclipse Temurin, una distribución de OpenJDK gratuita para siempre, con licencia GPL 2.0 con la excepción de *classpath* [CO] | El JDK de Oracle: las actualizaciones del JDK 21 publicadas desde octubre de 2026 no cubren la producción comercial sin una suscripción, y las del JDK 25 son gratuitas solo hasta septiembre de 2028 (resumen) [CN] |
-| Procesamiento de flujos | Kafka Streams para la validación cruzada de SEG-8 y para el último valor por esquina (12.2). Corre como un programa Java común, sin un cluster aparte [CP] | Un motor de flujos aparte, como Flink: es un cluster más para operar, para un volumen chico. **Conocimiento general** |
+| Procesamiento de flujos | Spring AMQP con su soporte de *streams*: publica en los *super streams* y los consume con un consumidor activo por partición [FR]. Las ventanas de un minuto de la validación cruzada son código propio, en memoria (12.2) | Kafka Streams: trae ventanas y joins [FT], pero exige Kafka, que la 12.2 descartó. Un motor de flujos aparte, como Flink: es un cluster más para operar, para un volumen chico. **Conocimiento general** |
 | Formato de los mensajes | Protocol Buffers. Los archivos `.proto` son el formato que la Ciudad publica y versiona (decisión 6). Generan el código de Java en el centro y el de Rust en la esquina, con prost, que está en mantenimiento pasivo pero sigue publicando correcciones [CQ]. Una versión nueva solo agrega campos, nunca reutiliza un número de campo y reserva los números y los nombres de los campos borrados [ES] | JSON con JSON Schema: es más legible, pero ocupa más en el enlace celular y no genera el código de los dos lados tan directo. Avro: está más atado al ecosistema de Kafka y a un registro de esquemas. **Conocimiento general** |
 | Consola | Aplicación React en TypeScript, servida como archivos estáticos desde Kubernetes (12.4). El mapa usa MapLibre GL JS, con licencia BSD [CR], sobre teselas de OpenStreetMap generadas y servidas desde el centro. Los estados llegan en vivo por WebSocket | Mapbox GL JS: dejó de ser *open source* en diciembre de 2020 [CR]. Google Maps: es un servicio privativo, que la consigna reprueba [FINAL-2026-12-1, p. 1]. Next.js con render en el servidor, como en el TPIF: una consola interna no lo necesita, y suma un servidor de Node que operar |
 | Simulación y análisis | Python para los guiones de SUMO (decisión 10) y los análisis fuera de línea. No corre en producción | Escribir esas herramientas en Java: el ecosistema de SUMO y de análisis de datos está en Python. **Conocimiento general** |
 
 #### Por qué
 
-- **Kafka Streams ya obliga a usar la JVM.** Si se usa Java también en los demás servicios, el centro queda con un solo lenguaje en el *backend*, y cualquiera del equipo puede tocar cualquier servicio. Es mantenibilidad, el séptimo atributo del árbol. **Inferencia.**
-- **Es la tecnología de la materia.** La clase da a Spring Framework como ejemplo de aplicación web típica en capas, y describe los servicios que procesan flujos de Kafka como los filtros de un estilo *pipes and filters* [CL08-P, p. 33]. La validación cruzada es exactamente eso. La resolución de ejemplo también usó Java con Spring [RES-FINAL-2026-07-2E].
+- **El relevo por zona está documentado para Java.** Los *super streams* con consumidor activo único están en el cliente Java de RabbitMQ y en Spring AMQP [FQ]; [FR]. Si se usa Java también en los demás servicios, el centro queda con un solo lenguaje en el *backend*, y cualquiera del equipo puede tocar cualquier servicio. Es mantenibilidad, el séptimo atributo del árbol. **Inferencia.**
+- **Es la tecnología de la materia.** La clase da a Spring Framework como ejemplo de aplicación web típica en capas, y describe los servicios que procesan flujos de Kafka como los filtros de un estilo *pipes and filters* [CL08-P, p. 33]. La validación cruzada es un filtro de ese estilo, aunque sus *pipes* sean *streams* de RabbitMQ. La resolución de ejemplo también usó Java con Spring [RES-FINAL-2026-07-2E].
 - **Las pausas de la JVM no afectan a los escenarios.** PER-2 da 5 s y PER-4 da 2 s. Un recolector moderno como ZGC pausa del orden de milisegundos. **Conocimiento general, sin verificar.** Lo que no admite pausas está en la esquina, en Rust (12.5).
 - **Lo que se comparte con la esquina es el formato, no el lenguaje.** Con Protocol Buffers, los `.proto` son el contrato. Cualquier fabricante o equipo genera su código a partir de ellos, en el lenguaje que quiera. Es lo que pide la decisión 6 para que cada licitación la pueda ganar otro (INT-1, INT-4). **Inferencia.**
 - **Un formato binario cabe mejor en el celular.** Los mensajes de Protocol Buffers ocupan menos que el mismo contenido en JSON. **Conocimiento general.**
@@ -958,13 +954,13 @@ Son los servicios propios del centro: el puente y el publicador (12.2), el optim
 
 | Riesgo | Qué pasa | Cómo se acota |
 |---|---|---|
-| Tres lenguajes en el sistema | Rust en la esquina, Java en el centro y TypeScript en la consola, más Python para las herramientas | Cada uno tiene un lugar claro y una razón: el tiempo real, Kafka Streams y el navegador. Python no llega a producción |
+| Tres lenguajes en el sistema | Rust en la esquina, Java en el centro y TypeScript en la consola, más Python para las herramientas | Cada uno tiene un lugar claro y una razón: el tiempo real, el cliente de *streams* y el navegador. Python no llega a producción |
 | Mensajes binarios | Un mensaje de Protocol Buffers no se lee a simple vista al depurar | Las herramientas de Protocol Buffers lo traducen a texto con el `.proto`. La consola y los registros muestran los mensajes ya decodificados |
 | Spring Boot pesa más que otras opciones | Cada servicio usa más memoria y tarda más en arrancar | Los servicios corren siempre, no se crean a pedido. Con unos 3.900 cruces, el centro necesita pocas instancias (12.4). **Inferencia** |
 
 #### Consecuencias
 
-- **El dato crudo es el mensaje de la esquina.** El puente copia los bytes de RabbitMQ a Kafka sin traducirlos, y ClickHouse guarda el dato tal como lo publicó la esquina (12.3b). ClickHouse lo lee desde Kafka con el formato `ProtobufSingle` [BQ]; [EG].
+- **El dato crudo es el mensaje de la esquina.** Los *streams* guardan los bytes que publicó la esquina, sin traducirlos, y ClickHouse guarda el dato tal como lo publicó (12.3b). El cargador lo inserta con el formato `ProtobufSingle` [EG].
 - **Una carpeta versionada para el formato.** Los `.proto` van en la carpeta `formato/` del monorepo de la 12.10, con versiones propias, que la Ciudad publica y adjunta a cada pliego. El centro y la esquina dependen de una versión publicada, nunca de la carpeta en curso.
 - **El formato avanza en dos pasos.** Primero se actualiza el centro, que acepta la versión vieja y la nueva. Después las esquinas, por tandas (12.5). Así conviven versiones durante la renovación gradual de la decisión 1. **Inferencia.**
 - **Pruebas e integración continua,** en la 12.10.
@@ -975,7 +971,7 @@ Son los servicios propios del centro: el puente y el publicador (12.2), el optim
 1. ~~**Confirmación del grupo.**~~ Francisco la confirmó el 9/12.
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: las reglas de compatibilidad están en la guía oficial de Protocol Buffers [ES], y prost sigue en mantenimiento pasivo, con correcciones [CQ]. Spring Boot 4.0 admite hasta Java 27 [CM]. Las páginas de Oracle rechazaron la lectura, así que [CN] sigue por resumen.
 3. ~~**Contenido del formato.**~~ Resuelto el 9/12 en [Tópicos y mensajes](#tópicos-y-mensajes), en la decisión 6.
-4. ~~**ClickHouse y Protocol Buffers.**~~ Resuelto el 9/12: el motor de tablas Kafka lee `ProtobufSingle`, con el `.proto` en el directorio de esquemas del servidor [BQ]; [EG].
+4. ~~**ClickHouse y Protocol Buffers.**~~ Resuelto el 9/12: ClickHouse lee `ProtobufSingle`, con el `.proto` en el directorio de esquemas del servidor [BQ]; [EG]. Desde la revisión de la 12.2, lo usa el cargador propio.
 5. **Teselas del mapa.** Con qué herramienta se generan las teselas de OpenStreetMap y cómo se sirven desde el centro, sin depender de un servicio externo.
 
 ### 12.7 Video a pedido
@@ -1010,7 +1006,7 @@ El flujo ya lo fijó la decisión 7: el operador elige una cámara, el centro pu
 | Riesgo | Qué pasa | Cómo se acota |
 |---|---|---|
 | Ancho de banda en el celular | Un flujo de video compite con el resto del tráfico de la esquina en el enlace celular | Baja resolución, una sesión por vez por esquina y tiempo máximo por sesión. Los mensajes de control tienen prioridad sobre el video en el gabinete. Hay que medir el enlace real. **Inferencia** |
-| Un proyecto con pocos mantenedores | MediaMTX es un proyecto chico comparado con Kafka o PostgreSQL. **Conocimiento general, sin verificar** | Queda detrás de protocolos estándar: SRT de un lado y WHEP del otro. Si hay que cambiarlo, la esquina y la consola no se tocan. Es la misma lección de MinIO (12.3c) |
+| Un proyecto con pocos mantenedores | MediaMTX es un proyecto chico comparado con RabbitMQ o PostgreSQL. **Conocimiento general, sin verificar** | Queda detrás de protocolos estándar: SRT de un lado y WHEP del otro. Si hay que cambiarlo, la esquina y la consola no se tocan. Es la misma lección de MinIO (12.3c) |
 | Video que identifica personas | El video en vivo de la vía pública es un dato sensible | Viaja cifrado en los dos tramos, no se graba, y cada acceso pasa por la autorización y queda registrado |
 
 #### Consecuencias
@@ -1079,7 +1075,7 @@ Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas
 2. **Emisor de cert-manager con OpenBao.** Las fuentes se abrieron el 9/12: Prometheus y cert-manager van bajo Apache 2.0 [DB]; [CZ]. Ninguna fuente primaria dice que el emisor Vault de cert-manager funcione con OpenBao; es plausible por la compatibilidad de la API, pero hay que probarlo.
 3. ~~**Apertura de OpenBao.**~~ Resuelto el 9/12 por Francisco, falta que el grupo lo confirme: claves Shamir, con 3 de 5 custodios de la Ciudad. El HSM de la ASI está fuera de línea, y para abrir OpenBao tendría que estar en línea, lo que rompería esa custodia; además, desde la 2.7 el soporte de HSM es un *plugin* externo [ET]. Transit depende de otro OpenBao en línea [ET]. Como OpenBao tiene un nodo en cada sitio y otro en el testigo, el reinicio de uno no corta el servicio: los custodios solo hacen falta si caen los tres (**inferencia**). Los certificados de los servicios que emite cert-manager duran 24 h y se renuevan a los dos tercios, para dar tiempo a reunir a los custodios, y una alerta avisa cuando un nodo queda sellado.
 4. ~~**Protocolo de enrolamiento.**~~ Resuelto el 9/12 en [Enrolamiento de las esquinas](#enrolamiento-de-las-esquinas): la API de OpenBao y certificados de 30 días.
-5. **Federación con la Ciudad.** Confirmar qué directorio de personal usa el Gobierno de la Ciudad.
+5. **Federación con la Ciudad.** Un informe de la Auditoría General de la Ciudad de 2024 menciona el «Active Directory del GCBA» y el correo oficial @buenosaires.gob.ar [FO]. Keycloak se federa con Active Directory [CY]. No se encontró qué otros proveedores de identidad usa la Ciudad: queda como supuesto que la federación es con ese directorio.
 6. **Retención** de registros y trazas.
 
 #### Enrolamiento de las esquinas
@@ -1154,7 +1150,7 @@ El proyecto mezcla tres tipos de trabajo: licitaciones y obras en la calle, que 
 |---|---|---|
 | Metodología | Híbrida. Un plan predictivo para el programa: licitaciones, obras y migración por zonas (INT-4). Scrum para los equipos de software del centro y de la esquina. Kanban para operación y mantenimiento | Scrum para todo: una licitación pública no entra en un sprint, y el mantenimiento de urgencia no espera a la planificación. Predictivo para todo: la clase reserva los enfoques estructurados para requisitos claros y estables [CL02-P, p. 3], y el algoritmo y la esquina van a cambiar. Kanban para todo: sin iteraciones ni revisiones, cuesta planificar y mostrar avances de un desarrollo grande |
 | Repositorio e integración continua | Un monorepo en GitLab Premium, instalado y operado por el equipo. Ramas cortas sobre una rama principal y revisión de código obligatoria; la carpeta de la esquina exige dos revisores. Ver [Repositorio y plataforma](#repositorio-y-plataforma) | Un servicio de repositorios en la nube: el código y los pipelines dependerían de un tercero |
-| Pipeline del centro | 1. Pruebas unitarias. 2. Pruebas de integración contra Kafka, RabbitMQ y PostgreSQL reales, levantados en contenedores. 3. Control de compatibilidad del formato de los mensajes contra la última versión publicada. 4. Inventario de dependencias (SBOM) y escaneo de vulnerabilidades. 5. Firma de la imagen. 6. Publicación en el registro de imágenes de cada sitio (12.4). 7. Despliegue en un sitio, prueba de humo y recién entonces el otro | Pruebas de integración contra servicios simulados: no detectan los problemas de configuración de los brokers ni de la base. Desplegar en los dos sitios a la vez: pierde la protección de la 12.4 |
+| Pipeline del centro | 1. Pruebas unitarias. 2. Pruebas de integración contra RabbitMQ y PostgreSQL reales, levantados en contenedores. 3. Control de compatibilidad del formato de los mensajes contra la última versión publicada. 4. Inventario de dependencias (SBOM) y escaneo de vulnerabilidades. 5. Firma de la imagen. 6. Publicación en el registro de imágenes de cada sitio (12.4). 7. Despliegue en un sitio, prueba de humo y recién entonces el otro | Pruebas de integración contra servicios simulados: no detectan los problemas de configuración de los brokers ni de la base. Desplegar en los dos sitios a la vez: pierde la protección de la 12.4 |
 | Pipeline de la esquina | 1. Pruebas unitarias. 2. Banco de pruebas con un controlador ATC real, el monitor de conflictos y bucles simulados. 3. Simulación del tránsito con datos grabados (decisión 10). 4. Firma del paquete con la clave del HSM (12.8). 5. Distribución por tandas: zona piloto, 5 %, 20 % y el resto, con esperas entre tandas y vuelta atrás automática (12.5). Es el pipeline de release automático de la clase [JC07, p. 17] | Probar solo en simulación: no ejercita el hardware ni el monitor de conflictos. Distribuir a todas las esquinas a la vez: un error llega a 3.900 esquinas antes de detectarse |
 | Cambios de algoritmo | Se activan con *feature flags* por zona, como pide la decisión 10 | Desplegar una versión nueva por cada cambio de algoritmo: mezcla el despliegue con la activación |
 | Operación | SLO con presupuesto de error para DIS-1 y DIS-3 (12.8). Guardia con avisos por correo y SMS desde las alertas de la 12.8. Análisis de incidentes sin buscar culpables. Prueba anual de recuperación ante la caída de un sitio. Restauración de prueba de las copias, una por mes ([12.3c](#copia-fuera-de-los-dos-sitios)) | Descubrir que el relevo entre sitios no funciona el día que se cae uno |
@@ -1189,7 +1185,7 @@ Francisco decidió el 9/12 que el informe las nombre, salvo Kyverno (pendiente 2
 | Etapa | Herramienta | Licencia verificada | Qué confirma la fuente | Cuidado |
 |---|---|---|---|---|
 | Repositorio e integración continua | GitLab Premium, instalado por el equipo. Cambió el 9/12: era GitLab Community Edition | Licencia Enterprise, con suscripción [DH] | La edición gratuita no puede exigir aprobaciones ni tiene CODEOWNERS; Premium sí [FG] | Es la única excepción a la regla de *open source* de la decisión 12. Ver [Repositorio y plataforma](#repositorio-y-plataforma) |
-| Pruebas de integración | Testcontainers para Java | MIT [DJ] | Tiene módulos para RabbitMQ, PostgreSQL y Kafka. Para la imagen oficial de Kafka se usa `org.testcontainers.kafka.KafkaContainer` [DJ] | La clase vieja de Kafka está obsoleta, y la otra es para las imágenes de Confluent [DJ] |
+| Pruebas de integración | Testcontainers para Java | MIT [DJ] | Tiene módulos para RabbitMQ y PostgreSQL [DJ] | La imagen de RabbitMQ de las pruebas tiene que habilitar el plugin de *streams* [FQ] |
 | Compatibilidad del formato | `buf breaking` | Apache 2.0 [DI] | Compara los `.proto` contra una rama de Git u otra versión y reporta lo que rompería a clientes, servidores o al código generado [DI] | Elegir la categoría de reglas: `FILE`, la predeterminada y más estricta, o `WIRE`, que solo cuida la compatibilidad binaria [DI]. Para mensajes entre equipos de distintos fabricantes, conviene la estricta. **Inferencia** |
 | Inventario y vulnerabilidades | Trivy | Apache 2.0 [DK] | Genera inventarios en CycloneDX y SPDX a partir de imágenes [DK] | Al pedir CycloneDX, el escaneo de vulnerabilidades se desactiva si no se agrega `--scanners vuln` [DK] |
 | Firma | cosign | Apache 2.0 [DL] | Firma con una clave guardada en un HSM por PKCS#11 [DL] | El soporte de PKCS#11 no viene en la versión estándar: hay que compilarla con la etiqueta `pkcs11key` [DL] |
@@ -1237,7 +1233,7 @@ Seis puntos críticos, organizados por componente. Cubren los cinco escenarios (
 | 1 | La esquina autónoma | TOL-1 | TOL-2, TOL-3, TOL-4, TOL-6, SEG-1, SEG-2, CON-2, CON-3, CON-4 | Diagrama de estados de los modos de la aplicación de control | Decisiones 5, 9 y 10; 12.5 |
 | 2 | La prioridad de emergencia, por el centro y por la esquina | PER-2 | PER-1, SEG-3, SEG-4, SEG-7, DIS-3 | Una secuencia por cada camino | Decisión 8; 12.2, 12.3a, 12.4, 12.9 |
 | 3 | Identidad y compromiso de los equipos de campo | SEG-5 | SEG-6 | Secuencia de enrolamiento, y secuencia de compromiso y revocación | Decisiones 6 y 11; 12.1, 12.5, 12.8 |
-| 4 | Validación cruzada de las fuentes | SEG-8 | TOL-5, INT-2 | Topología de la validación en Kafka Streams | Decisión 7; 12.2, 12.6 |
+| 4 | Validación cruzada de las fuentes | SEG-8 | TOL-5, INT-2 | Topología de la validación cruzada | Decisión 7; 12.2, 12.6 |
 | 5 | Convivencia con los controladores viejos | INT-4 | INT-1 | Componentes del adaptador, y secuencia de una onda verde que cruza de una zona vieja a una nueva | Decisiones 1, 5, 6 y 7; 12.10 |
 | 6 | El centro en dos sitios | — | DIS-1, DIS-2, DIS-3 | Secuencia del relevo cuando se cae un sitio | Decisiones 5 y 11; 12.1 a 12.4, 12.8 |
 
@@ -1270,7 +1266,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 **2. La prioridad de emergencia.**
 
-- **Camino por el centro (PER-2):** despacho → interfaz versionada (INT-3) → servicio de prioridad, con las esquinas en memoria y sin consultar la base en caliente (12.3a) → esquinas del recorrido, calculadas con PostGIS → órdenes por RabbitMQ, sin pasar por Kafka (12.2) → onda verde en menos de 5 s.
+- **Camino por el centro (PER-2):** despacho → interfaz versionada (INT-3) → servicio de prioridad, con las esquinas en memoria y sin consultar la base en caliente (12.3a) → esquinas del recorrido, calculadas con PostGIS → órdenes por el *exchange* de RabbitMQ, sin pasar por el bus (12.2) → onda verde en menos de 5 s.
 - **Camino por la esquina (PER-1):** vehículo C-V2X → unidad de vía dual (12.9), que reenvía por UDP sin verificar → adaptador → bus del gabinete → la aplicación verifica la firma, la hora y la posición (SEG-4) y decide en menos de 2 s. La respuesta vuelve por *Immediate Forward* y la firma la unidad de vía ([decisión 8](#unidad-de-vía-y-controlador)).
 - **Reglas:** la transición corta el «camine», pero no el despeje peatonal, el amarillo ni el todo rojo (SEG-3); gana el primer pedido válido, y el segundo pasa apenas termina el despeje del primero (SEG-7); un mismo vehículo no sostiene la prioridad más de un tiempo máximo, un escenario que la decisión 8 propone sumar al árbol.
 - **Disponibilidad (DIS-3):** el servicio corre en los dos sitios, la central de despacho conoce las dos direcciones y la esquina descarta los pedidos repetidos por su identificador (12.4).
@@ -1285,9 +1281,9 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 **4. Validación cruzada de las fuentes.**
 
-- **Topología:** bucles, cámaras y reportes de navegación → ventanas por zona y por minuto → comparación → tópico de conteos validados, que es lo único que lee el optimizador (12.2, decisión 10).
+- **Topología:** bucles, cámaras y reportes de navegación → ventanas por zona y por minuto → comparación → *super stream* de conteos validados, con una partición por zona, que es lo único que lee el optimizador (12.2, decisión 10).
 - **Reglas:** un reporte de navegación solo no cambia los tiempos; si no coincide con bucles y cámaras, se descarta (SEG-8). Cuando la esquina detecta un bucle o una cámara que falla (TOL-4, punto 1), el centro sigue optimizando con las demás fuentes.
-- **Aislamiento (TOL-5):** si el proveedor de navegación se cae o se satura, el optimizador sigue con bucles y cámaras, y la prioridad no pasa por Kafka (12.2).
+- **Aislamiento (TOL-5):** si el proveedor de navegación se cae o se satura, el optimizador sigue con bucles y cámaras, y la prioridad no depende del bus (12.2).
 - **Cambio de proveedor (INT-2):** solo cambia su adaptador.
 
 **5. Convivencia con los controladores viejos.**
@@ -1299,10 +1295,10 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 **6. El centro en dos sitios.**
 
-- **Qué hace cada sistema al caer un sitio:** RabbitMQ, Kafka, Patroni con etcd, ClickHouse con su Keeper, Ceph y OpenBao, cada uno con su tercer voto en el testigo (12.1 a 12.3c, 12.8). Kubernetes, un cluster por sitio (12.4).
-- **Cómo se reconectan los servicios:** con la lista de nodos de PostgreSQL, el reparto de particiones del grupo de consumidores de Kafka y la reapertura de las sesiones de video (12.3a, 12.2, 12.7).
+- **Qué hace cada sistema al caer un sitio:** RabbitMQ, Patroni con etcd, ClickHouse con su Keeper, Ceph y OpenBao, cada uno con su tercer voto en el testigo (12.1 a 12.3c, 12.8). Kubernetes, un cluster por sitio (12.4).
+- **Cómo se reconectan los servicios:** con la lista de nodos de PostgreSQL, el consumidor activo único de los *streams* y la reapertura de las sesiones de video (12.3a, 12.2, 12.7).
 - **Qué se pierde y qué no,** contra los 5 min y el «sin perder los planes vigentes» de DIS-2.
-- **Por qué se incluye sin ser (A, A):** DIS-2 es (M, M), pero el centro en dos sitios, con el testigo y cinco mecanismos de consenso, es la parte de mayor riesgo técnico del diseño. La consigna habla de «puntos críticos del sistema», no solo de escenarios (A, A). **Inferencia.**
+- **Por qué se incluye sin ser (A, A):** DIS-2 es (M, M), pero el centro en dos sitios, con el testigo y cuatro mecanismos de consenso, es la parte de mayor riesgo técnico del diseño. La consigna habla de «puntos críticos del sistema», no solo de escenarios (A, A). **Inferencia.**
 
 ### Hora de los controladores viejos
 
@@ -1343,7 +1339,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 1. ~~**Confirmación del grupo.**~~ Francisco la confirmó el 9/12.
 2. ~~**Hora de los controladores viejos.**~~ Resuelto el 9/12 en [Hora de los controladores viejos](#hora-de-los-controladores-viejos): el adaptador les fija la hora del centro.
-3. **Protocolos de los controladores viejos de CABA.** Qué familias hay y qué protocolo usa cada una. El pliego de la Licitación Pública 10241-0044-LPU26 podría decirlo (ver «Pendientes de verificación»).
+3. **Protocolos de los controladores viejos de CABA.** Qué familias hay y qué protocolo usa cada una. El pliego de la Licitación Pública 10241-0044-LPU26 no nombra marcas ni protocolos [FK]: queda como supuesto del diseño, cubierto por un adaptador por familia.
 4. ~~**Permisos por tópico en RabbitMQ.**~~ Resuelto el 9/12: con `ssl_cert_login` el usuario sale del certificado, y los permisos por tópico con `{username}` limitan dónde publica cada esquina [EK]; [EL]. Hay que definirlos siempre, porque sin ellos todo queda permitido.
 5. ~~**Detección del compromiso.**~~ Resuelto el 9/12 en [Detección del compromiso](#detección-del-compromiso): sensor de apertura y anomalías en el centro.
 6. ~~**TOL-2 en el árbol.**~~ Resuelto el 9/12: Francisco aprobó que va dentro del punto 1, y se aplicó al árbol.
@@ -1362,7 +1358,7 @@ El enfoque híbrido de la clase, con UML para la vista física y la de procesos,
 | Escenarios (+1) | Árbol de utilidad. Cada punto crítico remite a sus escenarios | Atributos de calidad; puntos críticos | [JC03, p. 11]; [CL09-P, p. 26] |
 | Lógica | C4 de contexto, y C4 de contenedores del centro y de la esquina. Diagrama de entidades y relaciones de la base transaccional (12.3a), y modelo de mensajes en Protobuf (12.6) | Arquitectura candidata | Modelo de dominio y de persistencia, con clases o DER [JC03, p. 8]; [JC03, p. 9]. La clase admite componentes en esta vista [CL08-P, p. 14]. Ubicar ahí los niveles 1 y 2 de C4 es **Inferencia** |
 | Desarrollo | C4 de componentes de los cuatro contenedores críticos: aplicación de control, servicio de prioridad, validación cruzada y adaptador de controladores viejos. Organización del monorepo en carpetas, con los dos pipelines de la 12.10 | Puntos críticos; metodologías y procesos | Componentes o paquetes, repositorios y dependencias entre módulos [CL08-P, p. 15] |
-| Procesos | En UML: las cinco secuencias, la topología de Kafka Streams y la secuencia del relevo de la decisión 13, y el diagrama de estados de la esquina | Puntos críticos | Secuencia, actividades o comunicación [CL08-P, p. 14]; [JC03, p. 9]; ejemplo de Netflix [CL08-P, p. 20] |
+| Procesos | En UML: las cinco secuencias, la topología de la validación cruzada y la secuencia del relevo de la decisión 13, y el diagrama de estados de la esquina | Puntos críticos | Secuencia, actividades o comunicación [CL08-P, p. 14]; [JC03, p. 9]; ejemplo de Netflix [CL08-P, p. 20] |
 | Física | En UML de despliegue: el centro en dos sitios con el testigo; el gabinete con la red de campo; el entorno de pruebas del pipeline | Vista física | Despliegue de UML [CL08-P, p. 15]; [JC03, p. 9]. Varias configuraciones, de pruebas y de despliegue [B01, p. 9]; [B02, p. 8] |
 
 Son unos 21 diagramas: 3 de C4 de contexto y contenedores, 2 más de la vista lógica, 4 de componentes, 1 de repositorios, 8 de procesos y 3 de despliegue. El de componentes del adaptador es el mismo que pide el punto crítico 5.
@@ -1407,9 +1403,9 @@ Son unos 21 diagramas: 3 de C4 de contexto y contenedores, 2 más de la vista l�
 
 | Dato | Valor | Origen | Estado |
 |---|---|---|---|
-| Cruces semaforizados de CABA | Casi 3.900 en 2026; 3.836 en 2018 | [L] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba): Alertas Tránsito, 15/1/2026, que cita como fuente al Gobierno de la Ciudad. [K]: Revista Vial, 23/8/2018, que cita a Alan Balfour, gerente operativo de Sistemas Inteligentes de Tránsito de la Ciudad | La cifra de 2026 está verificada contra el texto de la nota, el 7/12. La de 2018 solo contra un resumen, porque no se pudo leer el cuerpo de la nota. Ninguna publicación oficial del Gobierno de la Ciudad da la cifra. Citar la de 2026 |
+| Cruces semaforizados de CABA | Unos 4.000 en el *dataset* oficial; casi 3.900 en 2026 según la prensa; 3.836 en 2018 | [FI] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba): *dataset* «Cruces Semaforizados» del Gobierno de la Ciudad, actualizado el 25/11/2026. [L]: Alertas Tránsito, 15/1/2026, que cita al Gobierno de la Ciudad. [K]: Revista Vial, 23/8/2018 | El *dataset* se leyó completo el 9/12: unos 4.000 registros, sin conteo exacto, e incluye los titilantes. Su año de inauguración más reciente es 2018, así que puede estar desactualizado. Citar el *dataset* como fuente oficial junto con la cifra de 2026. «Unos 4.000», como dice el árbol, es compatible con las dos |
 | Intersecciones totales de CABA | Unas 15.000 | Respuesta de Gemini que trajo Franco | Sin fuente |
-| Cruces centralizados de CABA | Cerca del 80 %, en 2018 | [K] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba) | Sin verificar contra la fuente y posiblemente desactualizado. La nota de 2026 dice que todos los cruces se monitorean en tiempo real, sin dar porcentaje |
+| Cruces centralizados de CABA | Cerca del 80 %, en 2018 | [K] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba) | No hay fuente oficial del porcentaje: el 9/12 no se encontró ninguna, y el *dataset* no tiene un campo de centralización [FI]. Es un dato de prensa de 2018, posiblemente desactualizado. La nota de 2026 dice que todos los cruces se monitorean en tiempo real, sin dar porcentaje |
 
 **Inferencia:** las cifras de cruces semaforizados y de intersecciones totales son compatibles. La primera cuenta las esquinas con semáforo, que son las que el sistema controla. La segunda cuenta todas las esquinas, y sirve como tamaño del grafo de calles para calcular el recorrido de una ambulancia (PER-2).
 
@@ -1419,12 +1415,12 @@ Ninguna. Con la decisión 14 quedaron cerradas todas las preguntas; lo que falta
 
 ## Pendientes de verificación
 
-- Fuentes públicas para los datos de CABA.
-- Las fuentes de la investigación marcadas con «(resumen)».
+- ~~Fuentes públicas para los datos de CABA.~~ Resuelto el 9/12 para la cantidad de cruces, con el *dataset* oficial ([FI] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba)). El porcentaje centralizado no tiene fuente oficial.
+- Las fuentes de la investigación marcadas con «(resumen)». El 9/12 se abrieron casi todas; quedan cuatro que no se pudieron leer: [AM], [CD], [CN] y [FB].
 - Los umbrales numéricos del árbol, que son supuestos del grupo.
-- Si los semáforos de CABA ya son LED, que es la condición para el respaldo de batería ([AJ] de la [investigación](investigacion-scats-y-scoot.md#hora-y-energía)).
-- Qué medio usa hoy cada cruce de CABA y si la fibra de tránsito tiene forma de anillo. La nota de la licitación no lo dice ([O] de la [investigación](investigacion-scats-y-scoot.md#red-de-campo)); el pliego de la Licitación Pública 10241-0044-LPU26 podría decirlo.
-- La oferta de APN privado de los operadores distintos de Claro.
-- Que ninguna resolución de ENACOM atribuya 5,850 a 5,925 GHz a transporte inteligente, y con qué autorización opera en esa banda la prueba de Kapsch. Habría que leer el Cuadro de Atribución de Bandas de Frecuencias vigente ([AE] y [AV] de la [investigación](investigacion-scats-y-scoot.md#prioridad-de-emergencia)). Desde la revisión de la decisión 8, de esto depende la radio principal.
+- Si los semáforos de CABA ya son LED, que es la condición para el respaldo de batería ([AJ] de la [investigación](investigacion-scats-y-scoot.md#hora-y-energía)). La única fuente es prensa de 2017, que dice que el 100 % ya lo era [FL]. Queda como supuesto.
+- ~~Qué medio usa hoy cada cruce de CABA.~~ Resuelto en parte el 9/12 con el pliego de la Licitación Pública 10241-0044-LPU26: conviven cobre de sistemas antiguos, fibra con troncal y última milla, y 4G o 5G donde no llega la fibra ([FK] de la [investigación](investigacion-scats-y-scoot.md#la-red-de-tránsito-de-caba)). El pliego no dice qué proporción usa cada medio ni menciona anillos: la doble salida por zona de la decisión 6 queda como exigencia del diseño, no como algo que ya existe.
+- La oferta de APN privado de los operadores distintos de Claro. El 9/12, Movistar ofrecía redes privadas móviles sin nombrar el APN privado, y la página de Personal no se pudo leer ([FN] de la [investigación](investigacion-scats-y-scoot.md#tecnologías-de-red)).
+- Que ninguna resolución de ENACOM atribuya 5,850 a 5,925 GHz a transporte inteligente, y con qué autorización opera en esa banda la prueba de Kapsch. Habría que leer el Cuadro de Atribución de Bandas de Frecuencias vigente ([AE] y [AV] de la [investigación](investigacion-scats-y-scoot.md#prioridad-de-emergencia)). Desde la revisión de la decisión 8, de esto depende la radio principal. El 9/12 no se encontró ninguna resolución, y el cuadro no se pudo abrir ([FA] de la [investigación](investigacion-scats-y-scoot.md#variante-de-radio-v2x)).
 - El alcance real de una radio V2X de 5,9 GHz entre edificios de CABA, y el de 900 MHz o 2,4 GHz para el plan alternativo.
-- Las normas de los mensajes y de la firma de V2X, sus dos variantes de radio y la existencia de pruebas de conformidad. La decisión 8 las toma de conocimiento general.
+- ~~Las normas de los mensajes y de la firma de V2X.~~ Resuelto el 9/12: SAE J2735 y J2945/B, ETSI TS 103 301, e IEEE 1609.2 con su perfil ETSI TS 103 097 ([EY] de la [investigación](investigacion-scats-y-scoot.md#variante-de-radio-v2x)).
