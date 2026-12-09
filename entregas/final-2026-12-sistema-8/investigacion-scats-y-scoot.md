@@ -454,6 +454,29 @@ Verificación del 9/12, toda por resumen de búsqueda. Completa lo que ya decía
 - **Unión Europea.** En 2019 el Parlamento y los embajadores del Consejo rechazaron el acto delegado de C-ITS, que se apoyaba en ITS-G5. Volkswagen y Renault apoyaban ITS-G5; BMW, Daimler y Ford, C-V2X. La banda europea de 5,9 GHz quedó atribuida al transporte sin especificar la tecnología, por neutralidad tecnológica. No se encontró una decisión de 2025 o 2026. (resumen) [DG]
 - **Las dos variantes no se entienden entre sí,** aunque comparten la banda. (resumen) [DG]
 
+### Metodologías y procesos
+
+Verificación del 9/12. Las clases se leyeron en el texto extraído.
+
+- **Criterios de selección de la clase.** Los proyectos chicos pueden beneficiarse de las metodologías ágiles, y los grandes y complejos pueden requerir enfoques más estructurados. También pesan la experiencia del equipo y la claridad y estabilidad de los requisitos. [CL02-P, p. 3]
+- **Pipeline de release automático.** La clase del jefe de cátedra pide codificar los procesos críticos en lugar de describirlos, y da como ejemplo un pipeline de release: *canary*, *rolling release* al 5 %, esperar 10 minutos, *rolling release* al 20 %. [JC07, p. 17]
+- **Entregar rápido sin romper producción.** La clase lo plantea como el desafío actual, con CI/CD, pruebas automáticas, despliegues y *feature flags*. [CL11-INT, p. 14] Los *feature flags* permiten lanzamientos graduales, y CI/CD reduce el *lead time* de despliegue. [CL04-A, p. 5]
+- **Niveles de prueba.** Unitarias, de integración, de sistema, prueba de humo y de aceptación. [CL06-P, p. 21]
+- **El final de ejemplo no tiene una sección de metodologías ni de procesos.** Su índice va de los atributos de calidad a la arquitectura, los puntos críticos, la vista física y los riesgos, sin hablar de cómo se desarrolla ni se despliega. [RES-FINAL-2026-07-2E]
+
+Las herramientas del paquete sugerido se verificaron el 9/12 leyendo su archivo de licencia y su documentación.
+
+- **GitLab.** El archivo de licencia del repositorio no es una sola licencia: todo lo que no está en las carpetas exceptuadas es MIT Expat; `ee/` y `domains/<nombre>/ee/` van bajo la licencia Enterprise de `ee/LICENSE`, y `doc/` bajo CC BY-SA 4.0. La documentación dice que la edición Community tiene licencia MIT y que la Enterprise tiene una licencia propia con más restricciones. [DH]
+- **buf.** Licencia Apache 2.0. `buf breaking` compara el esquema actual con una versión anterior, que puede ser una rama de Git, un módulo, un archivo o una imagen, y reporta los cambios que romperían a clientes, servidores o al código generado. Las categorías de reglas, de la más estricta a la más laxa, son `FILE`, que es la predeterminada, `PACKAGE`, `WIRE_JSON` y `WIRE`. [DI]
+- **Testcontainers para Java.** Licencia MIT. Tiene módulos para RabbitMQ, PostgreSQL y Kafka. Para la imagen `apache/kafka` se usa la clase `org.testcontainers.kafka.KafkaContainer`; la de `org.testcontainers.containers` está obsoleta, y `ConfluentKafkaContainer` es para las imágenes de Confluent. [DJ]
+- **Trivy.** Licencia Apache 2.0. Genera inventarios de dependencias (SBOM) en CycloneDX y SPDX, a partir de imágenes, sistemas de archivos y raíces. Al pedir CycloneDX, el escaneo de vulnerabilidades se desactiva salvo que se agregue `--scanners vuln`. La página no dice en forma directa que escanee imágenes por vulnerabilidades, aunque su ejemplo lo hace. [DK]
+- **cosign.** Licencia Apache 2.0. Puede firmar con una clave guardada en un token o HSM por PKCS#11, pero ese soporte no viene en la versión estándar: hay que compilarlo con una etiqueta de compilación (`pkcs11key`). [DL]
+- **Harbor.** Licencia Apache 2.0, graduado en la CNCF el 15/6/2020. Un administrador de proyecto puede exigir firmas de cosign o de Notation, y entonces Harbor solo deja bajar imágenes verificadas. Replica en modo *push* o *pull* con otros registros, reintenta las tareas fallidas y no soporta replicar entre versiones distintas de Harbor. [DM]
+- **Argo CD.** Licencia Apache 2.0. Argo se graduó en la CNCF el 6/12/2022. [DN]
+- **Kyverno.** Licencia Apache 2.0. Una regla de verificación de imágenes acepta como atestiguante una clave pública de cosign, y por defecto exige que cada imagen esté verificada. La página leída no muestra cómo se configura el bloqueo, y la documentación marca el tipo de política usado como obsoleto, con tipos nuevos para la validación de imágenes. El controlador de políticas de Sigstore, que cumple la misma función, también es Apache 2.0. [DO]
+- **SUMO.** Licencia Eclipse Public License 2.0. TraCI es su interfaz de control por TCP; tiene cliente de Python, incluido en SUMO y en PyPI, y libtraci con enlaces para C++ y Java. libsumo integra SUMO en el mismo proceso y es mucho más rápido. [DP]
+- **Alertmanager.** Licencia Apache 2.0. [DQ]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -590,5 +613,15 @@ Consultadas el 9/12/2026:
 - **[DE]** Teletime, «V2X no Brasil: segurança, padronização e desafios da conectividade veicular», 27/11/2025: <https://teletime.com.br/27/11/2025/v2x-no-brasil-seguranca-padronizacao-e-desafios-da-conectividade-veicular/> (se usó el resumen de búsqueda)
 - **[DF]** UIT-R, Informe M.2444-1, 2023: <https://www.itu.int/dms_pub/itu-r/opb/rep/R-REP-M.2444-1-2023-PDF-E.pdf> (se usó el resumen de búsqueda)
 - **[DG]** GSMA, «EU Member States reject connected cars legislation after telecoms lobby»: <https://www.gsma.com/about-us/regions/europe/news/eu-member-states-reject-connected-cars-legislation-after-telecoms-lobby/>, y RCR Wireless, 23/4/2019: <https://www.rcrwireless.com/20190423/5g/wi-fi-edges-europes-fight-over-driving-tech> (se usó el resumen de búsqueda)
+- **[DH]** GitLab, archivo `LICENSE` del repositorio: <https://gitlab.com/gitlab-org/gitlab/-/raw/master/LICENSE>, y «GitLab Licensing and Compatibility»: <https://docs.gitlab.com/development/licensing/>
+- **[DI]** Buf, «Detecting breaking changes»: <https://buf.build/docs/breaking/>, y archivo `LICENSE`: <https://raw.githubusercontent.com/bufbuild/buf/main/LICENSE>
+- **[DJ]** Testcontainers para Java, módulos de RabbitMQ: <https://java.testcontainers.org/modules/rabbitmq/>, PostgreSQL: <https://java.testcontainers.org/modules/databases/postgres/> y Kafka: <https://java.testcontainers.org/modules/kafka/>, y archivo `LICENSE`: <https://raw.githubusercontent.com/testcontainers/testcontainers-java/main/LICENSE>
+- **[DK]** Trivy, «SBOM»: <https://trivy.dev/latest/docs/supply-chain/sbom/>, y archivo `LICENSE`: <https://raw.githubusercontent.com/aquasecurity/trivy/main/LICENSE>
+- **[DL]** Sigstore, «Signing with Hardware Tokens / PKCS #11»: <https://docs.sigstore.dev/cosign/signing/pkcs11/>, y archivo `LICENSE` de cosign: <https://raw.githubusercontent.com/sigstore/cosign/main/LICENSE>
+- **[DM]** Harbor, «Implementing Content Trust»: <https://goharbor.io/docs/main/working-with-projects/project-configuration/implementing-content-trust/>, «Configuring Replication»: <https://goharbor.io/docs/main/administration/configuring-replication/>, archivo `LICENSE`: <https://raw.githubusercontent.com/goharbor/harbor/main/LICENSE>, y CNCF, página del proyecto: <https://www.cncf.io/projects/harbor/>
+- **[DN]** Argo CD, archivo `LICENSE`: <https://raw.githubusercontent.com/argoproj/argo-cd/master/LICENSE>, y CNCF, página del proyecto Argo: <https://www.cncf.io/projects/argo/>
+- **[DO]** Kyverno, «Verify Images», documentación de la versión 1.18: <https://release-1-18-0.kyverno.io/docs/policy-types/cluster-policy/verify-images/overview/>; archivo `LICENSE` de Kyverno: <https://raw.githubusercontent.com/kyverno/kyverno/main/LICENSE>, y del controlador de políticas de Sigstore: <https://raw.githubusercontent.com/sigstore/policy-controller/main/LICENSE>
+- **[DP]** SUMO, «TraCI»: <https://sumo.dlr.de/docs/TraCI/index.html>, y archivo `LICENSE`: <https://raw.githubusercontent.com/eclipse-sumo/sumo/main/LICENSE>
+- **[DQ]** Prometheus, archivo `LICENSE` de Alertmanager: <https://raw.githubusercontent.com/prometheus/alertmanager/main/LICENSE>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

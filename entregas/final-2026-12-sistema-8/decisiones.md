@@ -30,6 +30,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido); falta que el grupo la confirme |
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos); falta que el grupo la confirme |
 | 12.9 | Variante de radio V2X | El pliego exige unidades de vía de modo dual, con radios ITS-G5 y C-V2X activas a la vez. La flota del SAME y de Bomberos usa C-V2X | Las unidades de vía son caras de cambiar, y la flota no. C-V2X es la dirección de Estados Unidos y de Brasil, y Europa sigue neutral. Cualquier vehículo con un equipo estándar obtiene paso | [12.9](#129-variante-de-radio-v2x); falta que el grupo la confirme |
+| 12.10 | Metodologías y procesos | Metodología híbrida: plan predictivo para licitaciones, obras y migración por zonas; Scrum para el software; Kanban para la operación. Un pipeline para el centro, con pruebas de integración reales, control de compatibilidad del formato, firma y despliegue de a un sitio, y otro para la esquina, con banco de pruebas, simulación, firma y tandas. Las herramientas quedan como sugerencia verificada; falta decidir si el informe las nombra | Cada tipo de trabajo usa el método que le corresponde, según los criterios de la clase. Los procesos críticos van codificados en un pipeline, como pide la clase del jefe de cátedra | [12.10](#1210-metodologías-y-procesos); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -404,7 +405,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.7 | Video a pedido | Cerrada: MediaMTX, SRT desde la esquina y WebRTC hacia la consola |
 | 12.8 | Observabilidad, identidad y secretos | Cerrada: OpenBao, Keycloak, cert-manager y Prometheus con Loki, Tempo y Grafana |
 | 12.9 | Variante de radio V2X | Cerrada: unidades de vía duales y flota en C-V2X |
-| 12.10 | Metodologías y procesos | Abierta |
+| 12.10 | Metodologías y procesos | Cerrada: metodología híbrida y dos pipelines; falta decidir cuánto detallar |
 
 ### 12.1 Broker MQTT
 
@@ -734,7 +735,7 @@ El grupo opera dos modelos: Kubernetes para los servicios propios y Ansible para
 2. **Abrir las fuentes.** Sobre todo el archivo de licencia de RKE2 y la página de libpq. Verificar también las licencias de Argo CD y Harbor.
 3. **Réplica sincrónica en el otro sitio.** Con dos nodos por sitio, ver en la documentación de Patroni cómo exigir que cada confirmación incluya un nodo del otro sitio, por ejemplo con el modo de quórum.
 4. **Sistema operativo** de los servidores.
-5. **Firma de imágenes.** Decidir si los clusters solo aceptan imágenes firmadas, junto con la 12.10.
+5. **Firma de imágenes.** Resuelto en la [12.10](#1210-metodologías-y-procesos): los clusters solo aceptan imágenes firmadas por el pipeline.
 6. **Copias del estado de cada cluster.** Cada cuánto se respalda el etcd de cada sitio y a dónde va. El almacenamiento de objetos de la 12.3c es el candidato.
 
 ### 12.5 Software y hardware de la esquina
@@ -994,6 +995,65 @@ La decisión 8 dejó la radio detrás de un adaptador, porque V2X tiene dos vari
 4. **Qué variante usa la prueba de Kapsch** en Buenos Aires: la nota no lo dice [AV].
 5. **Plan de canales,** cuando ENACOM atribuya la banda.
 
+### 12.10 Metodologías y procesos
+
+Andrés la decidió el 9/12. **Falta que el grupo la confirme.** Se decidieron la metodología y las etapas de los procesos, sin nombrar productos. Las herramientas quedan como [sugerencia](#herramientas-sugeridas-sin-decidir), verificadas en sus fuentes, para cuando el grupo decida si el informe las nombra. La consigna pide detallar «metodologías, procesos» [FINAL-2026-12-1, p. 1]. Resuelve tres pendientes: la firma de imágenes y paquetes (12.4), las pruebas y la integración continua (12.6) y el canal de avisos de la guardia (12.8). Las letras entre corchetes remiten a la sección [Metodologías y procesos](investigacion-scats-y-scoot.md#metodologías-y-procesos) de la investigación.
+
+El proyecto mezcla tres tipos de trabajo: licitaciones y obras en la calle, que son predecibles y tienen plazos legales; desarrollo de software, que va a cambiar con lo que se mida en la calle (decisión 10); y operación y mantenimiento, con unas 11 esquinas con fallas por día (CON-1).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Metodología | Híbrida. Un plan predictivo para el programa: licitaciones, obras y migración por zonas (INT-4). Scrum para los equipos de software del centro y de la esquina. Kanban para operación y mantenimiento | Scrum para todo: una licitación pública no entra en un sprint, y el mantenimiento de urgencia no espera a la planificación. Predictivo para todo: la clase reserva los enfoques estructurados para requisitos claros y estables [CL02-P, p. 3], y el algoritmo y la esquina van a cambiar. Kanban para todo: sin iteraciones ni revisiones, cuesta planificar y mostrar avances de un desarrollo grande |
+| Repositorio e integración continua | Un repositorio con integración continua, *open source*, instalado y operado por el equipo. Ramas cortas sobre una rama principal y revisión de código obligatoria; la aplicación de control de la esquina exige dos revisores | Un servicio de repositorios en la nube: el código y los pipelines dependerían de un tercero |
+| Pipeline del centro | 1. Pruebas unitarias. 2. Pruebas de integración contra Kafka, RabbitMQ y PostgreSQL reales, levantados en contenedores. 3. Control de compatibilidad del formato de los mensajes contra la última versión publicada. 4. Inventario de dependencias (SBOM) y escaneo de vulnerabilidades. 5. Firma de la imagen. 6. Publicación en el registro de imágenes de cada sitio (12.4). 7. Despliegue en un sitio, prueba de humo y recién entonces el otro | Pruebas de integración contra servicios simulados: no detectan los problemas de configuración de los brokers ni de la base. Desplegar en los dos sitios a la vez: pierde la protección de la 12.4 |
+| Pipeline de la esquina | 1. Pruebas unitarias. 2. Banco de pruebas con un controlador ATC real, el monitor de conflictos y bucles simulados. 3. Simulación del tránsito con datos grabados (decisión 10). 4. Firma del paquete con la clave del HSM (12.8). 5. Distribución por tandas: zona piloto, 5 %, 20 % y el resto, con esperas entre tandas y vuelta atrás automática (12.5). Es el pipeline de release automático de la clase [JC07, p. 17] | Probar solo en simulación: no ejercita el hardware ni el monitor de conflictos. Distribuir a todas las esquinas a la vez: un error llega a 3.900 esquinas antes de detectarse |
+| Cambios de algoritmo | Se activan con *feature flags* por zona, como pide la decisión 10 | Desplegar una versión nueva por cada cambio de algoritmo: mezcla el despliegue con la activación |
+| Operación | SLO con presupuesto de error para DIS-1 y DIS-3 (12.8). Guardia con avisos por correo y SMS desde las alertas de la 12.8. Análisis de incidentes sin buscar culpables. Prueba anual de recuperación ante la caída de un sitio | Descubrir que el relevo entre sitios no funciona el día que se cae uno |
+| Seguridad del proceso | Cada dependencia nueva pasa por una revisión de licencia antes de entrar. Prueba de penetración anual del centro y de un gabinete | Revisar las licencias una sola vez: Vault, MinIO y el JDK de Oracle cambiaron después de que muchos los adoptaran (12.3c, 12.6, 12.8) |
+
+#### Herramientas sugeridas (sin decidir)
+
+Es la base para cuando el grupo decida si el informe nombra las herramientas (pendiente 2). Se verificaron el 9/12 leyendo el archivo de licencia y la documentación de cada una; las letras remiten a la sección [Metodologías y procesos](investigacion-scats-y-scoot.md#metodologías-y-procesos) de la investigación. Harbor y Argo CD no son sugerencias: ya los eligió la 12.4.
+
+| Etapa | Herramienta sugerida | Licencia verificada | Qué confirma la fuente | Cuidado |
+|---|---|---|---|---|
+| Repositorio e integración continua | GitLab Community Edition | MIT Expat, salvo las carpetas `ee/`, que van bajo la licencia Enterprise [DH] | La edición Community es MIT, y la Enterprise tiene más restricciones [DH] | Hay que instalar la edición Community, no la Enterprise sin suscripción, para no quedar con código de licencia propia |
+| Pruebas de integración | Testcontainers para Java | MIT [DJ] | Tiene módulos para RabbitMQ, PostgreSQL y Kafka. Para la imagen oficial de Kafka se usa `org.testcontainers.kafka.KafkaContainer` [DJ] | La clase vieja de Kafka está obsoleta, y la otra es para las imágenes de Confluent [DJ] |
+| Compatibilidad del formato | `buf breaking` | Apache 2.0 [DI] | Compara los `.proto` contra una rama de Git u otra versión y reporta lo que rompería a clientes, servidores o al código generado [DI] | Elegir la categoría de reglas: `FILE`, la predeterminada y más estricta, o `WIRE`, que solo cuida la compatibilidad binaria [DI]. Para mensajes entre equipos de distintos fabricantes, conviene la estricta. **Inferencia** |
+| Inventario y vulnerabilidades | Trivy | Apache 2.0 [DK] | Genera inventarios en CycloneDX y SPDX a partir de imágenes [DK] | Al pedir CycloneDX, el escaneo de vulnerabilidades se desactiva si no se agrega `--scanners vuln` [DK] |
+| Firma | cosign | Apache 2.0 [DL] | Firma con una clave guardada en un HSM por PKCS#11 [DL] | El soporte de PKCS#11 no viene en la versión estándar: hay que compilarla con la etiqueta `pkcs11key` [DL] |
+| Imágenes solo firmadas | Harbor, ya elegido en la 12.4 | Apache 2.0, graduado en la CNCF [DM] | Puede exigir firmas de cosign y solo dejar bajar imágenes verificadas. Replica con otros registros en modo *push* o *pull* [DM] | No replica entre versiones distintas de Harbor [DM], así que los dos sitios se actualizan juntos. Como los clusters solo bajan de Harbor (12.4), su control ya cubre el caso. **Inferencia** |
+| Segundo control en el cluster | Kyverno o el controlador de políticas de Sigstore | Apache 2.0 los dos [DO] | Kyverno verifica imágenes contra una clave pública de cosign y por defecto exige la verificación [DO] | Opcional, porque Harbor ya lo controla. La página leída no muestra cómo se configura el bloqueo, y el tipo de política que describe figura como obsoleto [DO] |
+| Despliegue | Argo CD, ya elegido en la 12.4 | Apache 2.0; Argo, graduado en la CNCF [DN] | — | — |
+| Simulación | SUMO, con TraCI desde Python | Eclipse Public License 2.0 [DP] | TraCI tiene cliente de Python y libtraci para Java; libsumo es mucho más rápido porque corre en el mismo proceso [DP] | La EPL obliga a publicar los cambios que se hagan al propio SUMO si se distribuye. Usarlo sin modificarlo no obliga a nada. **Conocimiento general, sin verificar** |
+| Alertas | Alertmanager, ya elegido en la 12.8 | Apache 2.0 [DQ] | — | Falta el canal de SMS (pendiente 4) |
+
+#### Por qué
+
+- **Cada tipo de trabajo usa el método que le corresponde.** La clase elige la metodología según el tamaño del proyecto, el equipo y la estabilidad de los requisitos [CL02-P, p. 3]. Las licitaciones tienen requisitos estables y plazos fijos; el software, no; y el mantenimiento es un flujo continuo de pedidos. **Inferencia.**
+- **Los procesos críticos van codificados.** La clase del jefe de cátedra pide un pipeline automático con *canary* y porcentajes crecientes en lugar de describir los pasos [JC07, p. 17]. Las tandas de la esquina son ese pipeline, y cubren MAN-3 y CON-3.
+- **Entregar rápido sin romper producción.** Es el desafío que plantea la clase, con CI/CD, pruebas automáticas y *feature flags* [CL11-INT, p. 14]; [CL04-A, p. 5]. Acá se suma la protección física: un sitio antes que el otro, y una zona antes que la ciudad.
+- **Los niveles de prueba son los de la materia.** Unitarias, de integración, de sistema y de humo [CL06-P, p. 21]. El banco con el controlador real es la prueba de sistema de la esquina.
+- **El formato no se rompe sin querer.** El control de compatibilidad de los `.proto` impide publicar un cambio que deje a las esquinas viejas sin entender al centro, que es la convivencia en dos pasos de la 12.6.
+- **Solo llega a producción lo que salió del pipeline.** Las imágenes y los paquetes van firmados, y los clusters y las esquinas rechazan lo que no lo está. Así se cierra el pendiente 5 de la 12.4. **Inferencia.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Tres ritmos para coordinar | El plan, los sprints y el tablero de operación pueden desalinearse | Los hitos del plan coinciden con el fin de los sprints, y operación entra a la revisión de cada sprint con los problemas que vio en la calle |
+| El banco de pruebas es un cuello de botella | Pocos bancos con controladores reales frenan las entregas de la esquina | Un banco por cada modelo de controlador aceptado, y las pruebas unitarias y de simulación primero, para llegar al banco con menos errores |
+| Más herramientas para operar | El repositorio con integración continua, el registro de imágenes y el despliegue continuo son sistemas más del equipo | Son el soporte de todo lo demás, y no están en el camino de los semáforos |
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Cuánto detallar en el informe.** Decidir si el informe nombra las [herramientas sugeridas](#herramientas-sugeridas-sin-decidir) o se queda con la metodología híbrida y las etapas de los dos pipelines, sin nombrar productos. El final de ejemplo no tiene ninguna sección de metodologías ni de procesos [RES-FINAL-2026-07-2E], así que cualquiera de las dos versiones va más allá que él. La consigna sí los pide [FINAL-2026-12-1, p. 1].
+3. **Cómo bloquea Kyverno,** si se suma el segundo control en el cluster: la página leída no lo muestra.
+4. **Canal de SMS de la guardia,** sin depender de un servicio privativo.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -1010,7 +1070,6 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Queda la subpregunta 12.10 de la [decisión 12](#decisión-12-tecnologías): metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
