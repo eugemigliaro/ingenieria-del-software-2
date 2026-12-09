@@ -31,6 +31,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos); falta que el grupo la confirme |
 | 12.9 | Variante de radio V2X | El pliego exige unidades de vía de modo dual, con radios ITS-G5 y C-V2X activas a la vez. La flota del SAME y de Bomberos usa C-V2X | Las unidades de vía son caras de cambiar, y la flota no. C-V2X es la dirección de Estados Unidos y de Brasil, y Europa sigue neutral. Cualquier vehículo con un equipo estándar obtiene paso | [12.9](#129-variante-de-radio-v2x); falta que el grupo la confirme |
 | 12.10 | Metodologías y procesos | Metodología híbrida: plan predictivo para licitaciones, obras y migración por zonas; Scrum para el software; Kanban para la operación. Un pipeline para el centro, con pruebas de integración reales, control de compatibilidad del formato, firma y despliegue de a un sitio, y otro para la esquina, con banco de pruebas, simulación, firma y tandas. Las herramientas quedan como sugerencia verificada; falta decidir si el informe las nombra | Cada tipo de trabajo usa el método que le corresponde, según los criterios de la clase. Los procesos críticos van codificados en un pipeline, como pide la clase del jefe de cátedra | [12.10](#1210-metodologías-y-procesos); falta que el grupo la confirme |
+| 13 | Puntos críticos | Seis, por componente: la esquina autónoma (TOL-1), la prioridad de emergencia (PER-2), la identidad de los equipos de campo (SEG-5), la validación cruzada de las fuentes (SEG-8), la convivencia con los controladores viejos (INT-4) y el centro en dos sitios. Cada uno sigue la misma plantilla: escenarios, decisión, diseño con UML, modos de falla, verificación y riesgos | Cubre los cinco escenarios (A, A) [CL09-P, p. 26] sin repetir componentes. El centro en dos sitios no es (A, A), pero es la parte de mayor riesgo técnico | [Decisión 13](#decisión-13-puntos-críticos); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -1054,6 +1055,102 @@ Es la base para cuando el grupo decida si el informe nombra las herramientas (pe
 3. **Cómo bloquea Kyverno,** si se suma el segundo control en el cluster: la página leída no lo muestra.
 4. **Canal de SMS de la guardia,** sin depender de un servicio privativo.
 
+## Decisión 13: puntos críticos
+
+Andrés la decidió el 9/12. **Falta que el grupo la confirme.** La consigna pide detallar cómo se resuelven los puntos críticos del sistema, con UML si hace falta, y con un nivel de detalle «bastante superior al del parcial» [FINAL-2026-12-1, p. 1]. Los candidatos naturales son los escenarios (A, A) del árbol [CL09-P, p. 26]: SEG-5, SEG-8, TOL-1, PER-2 e INT-4.
+
+### Qué se decidió
+
+Seis puntos críticos, organizados por componente. Cubren los cinco escenarios (A, A) sin repetir contenido, y suman el centro en dos sitios.
+
+| # | Punto crítico | Escenario (A, A) | Otros escenarios que cubre | UML | Se apoya en |
+|---|---|---|---|---|---|
+| 1 | La esquina autónoma | TOL-1 | TOL-2, TOL-3, TOL-4, TOL-6, SEG-1, SEG-2, CON-2, CON-3, CON-4 | Diagrama de estados de los modos de la aplicación de control | Decisiones 5, 9 y 10; 12.5 |
+| 2 | La prioridad de emergencia, por el centro y por la esquina | PER-2 | PER-1, SEG-3, SEG-4, SEG-7, DIS-3 | Una secuencia por cada camino | Decisión 8; 12.2, 12.3a, 12.4, 12.9 |
+| 3 | Identidad y compromiso de los equipos de campo | SEG-5 | SEG-6 | Secuencia de enrolamiento, y secuencia de compromiso y revocación | Decisiones 6 y 11; 12.1, 12.5, 12.8 |
+| 4 | Validación cruzada de las fuentes | SEG-8 | TOL-5, INT-2 | Topología de la validación en Kafka Streams | Decisión 7; 12.2, 12.6 |
+| 5 | Convivencia con los controladores viejos | INT-4 | INT-1 | Componentes del adaptador, y secuencia de una onda verde que cruza de una zona vieja a una nueva | Decisiones 1, 5, 6 y 7; 12.10 |
+| 6 | El centro en dos sitios | — | DIS-1, DIS-2, DIS-3 | Secuencia del relevo cuando se cae un sitio | Decisiones 5 y 11; 12.1 a 12.4, 12.8 |
+
+Cada punto sigue la misma plantilla:
+
+1. **Escenarios que cubre,** con su estímulo y su respuesta medible.
+2. **Decisión y alternativas,** en resumen, remitiendo a las decisiones 5 a 12.
+3. **Diseño detallado,** con su diagrama UML.
+4. **Modos de falla:** qué pasa cuando falla cada pieza.
+5. **Cómo se verifica:** con qué pruebas del pipeline (12.10) y con qué métricas en producción (12.8).
+6. **Riesgos y trade-offs que quedan,** que alimentan la sección de riesgos del informe.
+
+| Alternativa descartada | Por qué |
+|---|---|
+| Un punto por cada escenario (A, A) | TOL-1 y PER-2 viven los dos en el controlador, así que se repetiría el mismo componente. Y deja sin cubrir el riesgo técnico del centro |
+| Cuatro puntos, con SEG-5 y SEG-8 juntos | Son dos mecanismos distintos: uno responde quién habla y el otro, si lo que dice es creíble. Juntos, uno queda en segundo plano, y la seguridad es el primer atributo del orden |
+| Dos puntos, como el final de ejemplo [RES-FINAL-2026-07-2E] | Deja tres escenarios (A, A) sin detalle, entre ellos los dos de seguridad |
+
+### Qué tiene que mostrar cada punto
+
+Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
+
+**1. La esquina autónoma.**
+
+- **Modos:** plan central, con los parámetros del centro; adaptativo local con los bucles, si se corta el enlace, dentro del ciclo en curso (TOL-1); plan horario fijo para un acceso sin detectores (TOL-4); amarillo intermitente, por el monitor de conflictos (SEG-2) o por una falla grave.
+- **Transiciones:** la vuelta al plan central, en no más de 3 ciclos (TOL-3), y el arranque seguro después de un corte de luz, antes de atender una prioridad (TOL-6, decisión 9).
+- **Seguridad:** la aplicación valida cada plan contra la matriz de conflictos local antes de aplicarlo (SEG-1), y el monitor de conflictos es hardware independiente (SEG-2).
+- **Hora:** receptor satelital, reloj compensado en temperatura y comparación con el centro, con detección de falsificaciones (TOL-2, decisión 9).
+- **Robustez:** el *watchdog* (CON-2), las dos versiones instaladas (CON-3) y el registro en SQLite con número de secuencia (CON-4), en procesos separados (12.5).
+
+**2. La prioridad de emergencia.**
+
+- **Camino por el centro (PER-2):** despacho → interfaz versionada (INT-3) → servicio de prioridad, con las esquinas en memoria y sin consultar la base en caliente (12.3a) → esquinas del recorrido, calculadas con PostGIS → órdenes por RabbitMQ, sin pasar por Kafka (12.2) → onda verde en menos de 5 s.
+- **Camino por la esquina (PER-1):** vehículo C-V2X → unidad de vía dual (12.9) → bus del gabinete → la aplicación verifica la firma, la hora y la posición (SEG-4) y decide en menos de 2 s.
+- **Reglas:** la transición corta el «camine», pero no el despeje peatonal, el amarillo ni el todo rojo (SEG-3); gana el primer pedido válido, y el segundo pasa apenas termina el despeje del primero (SEG-7); un mismo vehículo no sostiene la prioridad más de un tiempo máximo, un escenario que la decisión 8 propone sumar al árbol.
+- **Disponibilidad (DIS-3):** el servicio corre en los dos sitios, la central de despacho conoce las dos direcciones y la esquina descarta los pedidos repetidos por su identificador (12.4).
+
+**3. Identidad y compromiso de los equipos de campo.**
+
+- **Enrolamiento:** la clave se genera en el TPM, el técnico da de alta el equipo con un token de un solo uso y la autoridad intermedia de OpenBao emite el certificado, bajo la raíz de la ASI (12.8).
+- **Qué obtiene un atacante:** la credencial de ese equipo y los minutos de video del búfer (decisión 7). No alcanza otras esquinas, porque las esquinas solo hablan con el centro (decisión 6). No puede publicar en nombre de otra esquina, no puede emitir prioridades, porque los certificados de los vehículos son de otra autoridad (decisión 11), y no puede instalar software, porque los paquetes van firmados (12.5).
+- **Revocación en menos de 15 min:** el broker bloquea la identidad y el firewall bloquea la dirección, sin que la esquina se entere (decisión 6).
+- **Acceso de los operadores (SEG-6):** los roles de Keycloak y la auditoría de cada acceso a video y clips (12.3c, 12.7, 12.8).
+
+**4. Validación cruzada de las fuentes.**
+
+- **Topología:** bucles, cámaras y reportes de navegación → ventanas por zona y por minuto → comparación → tópico de conteos validados, que es lo único que lee el optimizador (12.2, decisión 10).
+- **Reglas:** un reporte de navegación solo no cambia los tiempos; si no coincide con bucles y cámaras, se descarta (SEG-8). Cuando la esquina detecta un bucle o una cámara que falla (TOL-4, punto 1), el centro sigue optimizando con las demás fuentes.
+- **Aislamiento (TOL-5):** si el proveedor de navegación se cae o se satura, el optimizador sigue con bucles y cámaras, y la prioridad no pasa por Kafka (12.2).
+- **Cambio de proveedor (INT-2):** solo cambia su adaptador.
+
+**5. Convivencia con los controladores viejos.**
+
+- **Adaptadores:** uno por familia de equipos, en el centro, que traduce su protocolo a los mismos mensajes que publica una esquina nueva (decisión 6).
+- **Migración:** por zonas, con el plan predictivo de la 12.10 (decisión 1).
+- **Onda verde entre zonas:** las zonas son lógicas (decisión 5), así que el optimizador coordina el corredor entero. Falta resolver cómo se sincroniza la hora de un controlador viejo sin receptor satelital.
+- **Cámaras de otro fabricante (INT-1):** la computadora de video lee video estándar, así que se integran sin tocar el optimizador (decisión 7).
+
+**6. El centro en dos sitios.**
+
+- **Qué hace cada sistema al caer un sitio:** RabbitMQ, Kafka, Patroni con etcd, ClickHouse con su Keeper, Ceph y OpenBao, cada uno con su tercer voto en el testigo (12.1 a 12.3c, 12.8). Kubernetes, un cluster por sitio (12.4).
+- **Cómo se reconectan los servicios:** con la lista de nodos de PostgreSQL, el reparto de particiones del grupo de consumidores de Kafka y la reapertura de las sesiones de video (12.3a, 12.2, 12.7).
+- **Qué se pierde y qué no,** contra los 5 min y el «sin perder los planes vigentes» de DIS-2.
+- **Por qué se incluye sin ser (A, A):** DIS-2 es (M, M), pero el centro en dos sitios, con el testigo y cinco mecanismos de consenso, es la parte de mayor riesgo técnico del diseño. La consigna habla de «puntos críticos del sistema», no solo de escenarios (A, A). **Inferencia.**
+
+### Por qué
+
+- **Cubre todo el árbol sin repetir.** Los cinco escenarios (A, A) tienen su punto, y cada componente aparece una sola vez.
+- **La seguridad tiene dos puntos.** Es el primer atributo del orden, y sus dos escenarios (A, A) responden a amenazas distintas.
+- **Cada punto ya está decidido.** No hace falta investigar de nuevo, solo detallar y dibujar.
+- **La plantilla conecta con el resto del informe.** Los modos de falla y los riesgos de cada punto pasan a la sección de riesgos, y la verificación remite a los procesos de la 12.10.
+
+### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Hora de los controladores viejos.** Cómo se sincronizan para que una onda verde cruce de una zona vieja a una nueva (punto 5).
+3. **Protocolos de los controladores viejos de CABA.** Qué familias hay y qué protocolo usa cada una. El pliego de la Licitación Pública 10241-0044-LPU26 podría decirlo (ver «Pendientes de verificación»).
+4. **Permisos por tópico en RabbitMQ.** Verificar que el broker puede atar los tópicos en los que publica cada esquina a la identidad de su certificado (punto 3).
+5. **Detección del compromiso.** Cómo se entera el centro de que un gabinete fue abierto o comprometido, para que corran los 15 min de SEG-5 (punto 3).
+6. **TOL-2 en el árbol.** Esta decisión resuelve el pendiente del árbol que preguntaba si TOL-2 va como punto crítico propio: va dentro del punto 1. No está aplicado al árbol; el grupo tiene que aprobarlo.
+7. **Los diagramas.** Son nueve: uno de estados, cinco de secuencia, uno de topología, uno de componentes y la secuencia del relevo, que se apoya en la vista física.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -1070,7 +1167,6 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
 ## Pendientes de verificación
