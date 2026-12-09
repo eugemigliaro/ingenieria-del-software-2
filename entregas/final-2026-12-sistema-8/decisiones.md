@@ -14,7 +14,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 4 | Atributos descartados | Escalabilidad, testeabilidad, gestionabilidad y auditabilidad no entran al ranking; reaparecen como no riesgo, táctica o decisión de diseño | Discusión del grupo | Árbol de utilidad |
 | 5 | Niveles de control | Opción A: dos niveles físicos, centro redundante y esquina inteligente; las zonas son particiones lógicas dentro del centro | El nodo regional no cubre la falla más frecuente ni resuelve la prioridad de emergencia sin el centro, y agrega fronteras, *split brain* y sitios expuestos | [Decisión 5](#decisión-5-niveles-de-control); falta la vista física |
 | 6 | Red de campo | Se usa la red de tránsito que ya tiene la Ciudad, con doble salida por zona donde hay fibra y un módem celular en cada gabinete. Las esquinas solo hablan con el centro. El protocolo es MQTT 5 sobre TLS, con un certificado por equipo, y hay adaptadores en el centro para los controladores viejos. Los tópicos forman un árbol por esquina, `v1/esquina/{id}/{tipo}`, con siete tipos de mensaje en Protocol Buffers | La red ya existe y se renueva con su propio contrato; el celular evita que un corte de fibra deje al centro a ciegas; la segmentación acota SEG-5; ningún estándar del sector es abierto y usado en la región; con el ID en el tópico, el broker impide que una esquina publique como otra | [Decisión 6](#decisión-6-red-de-campo); falta la vista física; los tópicos, que el grupo los confirme |
-| 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. Llega al centro solo cuando un operador lo pide. La esquina guarda los últimos minutos y preserva un clip ante un incidente o a pedido | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
+| 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. La esquina guarda los últimos minutos y sube un clip ante un incidente o cuando un operador lo pide; no hay video en vivo en el centro | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
 | 8 | Prioridad de emergencias | El vehículo pide paso por V2X, con radio directa en 5,9 GHz y mensajes estándar firmados con un certificado corto, según el perfil estadounidense (SAE J2735 y J2945/B, e IEEE 1609.2). La radio de banda libre queda como plan alternativo. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | Seguir un estándar favorece la interoperabilidad y evita el *vendor lock-in*: da varios proveedores, seguridad ya especificada y equipos certificables. Además, la Ciudad ya lo prueba en la calle; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias); revisada el 8/12, falta que el grupo la confirme |
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 | 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
@@ -27,7 +27,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan el consumidor activo único de RabbitMQ y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro) |
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina) |
 | 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con el soporte de *streams* de Spring AMQP para leer y escribir el bus. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | El relevo por zona de los *streams* está documentado para Java y Spring, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro) |
-| 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido) |
+| 12.7 | Clip a pedido | Sin video en vivo. El operador pide los últimos 2 min de una cámara; la esquina los sube a Ceph por el camino de los clips de la 12.3c, a un *bucket* que vence a 1 día, y la consola los reproduce. El servicio de clips verifica el rol y registra el acceso | Conserva la confirmación visual que usan hoy los operadores sin sumar componentes. El video en vivo (MediaMTX, SRT y WebRTC) se descartó: no está en ningún camino crítico, y su caso principal, la pérdida de comunicación, es justo cuando el video no llega | [12.7](#127-clip-a-pedido) |
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos) |
 | 12.9 | Variante de radio V2X | Unidades de vía y flota del SAME y de Bomberos solo en C-V2X (LTE-V2X). El pliego no exige una radio ITS-G5 | Hay más fabricantes de unidades C-V2X que de unidades duales con ITS-G5, que hoy solo lista Kapsch. Con el perfil estadounidense, una radio ITS-G5 no entiende a ningún vehículo. C-V2X es la dirección de Estados Unidos y de Brasil. Cambiar de variante cambia el equipo de radio, no el software | [12.9](#129-variante-de-radio-v2x); revisada el 9/12, falta que el grupo la confirme |
 | 12.10 | Metodologías y procesos | Metodología híbrida: plan predictivo para licitaciones, obras y migración por zonas; Scrum para el software; Kanban para la operación. Un pipeline para el centro, con pruebas de integración reales, control de compatibilidad del formato, firma y despliegue de a un sitio, y otro para la esquina, con banco de pruebas, simulación, firma y tandas. El código va en un monorepo de GitLab Premium, con dos aprobaciones obligatorias en la esquina y en el formato. El informe nombra las herramientas de cada etapa, salvo Kyverno, que queda como mejora | Cada tipo de trabajo usa el método que le corresponde, según los criterios de la clase. Los procesos críticos van codificados en un pipeline, como pide la clase del jefe de cátedra | [12.10](#1210-metodologías-y-procesos) |
@@ -146,7 +146,7 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
 | Medio y topología | Se usa la red de comunicaciones para tránsito que ya tiene la Ciudad, que combina fibra, enlaces inalámbricos y módems 4G o 5G y se renueva con un contrato propio [O]. El sistema le exige doble salida por zona donde hay fibra, con nodos de agregación con UPS que lleguen a los dos sitios del centro. Cada gabinete suma un módem celular con APN privado: de respaldo donde hay fibra y como enlace principal donde no | Solo celular: una caída del operador corta toda la ciudad y las antenas se apagan en los cortes de luz. Solo la red existente: un corte de fibra deja al centro a ciegas |
-| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Un firewall entre la red de campo y el centro deja pasar únicamente MQTT hacia el broker y, desde la [decisión 7](#decisión-7-cámaras), el video a pedido y los clips hacia sus servicios del centro. Todas las conexiones las abre la esquina hacia el centro. La red de campo no tiene salida a Internet. Desde la [12.8](#enrolamiento-de-las-esquinas), también pasan las rutas de enrolamiento de OpenBao | Permitir tráfico entre vecinas: ampliaría lo que alcanza un atacante desde un gabinete comprometido |
+| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Un firewall entre la red de campo y el centro deja pasar únicamente MQTT hacia el broker y, desde la [decisión 7](#decisión-7-cámaras), la subida de clips hacia la puerta de objetos del centro (12.3c, 12.7). Todas las conexiones las abre la esquina hacia el centro. La red de campo no tiene salida a Internet. Desde la [12.8](#enrolamiento-de-las-esquinas), también pasan las rutas de enrolamiento de OpenBao | Permitir tráfico entre vecinas: ampliaría lo que alcanza un atacante desde un gabinete comprometido |
 | Protocolo | MQTT 5 sobre TLS, con un certificado por equipo. La Ciudad publica y versiona el formato de los mensajes, y lo incluye en el pliego de cada licitación de controladores. Los controladores viejos conservan su protocolo: un adaptador por familia de equipos, en el centro, lo traduce a los mismos tópicos | NTCIP 1202: estándar estadounidense basado en consultas SNMP [S]. OCIT-O: protocolo publicado de un grupo de fabricantes con sede en Alemania, que no es un estándar abierto [T]. Protocolo de cada fabricante: *lock-in* |
 
 ### Por qué
@@ -191,7 +191,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 |---|---|
 | `parametros` | Ciclo, reparto y desfase, con su ID, la hora desde la que valen y la hora en que vencen. Si vencen sin reemplazo, la esquina pasa a su modo local (decisión 10) |
 | `prioridad` | Pedido de PER-2: ID del pedido, vehículo, acceso, hora estimada de llegada y vencimiento |
-| `orden` | Abrir o cerrar el video, con la clave SRT, el flujo y el sitio (12.7); preservar un clip (decisión 7); o instalar una actualización, con el paquete, la firma y la tanda (12.5) |
+| `orden` | Subir un clip, de consulta (12.7) o para preservarlo (decisión 7), con la cámara, la duración y el enlace temporal de subida (12.3c); o instalar una actualización, con el paquete, la firma y la tanda (12.5) |
 
 #### Por qué
 
@@ -209,7 +209,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 ### Qué queda pendiente
 
-1. **Vista física.** Dibujar los gabinetes, con su computadora de análisis de video, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall, el broker y los servicios de video en los dos sitios del centro.
+1. **Vista física.** Dibujar los gabinetes, con su computadora de análisis de video, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall, el broker y el almacenamiento de clips en los dos sitios del centro.
 2. ~~**Broker MQTT.** Elegir uno *open source* y *self-hosted* en la pregunta 12.~~ Resuelto en la [12.1](#121-broker-mqtt): RabbitMQ.
 3. ~~**Formato de los mensajes.**~~ Resuelto el 9/12 en [Tópicos y mensajes](#tópicos-y-mensajes): un árbol de tópicos por esquina y siete tipos de mensaje.
 
@@ -223,7 +223,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 |---|---|---|
 | Papel de las cámaras | Los bucles siguen siendo la detección principal de la esquina. Las cámaras miden lo que el bucle no ve: la cola, los giros, los peatones y los incidentes. Además, sirven para contrastar los bucles | Que las cámaras reemplacen a los bucles: el estudio de Oregón y la FHWA recomienda usarlas con cautela para el control adaptativo y las encontró más caras en su vida útil [Z, p. i]. Usar una u otra según el acceso: son dos comportamientos para probar y mantener |
 | Dónde se analiza el video | En una computadora del gabinete, con software del sistema. Lee el video estándar de cualquier cámara y publica por MQTT solo conteos y eventos | En la cámara: el algoritmo y su calidad cambiarían con cada licitación. En el centro: unos 30 Gbps, fibra obligatoria en todas las esquinas, en contra de la decisión 6, y video que identifica personas concentrado en un solo lugar |
-| Video en el centro | Solo cuando un operador lo pide, para confirmar una falla o un incidente, como hace hoy el centro de la Ciudad [P, p. 17]. La esquina envía un flujo de baja resolución mientras alguien mira | Nunca: los operadores perderían la confirmación visual que usan hoy. Siempre: unos 30 Gbps |
+| Video en el centro | Solo un clip corto cuando un operador lo pide, para confirmar una falla o un incidente, como hace hoy el centro de la Ciudad [P, p. 17]. La esquina lo sube desde su búfer (12.7) | Nunca: los operadores perderían la confirmación visual que usan hoy. Siempre: unos 30 Gbps. En vivo, a pedido: suma un subsistema de video en vivo para algo que no es crítico (revisión de la 12.7) |
 | Grabación | La esquina guarda los últimos minutos, unos 15 como supuesto, y va pisando lo más viejo. Un clip se preserva si la esquina detecta un incidente o si un operador lo pide mientras sigue en el búfer. Los clips preservados van al centro | Días en la esquina: un gabinete comprometido expondría días de video. Solo en vivo: se perdería siempre lo previo al aviso. 60 días en el centro: unos 20 PB, desproporcionado |
 
 ### Por qué
@@ -233,25 +233,25 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 - **Cumple la ley sin forzarla.** La Ley 2602 de la Ciudad pide intervención mínima [X, art. 2]. Si de la esquina solo salen conteos y eventos, y el video llega al centro únicamente cuando un operador lo pide, la intromisión es la menor posible para la finalidad. **Inferencia.**
 - **Lo que hizo el semáforo se reconstruye sin video.** El registro de fases, planes y pedidos de prioridad, con la hora GPS de TOL-2, dice qué luz mostraba cada semáforo en cada instante. Si un juez pide video al día siguiente y el clip no se preservó, ese video saldría del sistema de cámaras de seguridad de la Ciudad, que es otro sistema. **Inferencia.**
 
-### Cómo funciona el video a pedido
+### Cómo llega el video al centro
 
-**Inferencia y conocimiento general.**
+**Inferencia y conocimiento general.** Así quedó con la revisión de la [12.7](#127-clip-a-pedido).
 
-1. El operador elige una cámara en su consola. El centro publica por MQTT la orden de abrir el video de esa cámara.
-2. La esquina abre una conexión cifrada hacia un servicio de video del centro y envía un flujo de baja resolución. La esquina nunca acepta conexiones entrantes: el firewall de la [decisión 6](#decisión-6-red-de-campo) solo deja pasar conexiones que abre la esquina.
-3. El flujo se corta cuando el operador cierra la consola o cuando vence un tiempo máximo.
-4. Para un clip, el operador pide un rango de minutos que todavía esté en el búfer, o la esquina lo preserva sola al detectar un incidente. La esquina sube el clip a un almacenamiento del centro.
+1. El operador elige una cámara en su consola. El centro publica por MQTT la orden de subir un clip de los últimos minutos de esa cámara.
+2. La esquina recorta el clip de su búfer y lo sube a un almacenamiento del centro. La esquina nunca acepta conexiones entrantes: el firewall de la [decisión 6](#decisión-6-red-de-campo) solo deja pasar conexiones que abre la esquina.
+3. El operador lo ve en la consola. El clip de consulta se borra solo al día siguiente, salvo que el operador lo preserve.
+4. Para preservar un clip, el operador pide un rango de minutos que todavía esté en el búfer, o la esquina lo preserva sola al detectar un incidente. Va al mismo almacenamiento, con los 60 días de la ley.
 
 ### Consecuencias
 
 - **Ley 2602.** Los clips se destruyen a los 60 días corridos, salvo que estén vinculados a una infracción, una investigación o un procedimiento abierto [X, art. 9]. Solo los ven los funcionarios designados, y no se ceden ni se copian [X, art. 8]. No se capta audio [X, art. 4]. Hace falta un registro de cámaras, carteles en la vía pública y publicar las ubicaciones en la web de la Ciudad [X, arts. 11 y 12]. El inventario de equipos del sistema puede cumplir el registro.
 - **Hardware del gabinete.** Cada esquina suma una computadora capaz de analizar video, que tiene que soportar el calor del gabinete en verano. Son unos 3.900 equipos más para mantener.
 - **Actualización de modelos.** Los modelos de análisis de video se despliegan por tandas, con el mismo mecanismo que el software de los controladores (MAN-3, CON-3).
-- **Red de campo.** El firewall suma el video a pedido y la subida de clips. Un flujo de baja resolución entra en el enlace celular: **supuesto a validar**.
+- **Red de campo.** El firewall suma la subida de clips. Que un clip en baja resolución suba por el enlace celular en un tiempo útil es un **supuesto a validar**.
 
 ### Qué queda pendiente
 
-1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*. El almacenamiento de clips se resolvió en la [12.3c](#123c-almacenamiento-de-clips), y el *runtime* y el hardware, en la [12.5](#125-software-y-hardware-de-la-esquina). El protocolo del video a pedido, en la [12.7](#127-video-a-pedido).
+1. **Tecnologías (pregunta 12).** Cómo ve el operador una cámara, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*. El almacenamiento de clips se resolvió en la [12.3c](#123c-almacenamiento-de-clips), y el *runtime* y el hardware, en la [12.5](#125-software-y-hardware-de-la-esquina). Cómo ve el operador una cámara, en la [12.7](#127-clip-a-pedido).
 2. **Duración del búfer.** Los 15 minutos son un supuesto: dependen de cuánto tarda hoy en llegar un aviso al centro.
 3. **Detección automática de incidentes.** Qué cuenta como incidente y qué tasa de falsas alarmas se tolera. Una falsa alarma solo preserva un clip de más.
 
@@ -456,7 +456,7 @@ La estructura de dos niveles ya venía de la decisión 5. La esquina hace el con
 
 El grupo la decidió el 8/12, después de verificar las fuentes. Los datos están en la sección [Alojamiento del centro](investigacion-scats-y-scoot.md#alojamiento-del-centro) de la investigación, y las letras entre corchetes remiten a su lista de fuentes.
 
-Un **sitio** es el edificio donde están instalados los servidores del centro: el broker MQTT, el algoritmo estratégico, el servicio de prioridad, las bases de datos y el video a pedido. «Centro redundante», como dice la decisión 5, quiere decir que todo eso corre replicado en dos sitios. La sala donde trabajan los operadores, en el centro de monitoreo de Parque Patricios, es otra cosa: desde ahí se conectan a los servidores, estén en el sitio que estén.
+Un **sitio** es el edificio donde están instalados los servidores del centro: el broker MQTT, el algoritmo estratégico, el servicio de prioridad, las bases de datos y el almacenamiento de clips. «Centro redundante», como dice la decisión 5, quiere decir que todo eso corre replicado en dos sitios. La sala donde trabajan los operadores, en el centro de monitoreo de Parque Patricios, es otra cosa: desde ahí se conectan a los servidores, estén en el sitio que estén.
 
 ### Qué se decidió
 
@@ -505,7 +505,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.4 | Plataforma de despliegue del centro | Cerrada: Kubernetes (RKE2), un cluster por sitio, con los sistemas con estado afuera |
 | 12.5 | Software y hardware de la esquina | Cerrada: hardware ATC con aplicación de control de la Ciudad en Rust |
 | 12.6 | Lenguajes y frameworks del centro | Cerrada: Java con Spring Boot, mensajes en Protocol Buffers y consola en React |
-| 12.7 | Video a pedido | Cerrada: MediaMTX, SRT desde la esquina y WebRTC hacia la consola |
+| 12.7 | Clip a pedido | Cerrada: clips de consulta por el camino de la 12.3c, sin video en vivo (revisada el 9/12) |
 | 12.8 | Observabilidad, identidad y secretos | Cerrada: OpenBao, Keycloak, cert-manager y Prometheus con Loki, Tempo y Grafana |
 | 12.9 | Variante de radio V2X | Cerrada: unidades de vía y flota solo en C-V2X (revisada el 9/12) |
 | 12.10 | Metodologías y procesos | Cerrada: metodología híbrida y dos pipelines, con las herramientas nombradas |
@@ -690,9 +690,9 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Motor | ClickHouse, una base columnar con licencia Apache 2.0 [BR] | TimescaleDB: los agregados continuos y el almacenamiento columnar están bajo una licencia propia que prohíbe ofrecerla como servicio; la edición Apache no los trae [BN]. Que esa licencia no es *open source* es **Inferencia**. InfluxDB 3 Core: tiene licencia libre, pero es de un solo nodo; la alta disponibilidad está en la edición paga [BO]; [DT]. Solo PostgreSQL: sin compresión, el crudo ocupa del orden de terabytes por año (**conocimiento general, sin verificar**) |
+| Motor | ClickHouse, una base columnar con licencia Apache 2.0 [BR] | TimescaleDB: los agregados continuos y el almacenamiento columnar están bajo una licencia propia que prohíbe ofrecerla como servicio; la edición Apache no los trae [BN]. Que esa licencia no es *open source* es **Inferencia**. InfluxDB 3 Core: tiene licencia libre, pero es de un solo nodo; la alta disponibilidad está en la edición paga [BO]; [DT]. Solo PostgreSQL: con el cargador propio, escribir en PostgreSQL costaría lo mismo y se ahorraría Keeper, pero sin compresión el crudo ocupa del orden de terabytes por año, y un reporte de meses recorre fila por fila miles de millones de filas (**conocimiento general, sin verificar**). Tampoco podría ser el cluster de la [12.3a](#123a-base-de-datos-transaccional): los reportes competirían con el guardado de los planes [JC05, pp. 9–10] |
 | Qué se guarda | El dato crudo: cada conteo y cada evento, tal como lo publicó la esquina. No se guardan agregados precalculados; los totales se calculan al consultar | Guardar solo agregados por minuto: ocupa mucho menos, pero lo que se descarta no se recupera. Guardar el crudo y además agregados: son dos versiones del mismo dato, que hay que mantener iguales |
-| Entrada | Un cargador propio lee los *streams* de la 12.2, inserta en lotes en la tabla final, sin agregar, y recién entonces guarda en el broker hasta dónde leyó [FQ]. Si ClickHouse no responde, deja de avanzar y retoma desde ahí | El motor de tablas RabbitMQ de ClickHouse: lee cada mensaje una sola vez y su documentación no menciona los *streams* [FS], así que leería de colas propias, sin relectura, que crecerían en el cluster de las esquinas si ClickHouse se cae. **Inferencia** |
+| Entrada | Un cargador propio lee los *streams* de la 12.2, inserta en la tabla final, sin agregar, lotes de un rango fijo de offsets, y recién entonces guarda en el broker hasta dónde leyó [FQ]. Si ClickHouse no responde, deja de avanzar y retoma desde ahí | El motor de tablas RabbitMQ de ClickHouse: lee cada mensaje una sola vez y su documentación no menciona los *streams* [FS], así que leería de colas propias, sin relectura, que crecerían en el cluster de las esquinas si ClickHouse se cae. **Inferencia** |
 | Dos sitios | Una réplica en cada sitio, con replicación asincrónica. La inserción se confirma con una sola réplica [BP]. El coordinador, ClickHouse Keeper, tiene tres nodos: uno por sitio y el tercero en el lugar del testigo, que solo desempata, como en el ejemplo de la documentación [BS] | Exigir la confirmación de las dos réplicas: con un sitio caído se frena la ingesta. No hace falta, porque lo que se pierda se vuelve a leer de los *streams* |
 
 #### Por qué
@@ -700,6 +700,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 - **Es la categoría de la clase para este uso.** Una base columnar guarda los datos ordenados por columna: las búsquedas y las proyecciones sobre pocas columnas son más rápidas, y cuestan más las escrituras y las consultas de muchas columnas [JC05, p. 32]. La telemetría se consulta así: pocas columnas, sobre rangos largos de tiempo.
 - **Lo analítico se separa de lo transaccional.** La clase distingue las bases transaccionales de las de uso analítico, que guardan grandes volúmenes históricos y solo reciben agregados de filas [JC05, pp. 9–10]. Separarlas evita que un reporte pesado compita con el guardado de un plan. **Inferencia.**
 - **El crudo no cierra ninguna puerta.** De un agregado no se puede volver al dato original. La recalibración del algoritmo, la comparación del modo sombra y una nueva corrida del simulador necesitan los mismos datos que vio el algoritmo en su momento (decisión 10). La investigación de un incidente necesita el evento exacto, no un promedio. **Inferencia.**
+- **No repite a otro sistema.** La 12.2 sacó Kafka para operar un sistema menos, y el mismo criterio se podría aplicar a ClickHouse y a Keeper. No se aplica porque Kafka repetía lo que los *streams* de RabbitMQ ya hacían, mientras que ClickHouse no repite a PostgreSQL: PostgreSQL no resuelve consultas analíticas sobre este volumen. Perder el motor de tablas Kafka le quitó a ClickHouse una comodidad, la entrada sin código propio, pero no ninguno de los motivos de esta lista. **Inferencia.**
 - **Una sola versión del dato.** Sin agregados guardados, no hay dos tablas que puedan contradecirse ni un proceso que las mantenga iguales. **Inferencia.**
 - **Se aparta de la clase en un punto, a propósito.** La clase dice que en una base analítica se precalculan las agregaciones posibles [JC05, p. 10]. El grupo no lo hace: la compresión columnar vuelve pagable guardar el crudo, y precalcular exige saber de antemano qué se va a preguntar. **Inferencia.**
 - **Disponibilidad antes que consistencia.** Es otra aplicación del teorema CAP [JC05, p. 21]: una réplica atrasada unos segundos no afecta a un reporte. Por eso la replicación es asincrónica.
@@ -717,7 +718,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 
 #### Consecuencias
 
-- **Repetidos.** El cargador entrega al menos una vez: si cae entre insertar y guardar hasta dónde leyó, repite filas. Cada mensaje ya lleva el identificador de la esquina y un número de secuencia (12.2), y con esa clave se descartan.
+- **Repetidos.** El cargador entrega al menos una vez: si cae entre insertar y guardar hasta dónde leyó, repite filas. Para que el reintento no las duplique, arma cada lote con un rango fijo de offsets del *stream*, no con un tiempo de espera: el lote que repite es idéntico al primero, con las mismas filas en el mismo orden, y ClickHouse escribe una sola vez los bloques idénticos, sin importar a qué réplica llegue el reintento [BP]. Como respaldo, cada mensaje ya lleva el identificador de la esquina y un número de secuencia (12.2), y con esa clave se descarta lo que se escape. Cuántos bloques recientes recuerda ClickHouse para comparar no se verificó. **Inferencia.**
 - **Escritura a disco.** La documentación de los motores de integración advierte que una fila ya insertada se puede perder si se descarta la caché del sistema operativo antes de escribirla a disco, y recomienda activar `fsync_after_insert` en la tabla final [BQ]; [FS]. Eso achica la ventana de pérdida, pero no la elimina; lo que se pierda se vuelve a leer de los *streams*.
 - **Quién lee.** La consola, los reportes, la calibración y el simulador leen de ClickHouse. El optimizador en vivo sigue leyendo de los *streams*.
 - **Datos de las esquinas.** Para agrupar por zona o por avenida, ClickHouse necesita una copia de la tabla de esquinas de la base transaccional. Hay que definir cómo se actualiza.
@@ -730,7 +731,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: se leyeron todas.
 3. **Retención del crudo.** Cuánto tiempo se conserva, y si lo más viejo pasa al almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips). Depende del volumen medido.
 4. **Esquema.** Columnas, partición y orden de la tabla, junto con el formato de mensajes de la decisión 6.
-5. **Descarte de repetidos.** Elegir el mecanismo de ClickHouse que los elimina por esquina y secuencia.
+5. **Descarte de repetidos.** El primer filtro son los lotes por rango de offsets (ver «Consecuencias»). Falta verificar cuántos bloques recuerda ClickHouse y elegir el mecanismo de respaldo que elimina repetidos por esquina y secuencia.
 6. **Copia de la tabla de esquinas** desde la base transaccional.
 
 ### 12.3c Almacenamiento de clips
@@ -784,7 +785,7 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 - **Los metadatos van a PostgreSQL.** De cada clip se guarda la esquina, la hora, el motivo, quién lo pidió y si está vinculado a un procedimiento. Ahí queda también el registro de accesos.
 - **Tamaño.** Un incidente con cuatro cámaras, 15 min y 2 Mbps por cámara ocupa unos 900 MB. Con 100 incidentes por día (supuesto), son unos 90 GB por día y unos 5,4 TB en los 60 días. El modo extendido guarda cuatro copias, dos por sitio [BV]: unos 22 TB de disco.
 - **Monitores.** La documentación describe dos monitores en cada sitio y uno de desempate en el tercero [BV].
-- **Tres usos, tres *buckets*.** Clips, copias de respaldo y telemetría vieja van separados, cada uno con sus permisos y su regla de vencimiento.
+- **Cuatro usos, cuatro *buckets*.** Clips, clips de consulta (12.7), copias de respaldo y telemetría vieja van separados, cada uno con sus permisos y su regla de vencimiento.
 - **Red de campo.** El firewall de la decisión 6 suma la subida de clips hacia la puerta de objetos. La decisión 7 ya lo preveía.
 
 #### Copia fuera de los dos sitios
@@ -984,55 +985,51 @@ Son los servicios propios del centro: el cargador de ClickHouse (12.3b), el opti
 4. ~~**ClickHouse y Protocol Buffers.**~~ Resuelto el 9/12: ClickHouse lee `ProtobufSingle`, con el `.proto` en el directorio de esquemas del servidor [BQ]; [EG]. Desde la revisión de la 12.2, lo usa el cargador propio.
 5. **Teselas del mapa.** Con qué herramienta se generan las teselas de OpenStreetMap y cómo se sirven desde el centro, sin depender de un servicio externo.
 
-### 12.7 Video a pedido
+### 12.7 Clip a pedido
 
-Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Francisco la confirmó el 9/12. Resuelve el protocolo del video a pedido que dejó pendiente la [decisión 7](#decisión-7-cámaras).
+Andrés la decidió el 9/12, con video en vivo por MediaMTX, SRT y WebRTC, y Francisco confirmó esa versión ese mismo día. Andrés la revisó el 9/12: el video en vivo se reemplaza por un clip corto a pedido. **El cambio está pendiente de confirmación del grupo.** Resuelve cómo ve el operador una cámara, que dejó pendiente la [decisión 7](#decisión-7-cámaras).
 
-El flujo ya lo fijó la decisión 7: el operador elige una cámara, el centro publica la orden por MQTT, la esquina abre una conexión cifrada hacia el centro y envía un flujo de baja resolución hasta que el operador cierra la consola o vence un tiempo máximo. Los clips ya están resueltos en la 12.3c. Faltaban el servidor de video del centro, el protocolo de la esquina, que a veces envía por celular, y cómo lo ve el operador en el navegador.
+- **Revisión.** El video en vivo sumaba cuatro piezas nuevas (MediaMTX en los dos sitios, SRT desde la esquina, WebRTC hacia la consola y una clave por sesión), además de una regla UDP en el firewall y tráfico WebRTC desde la sala de operadores, para una función que no está en ningún camino crítico ni en ningún escenario del árbol de utilidad. El caso que la justificaba, confirmar una falla cuando el centro pierde la comunicación con la esquina [P, p. 17], es justo el caso en que el video tampoco llega, porque usa el mismo enlace. Ese caso ya lo cubren el respaldo celular de la decisión 6 y el registro local de CON-4. La Ciudad, además, ya recibe imágenes de más de 2.400 puntos [AC] por otro sistema. **Inferencia.** La investigación de MediaMTX y SRT queda en la sección [Video a pedido](investigacion-scats-y-scoot.md#video-a-pedido) como alternativa analizada.
 
 #### Qué se decidió
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Servidor de video | MediaMTX, *open source*, en cada sitio. Recibe por SRT y entrega por WebRTC, y hace la conversión sin código propio [CS] | Un servidor que redistribuye WebRTC (SFU), como LiveKit o mediasoup: está pensado para salas con muchos participantes, y acá hay una cámara y un operador. Un sistema de gestión de video comercial, como Milestone o Genetec: es privativo, y la consigna lo reprueba [FINAL-2026-12-1, p. 1]. **Conocimiento general** |
-| De la esquina al centro | SRT. Recupera los paquetes perdidos con retransmisiones acotadas a una ventana de latencia, y cifra con AES [CV]. La esquina inicia la conexión, como pide la decisión 6, en el modo llamador y oyente: quién inicia no determina quién envía el video [EQ] | WebRTC desde la esquina (WHIP): obliga a llevar toda la pila de WebRTC al gabinete. RTSP sobre TLS: corre sobre TCP, que en un enlace celular frena todo el flujo por cada paquete perdido. HLS, subiendo segmentos por HTTP: de 5 a 10 s de retraso y una subida por segmento. **Conocimiento general** |
-| Del centro al navegador | WebRTC, con la variante estándar WHEP [CS]. Se ve en la consola de React (12.6) sin complementos, con menos de un segundo de retraso. **Conocimiento general** | HLS: el retraso molesta para seguir un incidente en vivo |
-| Autorización | MediaMTX consulta cada pedido de publicar o de mirar a un servicio de video propio, en Java (12.6), y solo acepta si el servicio responde que sí [CS] | Usuarios y claves en la configuración de MediaMTX: no hay registro por persona, y los permisos quedan fuera de la base de la 12.3a |
-| Clave de la sesión | La orden MQTT, que viaja por TLS con el certificado del equipo (decisión 6), le entrega a la esquina una clave para cifrar con SRT y un identificador de flujo que valen solo para esa sesión. El servicio de video los invalida cuando la sesión termina. **Inferencia** | Una clave SRT fija por esquina: quien compromete un gabinete podría publicar video falso en nombre de otra esquina, en contra de SEG-5 |
-| Grabación | MediaMTX no graba nada. Lo único que se guarda en el centro son los clips preservados, en Ceph (12.3c) | Grabar en el centro todo lo que se mira: amplía el video guardado sin una finalidad, en contra de la intervención mínima de la Ley 2602 [X, art. 2] |
-| Video | H.264 en baja resolución, del orden de 0,5 a 1 Mbps (supuesto a validar). La computadora de video lo codifica a partir de la cámara (12.5) | La resolución completa de la cámara: unos 2 Mbps por cámara [W], que el celular puede no sostener |
-| Dos sitios | Un MediaMTX por sitio. La orden le dice a la esquina a qué sitio enviar, y la consola lee del mismo | Un solo servidor de video: una caída de sitio dejaría a los operadores sin video |
+| Qué ve el operador | Un clip de los últimos 2 min de la cámara que elige (supuesto), sacado del búfer de la esquina (decisión 7). Dos minutos alcanzan para ver al menos un ciclo completo del semáforo. **Inferencia** | Video en vivo, la versión anterior de esta decisión: ver la revisión. Una foto: no muestra si las luces cambian, que es lo que el operador quiere confirmar |
+| Cómo llega | El servicio de clips de la 12.3c publica la orden por MQTT, con la cámara, la duración y un enlace temporal que sirve para subir ese clip y nada más. La esquina lo recorta del búfer y lo sube a la puerta S3 de Ceph. Es el mismo camino que un clip preservado. **Inferencia** | Un camino propio para el video a pedido: duplica el enlace temporal, la autorización y la auditoría que ya existen para los clips |
+| Formato | MP4 con H.264 en baja resolución, del orden de 0,5 a 1 Mbps (supuesto a validar): unos 8 a 15 MB por clip. La computadora de video lo codifica a partir de la cámara (12.5) | La resolución completa de la cámara: unos 2 Mbps por cámara [W], el doble de subida por el celular |
+| Dónde se guarda | Un *bucket* de consultas en Ceph, aparte del de clips, que vence a 1 día con la misma regla de ciclo de vida (`Expiration`) [BX]; [EE]. Si el operador ve algo que hay que conservar, lo preserva, y el clip se copia al *bucket* de clips, con sus 60 días (12.3c) | Guardarlo en el *bucket* de clips: amplía el video guardado sin una finalidad, en contra de la intervención mínima de la Ley 2602 [X, art. 2]. No guardarlo: no hay dónde dejarlo mientras el operador lo mira |
+| Cómo lo ve | El servicio de clips verifica el rol del operador, registra el acceso en la auditoría de la 12.3a y le entrega un enlace temporal de lectura. La consola de React (12.6) lo reproduce con el reproductor de video del navegador. **Conocimiento general** | WebRTC o HLS: hacen falta para video en vivo, no para un archivo |
 
 #### Por qué
 
-- **Cada tramo usa el protocolo que mejor le queda.** SRT está hecho para mandar video por redes impredecibles, como Internet [CV], y el celular es una de ellas. WebRTC es lo que el navegador reproduce de forma nativa. MediaMTX traduce de uno a otro sin código propio. **Inferencia.**
-- **La Ley 2602 se cumple con el servicio propio.** El servicio de video verifica el rol del operador antes de cada sesión y deja registrado quién miró qué cámara y cuándo, en la auditoría de la 12.3a. Solo los funcionarios designados ven las imágenes [X, art. 8]. Es el mismo esquema que el acceso a los clips de la 12.3c. **Inferencia.**
-- **La clave por sesión reemplaza al certificado.** SRT cifra con una clave compartida, no con el certificado del equipo. Como la clave llega por el canal MQTT, que sí usa el certificado, solo la esquina a la que se le pidió el video la conoce, y solo mientras dura la sesión. Es el patrón del enlace temporal de los clips (12.3c). **Inferencia.**
-- **Una sesión corta no necesita relevo.** Si cae el sitio que atiende el video, el operador vuelve a abrir la cámara y la orden apunta al otro sitio. No hay estado que preservar: el video en vivo no se guarda. **Inferencia.**
-- **No es un camino crítico.** Si el video a pedido falla, los semáforos, la optimización y la prioridad siguen, y los clips se preservan igual en la esquina. **Inferencia.**
+- **El operador conserva la confirmación visual.** Es lo que la decisión 7 no quiso perder al descartar «nunca video en el centro», y lo que hacen hoy los operadores de la Ciudad [P, p. 17]. Con un clip pierde el vivo, pero no la confirmación. **Inferencia.**
+- **No suma componentes.** El centro usa Ceph, el servicio de clips y la auditoría de la 12.3c; la esquina ya sabe subir un clip. Lo único nuevo es el *bucket* de consultas y un motivo más en la orden. **Inferencia.**
+- **Un archivo tolera mejor el celular que un flujo.** Si se pierden paquetes, la subida tarda más, pero el clip llega entero. La esquina puede subirlo con menor prioridad que los mensajes de control, sin que nadie esté mirando un video cortado. **Inferencia.**
+- **La Ley 2602 se cumple con lo que ya existe.** Solo los funcionarios designados ven las imágenes [X, art. 8], cada acceso queda registrado por persona y el clip de consulta se borra solo. **Inferencia.**
+- **No es un camino crítico.** Si falla, los semáforos, la optimización y la prioridad siguen, y los clips se preservan igual en la esquina. **Inferencia.**
 
 #### Riesgos que asume
 
 | Riesgo | Qué pasa | Cómo se acota |
 |---|---|---|
-| Ancho de banda en el celular | Un flujo de video compite con el resto del tráfico de la esquina en el enlace celular | Baja resolución, una sesión por vez por esquina y tiempo máximo por sesión. Los mensajes de control tienen prioridad sobre el video en el gabinete. Hay que medir el enlace real. **Inferencia** |
-| Un proyecto con pocos mantenedores | MediaMTX es un proyecto chico comparado con RabbitMQ o PostgreSQL. **Conocimiento general, sin verificar** | Queda detrás de protocolos estándar: SRT de un lado y WHEP del otro. Si hay que cambiarlo, la esquina y la consola no se tocan. Es la misma lección de MinIO (12.3c) |
-| Video que identifica personas | El video en vivo de la vía pública es un dato sensible | Viaja cifrado en los dos tramos, no se graba, y cada acceso pasa por la autorización y queda registrado |
+| Retraso | El operador ve el clip unos segundos después de pedirlo por fibra, y tal vez decenas de segundos por celular (supuesto). No puede seguir un incidente en vivo | Si necesita ver más, pide otro clip. Seguir un incidente en vivo es tarea del sistema de cámaras de seguridad de la Ciudad, no del de semáforos. **Inferencia** |
+| Pedidos repetidos | Un operador puede pedir clips uno tras otro para seguir una esquina | Un límite de pedidos por esquina y por operador, y cada pedido queda en la auditoría |
+| Video que identifica personas | El *bucket* de consultas guarda video de la vía pública durante un día | El mismo esquema que el de clips: discos cifrados, acceso solo a través del servicio y auditoría por persona (12.3c) |
 
 #### Consecuencias
 
-- **Firewall de la red de campo.** La regla de la decisión 6 para el video a pedido es un puerto UDP de SRT hacia los MediaMTX de los dos sitios. La conexión la abre siempre la esquina. **Conocimiento general, sin verificar.**
-- **Red de los operadores.** La consola de Parque Patricios recibe WebRTC desde los dos sitios. Hay que habilitar ese tráfico entre la sala y los centros de datos.
-- **Mensajes nuevos en el formato.** La orden de abrir y cerrar el video, con la clave y el sitio, se suma a los `.proto` de la 12.6.
-- **Despliegue.** MediaMTX corre en el Kubernetes de cada sitio (12.4). No guarda estado, así que se reemplaza como cualquier servicio propio.
+- **Firewall de la red de campo.** No suma reglas: la subida va por el mismo camino que los clips preservados (12.3c).
+- **Mensajes.** La orden de subir un clip lleva un motivo, consulta o preservación, y el enlace temporal. Cabe en el tipo `orden` que ya existe.
+- **Tamaño.** Con 2 min a 1 Mbps son unos 15 MB por consulta. Mil consultas por día (supuesto) son unos 15 GB, que el vencimiento borra al día siguiente.
+- **Despliegue.** Nada nuevo en Kubernetes (12.4).
 
 #### Qué queda pendiente
 
-1. ~~**Confirmación del grupo.**~~ Francisco la confirmó el 9/12.
-2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: MediaMTX va bajo MIT, y su documentación confirma la autorización por HTTP, que acepta si la respuesta empieza con 20, y la lectura por WHEP [CS].
-3. **Bitrate real.** Medir qué calidad sostiene el enlace celular sin afectar los mensajes de control.
-4. **Tiempo máximo de sesión** y cuántas sesiones simultáneas admite cada sitio.
-5. **Ventana de latencia de SRT** para el celular: más ventana recupera más pérdidas, pero suma retraso. El valor por defecto es de 120 ms en modo en vivo [ER], y el borrador de la IETF recomienda de 3 a 4 veces el tiempo de ida y vuelta [CV].
+1. **Confirmación del grupo** del cambio.
+2. **Bitrate y duración reales.** Medir cuánto tarda la subida por el enlace celular sin afectar los mensajes de control.
+3. **Límite de pedidos** por esquina y por operador.
+4. **Vencimiento exacto.** Una regla de ciclo de vida vence por días enteros: hay que verificar en Ceph si el clip se borra a las 24 h o al cumplirse el día siguiente. **Conocimiento general, sin verificar.**
 
 ### 12.8 Observabilidad, identidad y secretos
 
@@ -1056,7 +1053,7 @@ Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas
 - **Ningún componente del centro puede emitir identidades válidas por su cuenta.** La raíz de los equipos y la de los vehículos están fuera de línea en la ASI. Si alguien toma el centro, se revoca la autoridad intermedia y se emite otra desde la raíz, sin tocar las claves precargadas en las esquinas. Es el mismo criterio de la decisión 11. **Inferencia.**
 - **Una clave que no sale del chip no se puede copiar.** Quien roba un gabinete se lleva un equipo cuyo certificado se revoca, pero no puede clonar su identidad en otro equipo. Es lo que pide SEG-5. **Inferencia.**
 - **Las licencias ya cambiaron una vez.** Vault pasó a BSL en 2023. La resolución de ejemplo lo eligió como si fuera *open source* [RES-FINAL-2026-07-2E]. OpenBao busca mantener la misma API, cuando es posible, con licencia MPL 2.0 [CW]. **Inferencia.**
-- **Los roles de Keycloak alimentan la Ley 2602.** El servicio de video (12.7) y el de clips (12.3c) autorizan según el rol del operador, y el registro de auditoría guarda la identidad real de cada persona, no una cuenta compartida. **Inferencia.**
+- **Los roles de Keycloak alimentan la Ley 2602.** El servicio de clips (12.3c, 12.7) autoriza según el rol del operador, y el registro de auditoría guarda la identidad real de cada persona, no una cuenta compartida. **Inferencia.**
 - **La observabilidad no puede caer junto con lo que observa.** Por eso cada sitio tiene la suya, con discos propios, y vigila al otro. No depende de Ceph, de ClickHouse ni del otro sitio. **Inferencia.**
 - **Los SLO del árbol se miden.** DIS-1 (99,9 % de la optimización) y DIS-3 (99,95 % de la recepción de recorridos) se calculan en Prometheus, con alertas cuando se consume el margen de error del mes. Las trazas de un pedido de prioridad, desde el despacho hasta la confirmación de la esquina, miden los 5 s de PER-2. **Inferencia.**
 - **El estado de las esquinas también se vigila.** Las esquinas que dejaron de reportar, las que están con el enlace celular y las que funcionan con batería se derivan de lo que publican por MQTT y llegan como métricas a Prometheus. Así el servicio de mantenimiento ve las fallas de CON-1. **Inferencia.**
@@ -1294,7 +1291,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 - **Qué obtiene un atacante:** la credencial de ese equipo y los minutos de video del búfer (decisión 7). No alcanza otras esquinas, porque las esquinas solo hablan con el centro (decisión 6). No puede publicar en nombre de otra esquina, no puede emitir prioridades, porque los certificados de los vehículos son de otra autoridad (decisión 11), y no puede instalar software, porque los paquetes van firmados (12.5).
 - **Detección:** un sensor de apertura en la puerta, contrastado con las órdenes de trabajo, y reglas de anomalías en el centro ([Detección del compromiso](#detección-del-compromiso)).
 - **Revocación en menos de 15 min:** el broker bloquea la identidad y el firewall bloquea la dirección, sin que la esquina se entere (decisión 6), y OpenBao revoca el certificado para que no se renueve (12.8). Es automática ante una puerta abierta sin orden de trabajo, y la decide un operador ante una anomalía.
-- **Acceso de los operadores (SEG-6):** los roles de Keycloak y la auditoría de cada acceso a video y clips (12.3c, 12.7, 12.8).
+- **Acceso de los operadores (SEG-6):** los roles de Keycloak y la auditoría de cada acceso a los clips (12.3c, 12.7, 12.8).
 
 **4. Validación cruzada de las fuentes.**
 
@@ -1313,7 +1310,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 **6. El centro en dos sitios.**
 
 - **Qué hace cada sistema al caer un sitio:** RabbitMQ, Patroni con etcd, ClickHouse con su Keeper, Ceph y OpenBao, cada uno con su tercer voto en el testigo (12.1 a 12.3c, 12.8). Kubernetes, un cluster por sitio (12.4).
-- **Cómo se reconectan los servicios:** con la lista de nodos de PostgreSQL, el consumidor activo único de los *streams* y la reapertura de las sesiones de video (12.3a, 12.2, 12.7).
+- **Cómo se reconectan los servicios:** con la lista de nodos de PostgreSQL y el consumidor activo único de los *streams* (12.3a, 12.2).
 - **Qué se pierde y qué no,** contra los 5 min y el «sin perder los planes vigentes» de DIS-2.
 - **Por qué se incluye sin ser (A, A):** DIS-2 es (M, M), pero el centro en dos sitios, con el testigo y cuatro mecanismos de consenso, es la parte de mayor riesgo técnico del diseño. La consigna habla de «puntos críticos del sistema», no solo de escenarios (A, A). **Inferencia.**
 
