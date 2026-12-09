@@ -1439,7 +1439,7 @@ La redacción completó detalles que este registro no fija. Todo lo de la tabla 
 
 | Tema | Qué puso el informe | Sección |
 |---|---|---|
-| Carátula | Integrantes: Branda, Costa y Garbarz, con los legajos del TPIF. Confirmar si falta alguien | — |
+| Carátula | Integrantes: Branda, Costa, Garbarz y Migliaro, con los legajos del TPIF. Francisco confirmó la lista el 9/12 | — |
 | Funcionalidad | Diez funciones ordenadas, de operar cada cruce sin conflictos a administrar usuarios. El grupo nunca las ordenó | 2 |
 | Atributos | Una justificación de negocio por atributo. El orden es el de la decisión 2 | 3.1 |
 | Hora del centro | La esquina contrasta su hora por NTP con el servidor de cada sitio (decisión 13), y esa consulta se suma a lo que deja pasar el firewall de la decisión 6, que no la preveía | 4.5 y 6.3 |

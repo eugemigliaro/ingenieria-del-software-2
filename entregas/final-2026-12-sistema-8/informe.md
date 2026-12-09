@@ -16,6 +16,7 @@
 - Branda, Franco (65506)
 - Costa, Francisco (65202)
 - Garbarz, Andrés (65488)
+- Migliaro, Eugenio (65508)
 
 **Fecha de entrega:** 9 de diciembre de 2026
 
