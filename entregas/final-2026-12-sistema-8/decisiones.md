@@ -26,6 +26,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
 | 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan Kafka y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro); falta que el grupo la confirme |
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina); falta que el grupo la confirme |
+| 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con Kafka Streams para la validación cruzada. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | Kafka Streams ya obliga a usar la JVM, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -161,7 +162,7 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 
 1. **Vista física.** Dibujar los gabinetes, con su computadora de análisis de video, los anillos con doble salida, los nodos de agregación, el módem celular, el firewall, el broker y los servicios de video en los dos sitios del centro.
 2. ~~**Broker MQTT.** Elegir uno *open source* y *self-hosted* en la pregunta 12.~~ Resuelto en la [12.1](#121-broker-mqtt): RabbitMQ.
-3. **Formato de los mensajes.** Definir los tópicos y los mensajes principales: plan, conteo, estado, evento y pedido de prioridad. Puede ir como UML en los puntos críticos.
+3. **Formato de los mensajes.** Definir los tópicos y los mensajes principales: plan, conteo, estado, evento y pedido de prioridad. Puede ir como UML en los puntos críticos. La [12.6](#126-lenguajes-y-frameworks-del-centro) eligió Protocol Buffers como formato; falta el contenido.
 
 ## Decisión 7: cámaras
 
@@ -396,7 +397,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.3c | Almacenamiento de clips de video | Cerrada: Ceph, con su puerta S3 |
 | 12.4 | Plataforma de despliegue del centro | Cerrada: Kubernetes (RKE2), un cluster por sitio, con los sistemas con estado afuera |
 | 12.5 | Software y hardware de la esquina | Cerrada: hardware ATC con aplicación de control de la Ciudad en Rust |
-| 12.6 | Lenguajes y frameworks del centro | Abierta |
+| 12.6 | Lenguajes y frameworks del centro | Cerrada: Java con Spring Boot, mensajes en Protocol Buffers y consola en React |
 | 12.7 | Video a pedido | Abierta |
 | 12.8 | Observabilidad, identidad y secretos | Abierta |
 | 12.9 | Variante de radio V2X | Abierta |
@@ -791,6 +792,57 @@ Faltaba decidir de quién es el software del controlador. Ahí viven casi todos 
 5. **Modelos de video.** Con qué modelos y con qué datos se entrenan, con licencias que permitan usarlos sin pagar ni publicar el sistema.
 6. **Recursos de la placa motor.** Medir si alcanzan para el control, el agente y el bus.
 
+### 12.6 Lenguajes y frameworks del centro
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.**
+
+Son los servicios propios del centro: el puente y el publicador (12.2), el optimizador por zona y el modo sombra (decisión 10), la validación cruzada de SEG-8, el servicio de prioridad, los adaptadores, el servicio de clips, el de actualizaciones y la consola de los operadores. Dos decisiones anteriores ponen condiciones. La 12.2 eligió Kafka Streams para la validación cruzada, y es una biblioteca de Java [CP]. La 12.5 puso la esquina en Rust, y los dos lados tienen que compartir el formato de los mensajes (pendiente 3 de la [decisión 6](#decisión-6-red-de-campo)).
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Servicios del centro | Java 25, la versión con soporte extendido vigente (resumen) [CN], con Spring Boot 4 (resumen) [CM]. Todos los servicios en el mismo lenguaje | Un lenguaje por servicio (Java para los flujos, Python para el optimizador, Go para el puente): cuatro lenguajes para mantener sin una ganancia clara, porque Webster es poco cómputo (decisión 10). TypeScript, como los *workers* del TPIF: no tiene Kafka Streams, así que el cruce por ventanas de SEG-8 habría que programarlo a mano, que es lo que la 12.2 quiso evitar. Rust, como la esquina: tampoco tiene Kafka Streams, y su ecosistema para servicios web es más chico. **Conocimiento general** |
+| JDK | Eclipse Temurin, una distribución de OpenJDK gratuita para siempre, con licencia GPL 2.0 con la excepción de *classpath* (resumen) [CO] | El JDK de Oracle: las actualizaciones del JDK 21 publicadas después de septiembre de 2026 exigen una suscripción paga para producción, y las del JDK 25 son gratuitas solo hasta septiembre de 2028 (resumen) [CN] |
+| Procesamiento de flujos | Kafka Streams para la validación cruzada de SEG-8 y para el último valor por esquina (12.2). Corre como un programa Java común, sin un cluster aparte (resumen) [CP] | Un motor de flujos aparte, como Flink: es un cluster más para operar, para un volumen chico. **Conocimiento general** |
+| Formato de los mensajes | Protocol Buffers. Los archivos `.proto` son el formato que la Ciudad publica y versiona (decisión 6). Generan el código de Java en el centro y el de Rust en la esquina, con prost (resumen) [CQ]. Una versión nueva solo agrega campos y nunca reutiliza un número de campo. **Conocimiento general, sin verificar** | JSON con JSON Schema: es más legible, pero ocupa más en el enlace celular y no genera el código de los dos lados tan directo. Avro: está más atado al ecosistema de Kafka y a un registro de esquemas. **Conocimiento general** |
+| Consola | Aplicación React en TypeScript, servida como archivos estáticos desde Kubernetes (12.4). El mapa usa MapLibre GL JS, con licencia BSD (resumen) [CR], sobre teselas de OpenStreetMap generadas y servidas desde el centro. Los estados llegan en vivo por WebSocket | Mapbox GL JS: dejó de ser *open source* en diciembre de 2020 (resumen) [CR]. Google Maps: es un servicio privativo, que la consigna reprueba [FINAL-2026-12-1, p. 1]. Next.js con render en el servidor, como en el TPIF: una consola interna no lo necesita, y suma un servidor de Node que operar |
+| Simulación y análisis | Python para los guiones de SUMO (decisión 10) y los análisis fuera de línea. No corre en producción | Escribir esas herramientas en Java: el ecosistema de SUMO y de análisis de datos está en Python. **Conocimiento general** |
+
+#### Por qué
+
+- **Kafka Streams ya obliga a usar la JVM.** Si se usa Java también en los demás servicios, el centro queda con un solo lenguaje en el *backend*, y cualquiera del equipo puede tocar cualquier servicio. Es mantenibilidad, el séptimo atributo del árbol. **Inferencia.**
+- **Es la tecnología de la materia.** La clase da a Spring Framework como ejemplo de aplicación web típica en capas, y describe los servicios que procesan flujos de Kafka como los filtros de un estilo *pipes and filters* [CL08-P, p. 33]. La validación cruzada es exactamente eso. La resolución de ejemplo también usó Java con Spring [RES-FINAL-2026-07-2E].
+- **Las pausas de la JVM no afectan a los escenarios.** PER-2 da 5 s y PER-4 da 2 s. Un recolector moderno como ZGC pausa del orden de milisegundos. **Conocimiento general, sin verificar.** Lo que no admite pausas está en la esquina, en Rust (12.5).
+- **Lo que se comparte con la esquina es el formato, no el lenguaje.** Con Protocol Buffers, los `.proto` son el contrato. Cualquier fabricante o equipo genera su código a partir de ellos, en el lenguaje que quiera. Es lo que pide la decisión 6 para que cada licitación la pueda ganar otro (INT-1, INT-4). **Inferencia.**
+- **Un formato binario cabe mejor en el celular.** Los mensajes de Protocol Buffers ocupan menos que el mismo contenido en JSON. **Conocimiento general.**
+- **La lección del JDK de Oracle.** Como con MinIO y CockroachDB (12.3a, 12.3c), una licencia gratuita puede cambiar. Temurin no depende de una decisión comercial de Oracle (resumen) [CO]; [CN].
+- **La consola aprovecha el TPIF.** El grupo ya hizo una interfaz en React con TypeScript que recibía eventos en vivo.
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Tres lenguajes en el sistema | Rust en la esquina, Java en el centro y TypeScript en la consola, más Python para las herramientas | Cada uno tiene un lugar claro y una razón: el tiempo real, Kafka Streams y el navegador. Python no llega a producción |
+| Mensajes binarios | Un mensaje de Protocol Buffers no se lee a simple vista al depurar | Las herramientas de Protocol Buffers lo traducen a texto con el `.proto`. La consola y los registros muestran los mensajes ya decodificados |
+| Spring Boot pesa más que otras opciones | Cada servicio usa más memoria y tarda más en arrancar | Los servicios corren siempre, no se crean a pedido. Con unos 3.900 cruces, el centro necesita pocas instancias (12.4). **Inferencia** |
+
+#### Consecuencias
+
+- **El dato crudo es el mensaje de la esquina.** El puente copia los bytes de RabbitMQ a Kafka sin traducirlos, y ClickHouse guarda el dato tal como lo publicó la esquina (12.3b). Falta verificar que ClickHouse lea Protocol Buffers desde Kafka.
+- **Un repositorio para el formato.** Los `.proto` van en un repositorio propio, con versiones, que la Ciudad publica y adjunta a cada pliego. El centro y la esquina dependen de una versión publicada, nunca de una copia.
+- **El formato avanza en dos pasos.** Primero se actualiza el centro, que acepta la versión vieja y la nueva. Después las esquinas, por tandas (12.5). Así conviven versiones durante la renovación gradual de la decisión 1. **Inferencia.**
+- **Pruebas e integración continua,** en la 12.10.
+- **Identidad de los operadores en la consola,** en la 12.8.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Sobre todo la guía oficial de Protocol Buffers, para las reglas de compatibilidad, y el estado de mantenimiento de prost.
+3. **Contenido del formato.** Los mensajes principales siguen pendientes de la decisión 6: plan, conteo, estado, evento y pedido de prioridad.
+4. **ClickHouse y Protocol Buffers.** Verificar que el motor de tablas Kafka de la 12.3b lee ese formato.
+5. **Teselas del mapa.** Con qué herramienta se generan las teselas de OpenStreetMap y cómo se sirven desde el centro, sin depender de un servicio externo.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -807,7 +859,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.6 a 12.10 de la [decisión 12](#decisión-12-tecnologías): lenguajes, video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.7 a 12.10 de la [decisión 12](#decisión-12-tecnologías): video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 

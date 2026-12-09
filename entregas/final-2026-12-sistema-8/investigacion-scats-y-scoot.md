@@ -413,6 +413,18 @@ Verificación del 9/12, toda por resumen de búsqueda.
 - **Cola de Mosquitto mientras el puente está desconectado.** Guarda los mensajes de un puente caído, pero la cola está limitada por la memoria y por un máximo de mensajes, que por defecto es 100; lo que pasa ese máximo se descarta. La persistencia en disco de la cola aparece en la documentación de Cedalo, la empresa detrás de Mosquitto, ligada a un complemento y a una licencia. (resumen) [CK]
 - **Ultralytics YOLO.** Se distribuye con licencia AGPL 3.0 o con una licencia comercial paga. La AGPL alcanza también a los modelos entrenados con su código, aunque se exporten a ONNX u OpenVINO. (resumen) [CL]
 
+### Lenguajes del centro
+
+Verificación del 9/12, toda por resumen de búsqueda.
+
+- **Kafka Streams.** Es una biblioteca cliente de Java para construir aplicaciones y microservicios que leen y escriben en Kafka. Sus aplicaciones corren como programas Java comunes, sin un cluster de procesamiento aparte. Hay una envoltura opcional para Scala. (resumen) [CP]
+- **Spring Boot 4.** La versión 4.0 necesita Java 17 o posterior y es compatible hasta Java 25. Spring recomienda usar en producción la última versión de Java con soporte extendido (LTS). (resumen) [CM]
+- **Java 25 y el JDK de Oracle.** Java 25 es la versión LTS desde el 16/9/2025. Las actualizaciones del JDK 21 de Oracle publicadas después de septiembre de 2026 pasan a la licencia OTN, que exige una suscripción paga para uso comercial en producción. Las del JDK 25 siguen con la licencia gratuita NFTC hasta septiembre de 2028. (resumen) [CN]
+- **Eclipse Temurin.** Sus binarios de OpenJDK son gratuitos para siempre, con licencia GPL 2.0 con la excepción de *classpath*, y cada versión pasa una suite de calidad antes de considerarse lista para producción. (resumen) [CO]
+- **Protocol Buffers en Rust.** prost genera código Rust a partir de archivos proto2 y proto3. Un listado lo describe con mantenimiento pasivo. (resumen) [CQ]
+- **MapLibre GL JS.** Es un *fork* comunitario de Mapbox GL JS, que nació cuando Mapbox pasó a una licencia que no es *open source*, en diciembre de 2020. Tiene licencia BSD de tres cláusulas. (resumen) [CR]
+- **En la materia.** La clase da a Django y Spring Framework como ejemplos de aplicaciones web típicas organizadas en capas. En la misma página, describe Kafka como *pipes and filters*: los servicios que procesan flujos leen un mensaje, lo validan, transforman, enriquecen o filtran, y escriben el resultado; los tópicos son los *pipes* [CL08-P, p. 33]. La resolución de ejemplo usó Java con Spring Batch [RES-FINAL-2026-07-2E].
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -528,5 +540,11 @@ Consultadas el 9/12/2026:
 - **[CJ]** RAUC, «Using RAUC», documentación: <https://rauc.readthedocs.io/en/stable/using.html>, y Bootlin, presentación sobre RAUC, 2021: <https://bootlin.com/pub/conferences/2021/lee/bouhara-rauc/bouhara-rauc.pdf> (se usó el resumen de búsqueda)
 - **[CK]** Cedalo, «Mosquitto persistent queue», documentación de la versión 2.9: <https://docs.cedalo.com/mosquitto/2.9/broker/Mosquitto%20Manual/mosquitto-persistent-queue>, y lista `mosquitto-dev` de Eclipse: <https://www.eclipse.org/lists/mosquitto-dev/msg01424.html> (se usó el resumen de búsqueda)
 - **[CL]** Ultralytics, «Licensing»: <https://www.ultralytics.com/licensing> (se usó el resumen de búsqueda)
+- **[CM]** Spring, «System Requirements», documentación de Spring Boot 4.0: <https://docs.spring.io/spring-boot/4.0/system-requirements.html> (se usó el resumen de búsqueda)
+- **[CN]** Oracle, «JDK 21 approaches end of permissive license»: <https://blogs.oracle.com/java/post/jdk-21-approaches-end-of-permissive-license>, y «Oracle Java SE Support Roadmap»: <https://oracle.com/java/technologies/java-se-support-roadmap.html> (se usó el resumen de búsqueda)
+- **[CO]** Adoptium, «Frequently Asked Questions»: <https://adoptium.net/docs/faq/> (se usó el resumen de búsqueda)
+- **[CP]** Apache Kafka, «Kafka Streams: Introduction», documentación de la versión 4.4: <https://kafka.apache.org/44/streams/_print/>, y Confluent, «Kafka Streams API for Confluent Platform»: <https://docs.confluent.io/platform/current/streams/introduction.html> (se usó el resumen de búsqueda)
+- **[CQ]** prost, documentación en docs.rs: <https://docs.rs/crate/prost/latest> (se usó el resumen de búsqueda)
+- **[CR]** MapLibre GL JS, README de la versión 6.16: <https://unpkg.com/maplibre-gl@6.16.0/README.md> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
