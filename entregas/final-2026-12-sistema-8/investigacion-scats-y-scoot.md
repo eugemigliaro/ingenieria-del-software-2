@@ -425,6 +425,14 @@ Verificación del 9/12, toda por resumen de búsqueda.
 - **MapLibre GL JS.** Es un *fork* comunitario de Mapbox GL JS, que nació cuando Mapbox pasó a una licencia que no es *open source*, en diciembre de 2020. Tiene licencia BSD de tres cláusulas. (resumen) [CR]
 - **En la materia.** La clase da a Django y Spring Framework como ejemplos de aplicaciones web típicas organizadas en capas. En la misma página, describe Kafka como *pipes and filters*: los servicios que procesan flujos leen un mensaje, lo validan, transforman, enriquecen o filtran, y escriben el resultado; los tópicos son los *pipes* [CL08-P, p. 33]. La resolución de ejemplo usó Java con Spring Batch [RES-FINAL-2026-07-2E].
 
+### Video a pedido
+
+Verificación del 9/12, toda por resumen de búsqueda.
+
+- **MediaMTX.** Es un servidor de video que recibe y entrega por varios protocolos, entre ellos SRT y WebRTC. Los clientes WebRTC publican con WHIP y leen con WHEP. Puede delegar la autorización en una dirección HTTP: le envía el protocolo, el identificador del flujo, la consulta y si la acción es leer o publicar, y acepta solo si la respuesta es 20x. Listados de paquetes y espejos del repositorio le dan licencia MIT; no se leyó el archivo de licencia oficial. (resumen) [CS]
+- **SRT.** Haivision lo liberó como *open source* en 2017, y la biblioteca de referencia tiene licencia MPL 2.0 (resumen) [CT]; [CU]. Cifra con AES de 128 a 256 bits, en modo contador. Recupera los paquetes perdidos por retransmisión (ARQ), pero solo durante la ventana de latencia que configura la aplicación, que por defecto es de 120 ms. Se presentó a la IETF como borrador en 2020 (resumen) [CV]
+- **Modos de conexión.** La SRT Alliance dice que cualquier extremo puede ser emisor, receptor o encuentro (*rendezvous*). No se confirmó en lo consultado la terminología de llamador y oyente. (resumen) [CU]
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -546,5 +554,9 @@ Consultadas el 9/12/2026:
 - **[CP]** Apache Kafka, «Kafka Streams: Introduction», documentación de la versión 4.4: <https://kafka.apache.org/44/streams/_print/>, y Confluent, «Kafka Streams API for Confluent Platform»: <https://docs.confluent.io/platform/current/streams/introduction.html> (se usó el resumen de búsqueda)
 - **[CQ]** prost, documentación en docs.rs: <https://docs.rs/crate/prost/latest> (se usó el resumen de búsqueda)
 - **[CR]** MapLibre GL JS, README de la versión 6.16: <https://unpkg.com/maplibre-gl@6.16.0/README.md> (se usó el resumen de búsqueda)
+- **[CS]** MediaMTX, repositorio: <https://github.com/bluenviron/mediamtx>, y README de la versión 1.12.3: <https://raw.githubusercontent.com/bluenviron/mediamtx/v1.12.3/README.md> (se usó el resumen de búsqueda)
+- **[CT]** Haivision, «Introduction to SRT»: <https://doc.haivision.com/additional-resources/introduction-to-srt> (se usó el resumen de búsqueda)
+- **[CU]** SRT Alliance, «Frequently Asked Questions»: <https://srtalliance.org/faq/> (se usó el resumen de búsqueda)
+- **[CV]** M. P. Sharabayko y otros, «The SRT Protocol», borrador de la IETF: <https://datatracker.ietf.org/doc/html/draft-sharabayko-srt> (se usó el resumen de búsqueda)
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).

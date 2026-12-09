@@ -27,6 +27,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan Kafka y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro); falta que el grupo la confirme |
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina); falta que el grupo la confirme |
 | 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con Kafka Streams para la validación cruzada. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | Kafka Streams ya obliga a usar la JVM, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro); falta que el grupo la confirme |
+| 12.7 | Video a pedido | MediaMTX en cada sitio. La esquina envía por SRT, con una clave que vale solo para esa sesión y le llega en la orden MQTT, y el operador mira por WebRTC en la consola. Cada pedido pasa por un servicio de video propio, que verifica el rol y registra el acceso. No se graba nada en el centro | SRT está hecho para enviar video por redes que pierden paquetes, y WebRTC se ve en el navegador sin complementos y casi sin retraso. La autorización y el registro propios cumplen la Ley 2602. La clave por sesión suple la falta de certificados en SRT | [12.7](#127-video-a-pedido); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -202,7 +203,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 
 ### Qué queda pendiente
 
-1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*. El almacenamiento de clips se resolvió en la [12.3c](#123c-almacenamiento-de-clips), y el *runtime* y el hardware, en la [12.5](#125-software-y-hardware-de-la-esquina). Queda el protocolo del video a pedido, en la 12.7.
+1. **Tecnologías (pregunta 12).** Protocolo del video a pedido, almacenamiento de clips, *runtime* de los modelos y hardware del gabinete, todo *open source* o propio y *self-hosted*. El almacenamiento de clips se resolvió en la [12.3c](#123c-almacenamiento-de-clips), y el *runtime* y el hardware, en la [12.5](#125-software-y-hardware-de-la-esquina). El protocolo del video a pedido, en la [12.7](#127-video-a-pedido).
 2. **Duración del búfer.** Los 15 minutos son un supuesto: dependen de cuánto tarda hoy en llegar un aviso al centro.
 3. **Detección automática de incidentes.** Qué cuenta como incidente y qué tasa de falsas alarmas se tolera. Una falsa alarma solo preserva un clip de más.
 
@@ -398,7 +399,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 | 12.4 | Plataforma de despliegue del centro | Cerrada: Kubernetes (RKE2), un cluster por sitio, con los sistemas con estado afuera |
 | 12.5 | Software y hardware de la esquina | Cerrada: hardware ATC con aplicación de control de la Ciudad en Rust |
 | 12.6 | Lenguajes y frameworks del centro | Cerrada: Java con Spring Boot, mensajes en Protocol Buffers y consola en React |
-| 12.7 | Video a pedido | Abierta |
+| 12.7 | Video a pedido | Cerrada: MediaMTX, SRT desde la esquina y WebRTC hacia la consola |
 | 12.8 | Observabilidad, identidad y secretos | Abierta |
 | 12.9 | Variante de radio V2X | Abierta |
 | 12.10 | Metodologías y procesos | Abierta |
@@ -843,6 +844,56 @@ Son los servicios propios del centro: el puente y el publicador (12.2), el optim
 4. **ClickHouse y Protocol Buffers.** Verificar que el motor de tablas Kafka de la 12.3b lee ese formato.
 5. **Teselas del mapa.** Con qué herramienta se generan las teselas de OpenStreetMap y cómo se sirven desde el centro, sin depender de un servicio externo.
 
+### 12.7 Video a pedido
+
+Andrés la decidió el 9/12. Las fuentes se consultaron por resumen de búsqueda y hay que abrirlas. **Falta que el grupo la confirme.** Resuelve el protocolo del video a pedido que dejó pendiente la [decisión 7](#decisión-7-cámaras).
+
+El flujo ya lo fijó la decisión 7: el operador elige una cámara, el centro publica la orden por MQTT, la esquina abre una conexión cifrada hacia el centro y envía un flujo de baja resolución hasta que el operador cierra la consola o vence un tiempo máximo. Los clips ya están resueltos en la 12.3c. Faltaban el servidor de video del centro, el protocolo de la esquina, que a veces envía por celular, y cómo lo ve el operador en el navegador.
+
+#### Qué se decidió
+
+| Parte | Decisión | Alternativas descartadas |
+|---|---|---|
+| Servidor de video | MediaMTX, *open source*, en cada sitio. Recibe por SRT y entrega por WebRTC, y hace la conversión sin código propio (resumen) [CS] | Un servidor que redistribuye WebRTC (SFU), como LiveKit o mediasoup: está pensado para salas con muchos participantes, y acá hay una cámara y un operador. Un sistema de gestión de video comercial, como Milestone o Genetec: es privativo, y la consigna lo reprueba [FINAL-2026-12-1, p. 1]. **Conocimiento general** |
+| De la esquina al centro | SRT. Recupera los paquetes perdidos con retransmisiones acotadas a una ventana de latencia, y cifra con AES (resumen) [CV]. La esquina inicia la conexión, como pide la decisión 6 | WebRTC desde la esquina (WHIP): obliga a llevar toda la pila de WebRTC al gabinete. RTSP sobre TLS: corre sobre TCP, que en un enlace celular frena todo el flujo por cada paquete perdido. HLS, subiendo segmentos por HTTP: de 5 a 10 s de retraso y una subida por segmento. **Conocimiento general** |
+| Del centro al navegador | WebRTC, con la variante estándar WHEP (resumen) [CS]. Se ve en la consola de React (12.6) sin complementos, con menos de un segundo de retraso. **Conocimiento general** | HLS: el retraso molesta para seguir un incidente en vivo |
+| Autorización | MediaMTX consulta cada pedido de publicar o de mirar a un servicio de video propio, en Java (12.6), y solo acepta si el servicio responde que sí (resumen) [CS] | Usuarios y claves en la configuración de MediaMTX: no hay registro por persona, y los permisos quedan fuera de la base de la 12.3a |
+| Clave de la sesión | La orden MQTT, que viaja por TLS con el certificado del equipo (decisión 6), le entrega a la esquina una clave para cifrar con SRT y un identificador de flujo que valen solo para esa sesión. El servicio de video los invalida cuando la sesión termina. **Inferencia** | Una clave SRT fija por esquina: quien compromete un gabinete podría publicar video falso en nombre de otra esquina, en contra de SEG-5 |
+| Grabación | MediaMTX no graba nada. Lo único que se guarda en el centro son los clips preservados, en Ceph (12.3c) | Grabar en el centro todo lo que se mira: amplía el video guardado sin una finalidad, en contra de la intervención mínima de la Ley 2602 [X, art. 2] |
+| Video | H.264 en baja resolución, del orden de 0,5 a 1 Mbps (supuesto a validar). La computadora de video lo codifica a partir de la cámara (12.5) | La resolución completa de la cámara: unos 2 Mbps por cámara [W], que el celular puede no sostener |
+| Dos sitios | Un MediaMTX por sitio. La orden le dice a la esquina a qué sitio enviar, y la consola lee del mismo | Un solo servidor de video: una caída de sitio dejaría a los operadores sin video |
+
+#### Por qué
+
+- **Cada tramo usa el protocolo que mejor le queda.** SRT está hecho para mandar video por redes que pierden paquetes, como el celular (resumen) [CV]. WebRTC es lo que el navegador reproduce de forma nativa. MediaMTX traduce de uno a otro sin código propio. **Inferencia.**
+- **La Ley 2602 se cumple con el servicio propio.** El servicio de video verifica el rol del operador antes de cada sesión y deja registrado quién miró qué cámara y cuándo, en la auditoría de la 12.3a. Solo los funcionarios designados ven las imágenes [X, art. 8]. Es el mismo esquema que el acceso a los clips de la 12.3c. **Inferencia.**
+- **La clave por sesión reemplaza al certificado.** SRT cifra con una clave compartida, no con el certificado del equipo. Como la clave llega por el canal MQTT, que sí usa el certificado, solo la esquina a la que se le pidió el video la conoce, y solo mientras dura la sesión. Es el patrón del enlace temporal de los clips (12.3c). **Inferencia.**
+- **Una sesión corta no necesita relevo.** Si cae el sitio que atiende el video, el operador vuelve a abrir la cámara y la orden apunta al otro sitio. No hay estado que preservar: el video en vivo no se guarda. **Inferencia.**
+- **No es un camino crítico.** Si el video a pedido falla, los semáforos, la optimización y la prioridad siguen, y los clips se preservan igual en la esquina. **Inferencia.**
+
+#### Riesgos que asume
+
+| Riesgo | Qué pasa | Cómo se acota |
+|---|---|---|
+| Ancho de banda en el celular | Un flujo de video compite con el resto del tráfico de la esquina en el enlace celular | Baja resolución, una sesión por vez por esquina y tiempo máximo por sesión. Los mensajes de control tienen prioridad sobre el video en el gabinete. Hay que medir el enlace real. **Inferencia** |
+| Un proyecto con pocos mantenedores | MediaMTX es un proyecto chico comparado con Kafka o PostgreSQL. **Conocimiento general, sin verificar** | Queda detrás de protocolos estándar: SRT de un lado y WHEP del otro. Si hay que cambiarlo, la esquina y la consola no se tocan. Es la misma lección de MinIO (12.3c) |
+| Video que identifica personas | El video en vivo de la vía pública es un dato sensible | Viaja cifrado en los dos tramos, no se graba, y cada acceso pasa por la autorización y queda registrado |
+
+#### Consecuencias
+
+- **Firewall de la red de campo.** La regla de la decisión 6 para el video a pedido es un puerto UDP de SRT hacia los MediaMTX de los dos sitios. La conexión la abre siempre la esquina. **Conocimiento general, sin verificar.**
+- **Red de los operadores.** La consola de Parque Patricios recibe WebRTC desde los dos sitios. Hay que habilitar ese tráfico entre la sala y los centros de datos.
+- **Mensajes nuevos en el formato.** La orden de abrir y cerrar el video, con la clave y el sitio, se suma a los `.proto` de la 12.6.
+- **Despliegue.** MediaMTX corre en el Kubernetes de cada sitio (12.4). No guarda estado, así que se reemplaza como cualquier servicio propio.
+
+#### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Abrir las fuentes.** Sobre todo el archivo de licencia de MediaMTX en su repositorio, y su documentación de autorización externa y de WHEP.
+3. **Bitrate real.** Medir qué calidad sostiene el enlace celular sin afectar los mensajes de control.
+4. **Tiempo máximo de sesión** y cuántas sesiones simultáneas admite cada sitio.
+5. **Ventana de latencia de SRT** para el celular: más ventana recupera más pérdidas, pero suma retraso.
+
 ## Datos sobre el tamaño de la ciudad
 
 | Dato | Valor | Origen | Estado |
@@ -859,7 +910,7 @@ Orden sugerido. Cada una se discute por separado, con sus opciones y una recomen
 
 | # | Tema | Qué hay que decidir | Escenarios que toca |
 |---|---|---|---|
-| 12 | Tecnologías | Quedan las subpreguntas 12.7 a 12.10 de la [decisión 12](#decisión-12-tecnologías): video a pedido, observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
+| 12 | Tecnologías | Quedan las subpreguntas 12.8 a 12.10 de la [decisión 12](#decisión-12-tecnologías): observabilidad e identidad, variante de radio V2X, y metodologías y procesos | Todos |
 | 13 | Puntos críticos | Cuáles se desarrollan en detalle. Los candidatos son los escenarios (A, A) del árbol | SEG-4, SEG-5, TOL-1, PER-2, INT-4 |
 | 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
 
