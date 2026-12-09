@@ -15,21 +15,21 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 5 | Niveles de control | Opción A: dos niveles físicos, centro redundante y esquina inteligente; las zonas son particiones lógicas dentro del centro | El nodo regional no cubre la falla más frecuente ni resuelve la prioridad de emergencia sin el centro, y agrega fronteras, *split brain* y sitios expuestos | [Decisión 5](#decisión-5-niveles-de-control); falta la vista física |
 | 6 | Red de campo | Se usa la red de tránsito que ya tiene la Ciudad, con doble salida por zona donde hay fibra y un módem celular en cada gabinete. Las esquinas solo hablan con el centro. El protocolo es MQTT 5 sobre TLS, con un certificado por equipo, y hay adaptadores en el centro para los controladores viejos. Los tópicos forman un árbol por esquina, `v1/esquina/{id}/{tipo}`, con siete tipos de mensaje en Protocol Buffers | La red ya existe y se renueva con su propio contrato; el celular evita que un corte de fibra deje al centro a ciegas; la segmentación acota SEG-5; ningún estándar del sector es abierto y usado en la región; con el ID en el tópico, el broker impide que una esquina publique como otra | [Decisión 6](#decisión-6-red-de-campo); falta la vista física; los tópicos, que el grupo los confirme |
 | 7 | Cámaras | Los bucles siguen siendo la detección principal y las cámaras los complementan. El video se analiza en una computadora del gabinete y solo salen conteos y eventos. La esquina guarda los últimos minutos y sube un clip ante un incidente o cuando un operador lo pide; no hay video en vivo en el centro | Las cámaras rinden peor que los bucles para el control adaptativo y cuestan más; analizar en la esquina funciona por celular y sin el centro; la Ley 2602 de la Ciudad exige intervención mínima | [Decisión 7](#decisión-7-cámaras) |
-| 8 | Prioridad de emergencias | El vehículo pide paso por V2X, con radio directa en 5,9 GHz y mensajes estándar firmados con un certificado corto, según el perfil estadounidense (SAE J2735 y J2945/B, e IEEE 1609.2). La radio de banda libre queda como plan alternativo. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | Seguir un estándar favorece la interoperabilidad y evita el *vendor lock-in*: da varios proveedores, seguridad ya especificada y equipos certificables. Además, la Ciudad ya lo prueba en la calle; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias); revisada el 8/12, falta que el grupo la confirme |
+| 8 | Prioridad de emergencias | El vehículo pide paso por V2X, con radio directa en 5,9 GHz y mensajes estándar firmados con un certificado corto, según el perfil estadounidense (SAE J2735 y J2945/B, e IEEE 1609.2). La radio de banda libre queda como plan alternativo. Ambulancias y bomberos tienen el mismo nivel y gana el primero que pide. La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | Seguir un estándar favorece la interoperabilidad y evita el *vendor lock-in*: da varios proveedores, seguridad ya especificada y equipos certificables. Además, la Ciudad ya lo prueba en la calle; un código fijo se puede repetir; la seguridad está primera en el orden de atributos | [Decisión 8](#decisión-8-prioridad-de-emergencias); revisada el 8/12 y confirmada por el grupo el 9/12 |
 | 9 | Hora y energía | Cada esquina toma la hora de un receptor satelital, la sostiene con un reloj local si falta la señal y la contrasta con la del centro mientras hay conexión. Todas las esquinas llevan batería: las críticas, de 4 a 6 h, y el resto, 2 h | El GPS da la hora sin el centro y sin luz; la frecuencia de la red desaparece en los cortes; en CABA los cortes son frecuentes y masivos | [Decisión 9](#decisión-9-hora-y-energía) |
 | 10 | Algoritmo adaptativo | Algoritmo estratégico propio, con métodos publicados, detrás de una interfaz que publica parámetros por zona. Cambia los tiempos con ajustes chicos y frecuentes. Un algoritmo nuevo se prueba en un simulador, después en modo sombra y después se activa por zonas | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores; los algoritmos descentralizados necesitan datos de las vecinas; los ajustes chicos respetan TOL-3 | [Decisión 10](#decisión-10-algoritmo-adaptativo) |
 | 11 | Alojamiento del centro | Los servidores del centro corren replicados en dos centros de datos comerciales de Buenos Aires (*colocation*), uno en zona Edenor y otro en zona Edesur, con un testigo en un tercer lugar que solo vota. La autoridad certificante de los vehículos la opera la ASI, con la clave raíz fuera de línea | Un sitio puede caer entero por causas que su grupo electrógeno no cubre, como un incendio o un generador que no arranca, y el otro toma el control en minutos; la distribuidora distinta es un criterio secundario. Sin nube, la restricción IaaS se cumple sin discusión; el testigo evita el *split brain*; otro organismo emite los certificados | [Decisión 11](#decisión-11-alojamiento-del-centro); justificación revisada el 9/12 |
-| 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Lo que publican las esquinas va a *streams* replicados por consenso, que son también el bus interno (12.2); las sesiones de las esquinas no se replican | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); falta que el grupo la confirme |
-| 12.2 | Bus interno del centro | *Streams* de RabbitMQ, en el mismo cluster de la 12.1, sin Kafka. Los conteos validados van en un *super stream* con una partición por zona. La prioridad de emergencia no depende del bus | Da relectura, varios lectores y un optimizador por zona con relevo automático (decisión 5, DIS-2) sin sumar otro sistema ni un puente. El cruce de fuentes de SEG-8 y el último valor por esquina son código propio. Se acepta que el cluster de las esquinas atienda también a los lectores internos | [12.2](#122-bus-interno-del-centro); revisada el 9/12, falta que el grupo la confirme |
-| 12.3a | Base de datos transaccional | PostgreSQL, con un primario en un sitio y una réplica sincrónica en el otro. Patroni cambia de primario solo, y etcd desempata con un miembro por sitio y un tercero en el lugar del testigo | No hace falta escalar escrituras, y primario–secundario es el modelo más soportado [JC05, p. 16]. El tercer voto no guarda datos del sistema, como pide la decisión 11. La réplica sincrónica cumple el «sin perder los planes vigentes» de DIS-2 | [12.3a](#123a-base-de-datos-transaccional); falta que el grupo la confirme |
-| 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde los *streams* de RabbitMQ por un cargador propio. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque los *streams* conservan días de mensajes | [12.3b](#123b-base-de-telemetría); falta que el grupo la confirme |
-| 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); falta que el grupo la confirme |
+| 12.1 | Broker MQTT | RabbitMQ, con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo. Lo que publican las esquinas va a *streams* replicados por consenso, que son también el bus interno (12.2); las sesiones de las esquinas no se replican | Es el único candidato *open source* con el clustering incluido: EMQX pasó a una licencia que cobra el cluster, y Mosquitto es de un solo nodo. Su consenso coincide con los dos sitios más un tercer voto de la decisión 11 | [12.1](#121-broker-mqtt); confirmada por el grupo el 9/12 |
+| 12.2 | Bus interno del centro | *Streams* de RabbitMQ, en el mismo cluster de la 12.1, sin Kafka. Los conteos validados van en un *super stream* con una partición por zona. La prioridad de emergencia no depende del bus | Da relectura, varios lectores y un optimizador por zona con relevo automático (decisión 5, DIS-2) sin sumar otro sistema ni un puente. El cruce de fuentes de SEG-8 y el último valor por esquina son código propio. Se acepta que el cluster de las esquinas atienda también a los lectores internos | [12.2](#122-bus-interno-del-centro); revisada el 9/12 y confirmada por el grupo el 9/12 |
+| 12.3a | Base de datos transaccional | PostgreSQL, con un primario en un sitio y una réplica sincrónica en el otro. Patroni cambia de primario solo, y etcd desempata con un miembro por sitio y un tercero en el lugar del testigo | No hace falta escalar escrituras, y primario–secundario es el modelo más soportado [JC05, p. 16]. El tercer voto no guarda datos del sistema, como pide la decisión 11. La réplica sincrónica cumple el «sin perder los planes vigentes» de DIS-2 | [12.3a](#123a-base-de-datos-transaccional); confirmada por el grupo el 9/12 |
+| 12.3b | Base de telemetría | ClickHouse, con una réplica en cada sitio y replicación asincrónica, alimentado desde los *streams* de RabbitMQ por un cargador propio. Guarda el dato crudo, tal como lo publicó la esquina; no guarda agregados precalculados | Es una base columnar, la categoría que la clase da para consultas sobre pocas columnas [JC05, p. 32]. El crudo permite recalibrar, comparar el modo sombra y volver a simular; un agregado pierde información que no se recupera. No está en el camino crítico, porque los *streams* conservan días de mensajes | [12.3b](#123b-base-de-telemetría); confirmada por el grupo el 9/12 |
+| 12.3c | Almacenamiento de clips | Ceph, con su puerta de objetos compatible con S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el lugar del testigo. Los clips vencen solos a los 60 días, y los vinculados a una investigación quedan bloqueados. Guarda también las copias de respaldo | Su esquema de dos sitios más un desempate sin datos es el de la decisión 11. El vencimiento y el bloqueo de objetos cumplen la Ley 2602 sin código propio. MinIO, la elección habitual, quedó sin mantenimiento | [12.3c](#123c-almacenamiento-de-clips); confirmada por el grupo el 9/12 |
 | 12.4 | Plataforma de despliegue del centro | Los servicios propios corren en contenedores sobre Kubernetes (RKE2), con un cluster independiente en cada sitio, desplegados por GitOps con Argo CD, primero en un sitio y después en el otro. Los sistemas con estado van fuera de Kubernetes, en servidores dedicados instalados con Ansible. Los servicios encuentran al primario de PostgreSQL con la lista de nodos del cliente, y hay dos nodos de PostgreSQL por sitio | Un error de plataforma no alcanza a los dos sitios, como en el argumento de la decisión 5. El relevo entre sitios ya lo dan el consumidor activo único de RabbitMQ y Patroni, y el testigo sigue sin guardar estado de Kubernetes. RKE2 parte endurecido contra el estándar CIS. Se acepta operar dos modelos y dos clusters | [12.4](#124-plataforma-de-despliegue-del-centro) |
 | 12.5 | Software y hardware de la esquina | Controlador con hardware según la norma ATC 5201, comprado por licitación, que corre una aplicación de control de la Ciudad, escrita en Rust sobre la interfaz ATC 5401. El monitor de conflictos sigue siendo hardware certificado. En el gabinete, un Mosquitto local une el control, el video y la unidad de vía, y un agente de enlace guarda los datos en SQLite hasta que el centro los confirma. La computadora de video es una PC industrial con modelos en ONNX Runtime u OpenVINO. Las actualizaciones van firmadas, por tandas y con vuelta atrás | Un solo software en todas las esquinas, sin importar el fabricante, así que MAN-3 depende de la Ciudad, como el algoritmo propio de la decisión 10. La seguridad la garantiza el monitor de conflictos, no el software propio. El grupo puede diseñar TOL-1 en detalle | [12.5](#125-software-y-hardware-de-la-esquina) |
 | 12.6 | Lenguajes y frameworks del centro | Java 25 con Spring Boot 4 en todos los servicios del centro, sobre Eclipse Temurin, con el soporte de *streams* de Spring AMQP para leer y escribir el bus. Los mensajes van en Protocol Buffers: los `.proto` son el formato publicado por la Ciudad y generan el código de Java y de Rust. La consola es una aplicación React en TypeScript, con MapLibre GL JS sobre teselas de OpenStreetMap propias. Python solo para la simulación y el análisis | El relevo por zona de los *streams* está documentado para Java y Spring, así que un solo lenguaje en el *backend* ayuda a la mantenibilidad. Lo que se comparte con la esquina es el formato, no el lenguaje. Temurin y MapLibre evitan licencias que ya cambiaron | [12.6](#126-lenguajes-y-frameworks-del-centro) |
 | 12.7 | Clip a pedido | Sin video en vivo. El operador pide los últimos 2 min de una cámara; la esquina los sube a Ceph por el camino de los clips de la 12.3c, a un *bucket* que vence a 1 día, y la consola los reproduce. El servicio de clips verifica el rol y registra el acceso | Conserva la confirmación visual que usan hoy los operadores sin sumar componentes. El video en vivo (MediaMTX, SRT y WebRTC) se descartó: no está en ningún camino crítico, y su caso principal, la pérdida de comunicación, es justo cuando el video no llega | [12.7](#127-clip-a-pedido) |
 | 12.8 | Observabilidad, identidad y secretos | OpenBao guarda los secretos y tiene una autoridad intermedia que emite los certificados de las esquinas y de los servicios, bajo una raíz X.509 propia, fuera de línea en el HSM de la ASI. Cada esquina genera su clave en un chip TPM y se enrola con un token de un solo uso. Los servicios usan TLS mutuo con cert-manager. Los operadores entran por Keycloak con segundo factor. Cada sitio tiene OpenTelemetry, Prometheus, Alertmanager, Loki, Tempo y Grafana, y vigila al otro | Ningún componente del centro puede emitir identidades por su cuenta. Una clave que no sale del chip no se puede clonar (SEG-5). Vault dejó de ser *open source* en 2023. La observabilidad no cae junto con lo que observa | [12.8](#128-observabilidad-identidad-y-secretos) |
-| 12.9 | Variante de radio V2X | Unidades de vía y flota del SAME y de Bomberos solo en C-V2X (LTE-V2X). El pliego no exige una radio ITS-G5 | Hay más fabricantes de unidades C-V2X que de unidades duales con ITS-G5, que hoy solo lista Kapsch. Con el perfil estadounidense, una radio ITS-G5 no entiende a ningún vehículo. C-V2X es la dirección de Estados Unidos y de Brasil. Cambiar de variante cambia el equipo de radio, no el software | [12.9](#129-variante-de-radio-v2x); revisada el 9/12, falta que el grupo la confirme |
+| 12.9 | Variante de radio V2X | Unidades de vía y flota del SAME y de Bomberos solo en C-V2X (LTE-V2X). El pliego no exige una radio ITS-G5 | Hay más fabricantes de unidades C-V2X que de unidades duales con ITS-G5, que hoy solo lista Kapsch. Con el perfil estadounidense, una radio ITS-G5 no entiende a ningún vehículo. C-V2X es la dirección de Estados Unidos y de Brasil. Cambiar de variante cambia el equipo de radio, no el software | [12.9](#129-variante-de-radio-v2x); revisada el 9/12 y confirmada por el grupo el 9/12 |
 | 12.10 | Metodologías y procesos | Metodología híbrida: plan predictivo para licitaciones, obras y migración por zonas; Scrum para el software; Kanban para la operación. Un pipeline para el centro, con pruebas de integración reales, control de compatibilidad del formato, firma y despliegue de a un sitio, y otro para la esquina, con banco de pruebas, simulación, firma y tandas. El código va en un monorepo, en un servidor Git *open source* autoalojado, con dos aprobaciones obligatorias en todo cambio y un dueño de carpeta en la esquina y en el formato. El informe nombra las herramientas de cada etapa, salvo el servidor Git y Kyverno, que queda como mejora | Cada tipo de trabajo usa el método que le corresponde, según los criterios de la clase. Los procesos críticos van codificados en un pipeline, como pide la clase del jefe de cátedra | [12.10](#1210-metodologías-y-procesos) |
 | 13 | Puntos críticos | Seis, por componente: la esquina autónoma (TOL-1), la prioridad de emergencia (PER-2), la identidad de los equipos de campo (SEG-5), la validación cruzada de las fuentes (SEG-8), la convivencia con los controladores viejos (INT-4) y el centro en dos sitios. Cada uno sigue la misma plantilla: escenarios, decisión, diseño con UML, modos de falla, verificación y riesgos | Cubre los cinco escenarios (A, A) [CL09-P, p. 26] sin repetir componentes. El centro en dos sitios no es (A, A), pero es la parte de mayor riesgo técnico | [Decisión 13](#decisión-13-puntos-críticos) |
 | 14 | Documentación | Enfoque híbrido de la clase: C4 de contexto, contenedores y componentes para la estructura; UML de secuencia y de estados para los procesos, y UML de despliegue para la vista física; escenarios del árbol. Una tabla al principio de la arquitectura dice a qué vista 4+1 corresponde cada diagrama | Es la propuesta de la clase [JC03, p. 19], con los diagramas que listan las dos series para cada vista [CL08-P, p. 14]; [CL08-P, p. 15]; [JC03, p. 9]. La tabla muestra las vistas 4+1, que el final de ejemplo no rotula | [Decisión 14](#decisión-14-documentación) |
@@ -104,7 +104,7 @@ Si el grupo quiere dejarlo escrito, se puede sumar un escenario en mantenibilida
 
 ### Qué queda pendiente
 
-1. **Confirmar que la justificación no usa el supuesto de ciudad chica.** El árbol tiene a CABA como ciudad de referencia, con unos 3.900 cruces semaforizados, y varios escenarios dependen de ella (CON-1, TOL-6, INT-1, MAN-2). Además, la consigna dice «capital metropolitana» y «miles de semáforos interconectados». [FINAL-2026-12-1, p. 3] Los argumentos de este apartado no dependen del tamaño de la ciudad: unos 4.000 cruces no exigen cómputo regional. Así, el árbol mantiene CABA sin cambios. Falta que el grupo lo confirme, porque la postura del 6/12 usaba el supuesto.
+1. ~~**Confirmar que la justificación no usa el supuesto de ciudad chica.**~~ El árbol tiene a CABA como ciudad de referencia, con unos 3.900 cruces semaforizados, y varios escenarios dependen de ella (CON-1, TOL-6, INT-1, MAN-2). Además, la consigna dice «capital metropolitana» y «miles de semáforos interconectados». [FINAL-2026-12-1, p. 3] Los argumentos de este apartado no dependen del tamaño de la ciudad: unos 4.000 cruces no exigen cómputo regional. Así, el árbol mantiene CABA sin cambios. La postura del 6/12 usaba el supuesto; el grupo confirmó la nueva el 9/12.
 2. ~~**Red de campo (pregunta 6).**~~ Resuelta en la [decisión 6](#decisión-6-red-de-campo): doble salida por zona y un módem celular en cada gabinete, así que ninguna zona depende de una sola salida hacia el centro.
 3. **Vista física.** Dibujarla con dos niveles, con las zonas como particiones lógicas dentro del centro.
 4. **Escenario de otra ciudad** en mantenibilidad, si el grupo quiere sumarlo.
@@ -166,7 +166,7 @@ La red de campo es el enlace entre el gabinete de cada esquina y el centro. No i
 
 ### Tópicos y mensajes
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 3 de esta decisión y el de la [12.6](#126-lenguajes-y-frameworks-del-centro). Parte de cuatro condiciones ya fijadas: el plugin MQTT de RabbitMQ traduce la barra al punto, así que los tópicos no llevan puntos y conviene que tengan pocos niveles [AX]; el usuario sale del certificado y los permisos por tópico admiten `{username}` [EK]; [EL]; las zonas son lógicas y viven en el centro (decisión 5); y no se usan mensajes retenidos (12.1).
+Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pendiente 3 de esta decisión y el de la [12.6](#126-lenguajes-y-frameworks-del-centro). Parte de cuatro condiciones ya fijadas: el plugin MQTT de RabbitMQ traduce la barra al punto, así que los tópicos no llevan puntos y conviene que tengan pocos niveles [AX]; el usuario sale del certificado y los permisos por tópico admiten `{username}` [EK]; [EL]; las zonas son lógicas y viven en el centro (decisión 5); y no se usan mensajes retenidos (12.1).
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -257,7 +257,7 @@ El grupo la decidió el 7/12, después de verificar las fuentes. Los datos está
 
 ## Decisión 8: prioridad de emergencias
 
-El grupo la decidió el 7/12, después de verificar las fuentes. Franco la revisó el 8/12: la radio pasa de una banda libre a V2X en 5,9 GHz. **El cambio del 8/12 está pendiente de confirmación del grupo.** Los datos están en la sección [Prioridad de emergencia](investigacion-scats-y-scoot.md#prioridad-de-emergencia) de la investigación, y las letras entre corchetes remiten a su lista de fuentes. Define cómo funciona PER-1. PER-2, la onda verde que programa el centro a partir del recorrido que informa el despacho, no cambia.
+El grupo la decidió el 7/12, después de verificar las fuentes. Franco la revisó el 8/12: la radio pasa de una banda libre a V2X en 5,9 GHz. **El grupo confirmó el cambio del 8/12 el 9/12.** Los datos están en la sección [Prioridad de emergencia](investigacion-scats-y-scoot.md#prioridad-de-emergencia) de la investigación, y las letras entre corchetes remiten a su lista de fuentes. Define cómo funciona PER-1. PER-2, la onda verde que programa el centro a partir del recorrido que informa el despacho, no cambia.
 
 V2X (*vehicle-to-everything*) es un conjunto de estándares para que un vehículo intercambie mensajes cortos y firmados con otros vehículos y con la infraestructura. Usa radio directa en 5,9 GHz, sin pasar por una red ni por el centro. **Conocimiento general.**
 
@@ -317,7 +317,7 @@ Los dos primeros motivos son los principales.
 
 ### Unidad de vía y controlador
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 5. Las fuentes [FB] y [FC] se leyeron el 9/12. El perfil de firma y la biblioteca de ECDSA los propuso Andrés el mismo día, con las fuentes [FV] a [GA], y también falta que el grupo los confirme.
+Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pendiente 5. Las fuentes [FB] y [FC] se leyeron el 9/12. El perfil de firma y la biblioteca de ECDSA los propuso Andrés el mismo día, con las fuentes [FV] a [GA], y el grupo también los confirmó el 9/12.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -351,7 +351,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 ### Perfil de mensajes
 
-Francisco lo decidió el 9/12. **Falta que el grupo lo confirme.** Resuelve el pendiente 4.
+Francisco lo decidió el 9/12. **El grupo lo confirmó el 9/12.** Resuelve el pendiente 4.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -364,7 +364,7 @@ Francisco lo decidió el 9/12. **Falta que el grupo lo confirme.** Resuelve el p
 
 ### Qué queda pendiente
 
-1. **Confirmación del grupo.** El cambio del 8/12 lo decidió Franco; falta que el grupo lo apruebe.
+1. ~~**Confirmación del grupo.**~~ El cambio del 8/12 lo decidió Franco, y el grupo lo aprobó el 9/12.
 2. ~~**Variante de radio.** ITS-G5 o C-V2X, en la pregunta 12. La nota de Kapsch no dice cuál usa la prueba [AV].~~ Resuelto en la [12.9](#129-variante-de-radio-v2x): unidades de vía y flota en C-V2X (revisada el 9/12; antes, unidades de vía duales).
 3. **Autorización de la banda.** Con qué permiso opera la prueba y qué haría falta para un despliegue permanente.
 4. ~~**Perfil de mensajes.**~~ Resuelto el 9/12 en [Perfil de mensajes](#perfil-de-mensajes): el perfil estadounidense.
@@ -440,7 +440,7 @@ La estructura de dos niveles ya venía de la decisión 5. La esquina hace el con
 
 ### Qué queda pendiente
 
-1. ~~**Interfaz del algoritmo.**~~ Resuelto el 9/12 por Francisco, falta que el grupo lo confirme. Sale de los [*streams* del centro](#streams-del-centro):
+1. ~~**Interfaz del algoritmo.**~~ Resuelto el 9/12 por Francisco y confirmado por el grupo. Sale de los [*streams* del centro](#streams-del-centro):
 
    | | Contenido | De dónde |
    |---|---|---|
@@ -529,7 +529,7 @@ La pregunta 12 se partió en subpreguntas, que se cierran de a una. Los datos es
 
 ### 12.1 Broker MQTT
 
-Franco la decidió el 8/12, después de verificar las fuentes. **Falta que el grupo la confirme.** Resuelve el pendiente 2 de la [decisión 6](#decisión-6-red-de-campo).
+Franco la decidió el 8/12, después de verificar las fuentes. **El grupo la confirmó el 9/12.** Resuelve el pendiente 2 de la [decisión 6](#decisión-6-red-de-campo).
 
 El broker es la única puerta entre las esquinas y el centro. Tiene que hablar MQTT 5 sobre TLS con un certificado por equipo (decisión 6), correr replicado en los dos sitios con un tercer voto (decisión 11), ser *open source* con el clustering incluido y no perder lo que la esquina ya dio por entregado (CON-4).
 
@@ -562,14 +562,14 @@ El broker es la única puerta entre las esquinas y el centro. Tiene que hablar M
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.**
+1. ~~**Confirmación del grupo.**~~ El grupo la confirmó el 9/12.
 2. ~~**Confirmación del QoS 1.**~~ Resuelto el 9/12: el PUBACK sale recién cuando confirma la última cola destino, y en una cola de quórum eso es una mayoría de réplicas [EI]; [EJ], y en un *stream*, también [FP]. Condición: los *streams* tienen que existir antes de que publiquen las esquinas.
 3. **Reconexión masiva.** Si cae un sitio, unas 3.900 esquinas se reconectan a la vez. Hay que acotar ese tiempo frente a los 5 min de DIS-2, por ejemplo con una espera aleatoria en cada esquina.
 4. ~~**Tipo de cola de la ingesta,** en la 12.2.~~ Resuelto en la [12.2](#122-bus-interno-del-centro), revisada el 9/12: *streams*, sin cola intermedia.
 
 ### 12.2 Bus interno del centro
 
-Franco la decidió el 8/12 con Kafka. Andrés la revisó el 9/12, después de verificar las fuentes, y la pasó a RabbitMQ solo. **Falta que el grupo la confirme.**
+Franco la decidió el 8/12 con Kafka. Andrés la revisó el 9/12, después de verificar las fuentes, y la pasó a RabbitMQ solo. **El grupo la confirmó el 9/12.**
 
 Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno lee a su ritmo: el algoritmo estratégico, el algoritmo nuevo en modo sombra (decisión 10), la validación cruzada de fuentes (SEG-8), la base de telemetría y la consola de los operadores. Además, la saturación de una fuente no puede frenar la optimización (TOL-5), y la prioridad de emergencia no puede depender de nada de lo anterior (PER-2, DIS-3).
 
@@ -587,7 +587,7 @@ Lo que publican las esquinas tiene varios lectores dentro del centro, y cada uno
 
 #### Streams del centro
 
-Francisco derivó los tópicos el 9/12 de los [tópicos y mensajes](#tópicos-y-mensajes) de la decisión 6, para Kafka. Con la revisión del 9/12 pasaron a *streams* de RabbitMQ. **Falta que el grupo los confirme.**
+Francisco derivó los tópicos el 9/12 de los [tópicos y mensajes](#tópicos-y-mensajes) de la decisión 6, para Kafka. Con la revisión del 9/12 pasaron a *streams* de RabbitMQ. **El grupo los confirmó el 9/12.**
 
 | *Stream* | Quién escribe | Quién lee | Retención |
 |---|---|---|---|
@@ -629,14 +629,14 @@ El cluster de RabbitMQ, del que dependen las 3.900 esquinas, atiende también a 
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.**
+1. ~~**Confirmación del grupo.**~~ El grupo la confirmó el 9/12.
 2. **Retención y tamaño de los *streams*.** Fijar la antigüedad máxima y el tamaño de los segmentos con el volumen medido en el piloto.
 3. **Carga de los lectores.** Medir en el piloto si las relecturas afectan a las sesiones de las esquinas, que es la condición para separar los *streams* en otro cluster.
 4. **Fuentes por resumen.** La creación de *super streams* y el filtrado del cliente Java se vieron solo por resumen [FQ].
 
 ### 12.3a Base de datos transaccional
 
-Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **Falta que el grupo la confirme.**
+Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **El grupo la confirmó el 9/12.**
 
 La pregunta 12.3 se partió en tres, porque son tres clases de datos: los transaccionales (12.3a), el historial de telemetría (12.3b) y los clips de video (12.3c).
 
@@ -687,7 +687,7 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.**
+1. ~~**Confirmación del grupo.**~~ El grupo la confirmó el 9/12.
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: se leyeron las de Patroni, CockroachDB, YugabyteDB y Galera, y las licencias de PostGIS, Patroni y etcd. Falta la de PostgreSQL.
 3. **Nodos por sitio.** Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro): dos por sitio. Queda verificar cómo se asegura que la réplica sincrónica esté en el otro sitio.
 4. ~~**Punto de entrada al primario.**~~ Resuelto en la [12.4](#124-plataforma-de-despliegue-del-centro).
@@ -696,7 +696,7 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 
 ### 12.3b Base de telemetría
 
-Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **Falta que el grupo la confirme.**
+Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **El grupo la confirmó el 9/12.**
 
 Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la calibración del algoritmo, la comparación del modo sombra y el simulador (decisión 10), y la investigación de incidentes. Se distingue de la base transaccional por dos rasgos:
 
@@ -744,7 +744,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.**
+1. ~~**Confirmación del grupo.**~~ El grupo la confirmó el 9/12.
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: se leyeron todas.
 3. **Retención del crudo.** Cuánto tiempo se conserva, y si lo más viejo pasa al almacenamiento de objetos de la [12.3c](#123c-almacenamiento-de-clips). Depende del volumen medido.
 4. **Esquema.** Columnas, partición y orden de la tabla, junto con el formato de mensajes de la decisión 6.
@@ -753,7 +753,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 
 ### 12.3c Almacenamiento de clips
 
-Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **Falta que el grupo la confirme.** Resuelve el almacenamiento de clips que dejó pendiente la [decisión 7](#decisión-7-cámaras).
+Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». **El grupo la confirmó el 9/12.** Resuelve el almacenamiento de clips que dejó pendiente la [decisión 7](#decisión-7-cámaras).
 
 Son los clips que la esquina preserva cuando detecta un incidente o cuando un operador lo pide (decisión 7). El volumen es chico, pero la Ley 2602 de la Ciudad impone tres exigencias:
 
@@ -807,7 +807,7 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 
 #### Copia fuera de los dos sitios
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 6 de esta sección y el 5 de la [12.3a](#123a-base-de-datos-transaccional). Una réplica no es un respaldo: el modo extendido copia a los dos sitios también un borrado, un error de administración o un *ransomware*, y quien tome el centro con permisos de administrador alcanza las dos copias. **Conocimiento general.**
+Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pendiente 6 de esta sección y el 5 de la [12.3a](#123a-base-de-datos-transaccional). Una réplica no es un respaldo: el modo extendido copia a los dos sitios también un borrado, un error de administración o un *ransomware*, y quien tome el centro con permisos de administrador alcanza las dos copias. **Conocimiento general.**
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -822,7 +822,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.**
+1. ~~**Confirmación del grupo.**~~ El grupo la confirmó el 9/12.
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12: el repositorio de MinIO confirma las fechas, y Ceph va bajo LGPL 2.1 o 3 [EC].
 3. ~~**Vencimiento y bloqueo juntos.**~~ Resuelto el 9/12: el bloqueo exige versionado, y un clip bloqueado no se borra por vencimiento [BW]; [EE]. La regla necesita `Expiration` y `NoncurrentVersionExpiration`. La referencia de Ceph y su blog no coinciden en si el bloqueo se puede habilitar después de crear el *bucket* [EF]; [BW]: crear el *bucket* de clips con el bloqueo habilitado evita la duda.
 4. **Quién levanta un bloqueo.** El bloqueo tiene un modo que pueden levantar los usuarios con un permiso especial y otro que nadie puede, ni el administrador [BW]. Hay que elegir cuál, y quién tiene el permiso.
@@ -1004,7 +1004,7 @@ Son los servicios propios del centro: el cargador de ClickHouse (12.3b), el opti
 
 ### 12.7 Clip a pedido
 
-Andrés la decidió el 9/12, con video en vivo por MediaMTX, SRT y WebRTC, y Francisco confirmó esa versión ese mismo día. Andrés la revisó el 9/12: el video en vivo se reemplaza por un clip corto a pedido. **El cambio está pendiente de confirmación del grupo.** Resuelve cómo ve el operador una cámara, que dejó pendiente la [decisión 7](#decisión-7-cámaras).
+Andrés la decidió el 9/12, con video en vivo por MediaMTX, SRT y WebRTC, y Francisco confirmó esa versión ese mismo día. Andrés la revisó el 9/12: el video en vivo se reemplaza por un clip corto a pedido. **El grupo confirmó el cambio el 9/12.** Resuelve cómo ve el operador una cámara, que dejó pendiente la [decisión 7](#decisión-7-cámaras).
 
 - **Revisión.** El video en vivo sumaba cuatro piezas nuevas (MediaMTX en los dos sitios, SRT desde la esquina, WebRTC hacia la consola y una clave por sesión), además de una regla UDP en el firewall y tráfico WebRTC desde la sala de operadores, para una función que no está en ningún camino crítico ni en ningún escenario del árbol de utilidad. El caso que la justificaba, confirmar una falla cuando el centro pierde la comunicación con la esquina [P, p. 17], es justo el caso en que el video tampoco llega, porque usa el mismo enlace. Ese caso ya lo cubren el respaldo celular de la decisión 6 y el registro local de CON-4. La Ciudad, además, ya recibe imágenes de más de 2.400 puntos [AC] por otro sistema. **Inferencia.** La investigación de MediaMTX y SRT queda en la sección [Video a pedido](investigacion-scats-y-scoot.md#video-a-pedido) como alternativa analizada.
 
@@ -1043,7 +1043,7 @@ Andrés la decidió el 9/12, con video en vivo por MediaMTX, SRT y WebRTC, y Fra
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo** del cambio.
+1. ~~**Confirmación del grupo** del cambio.~~ El grupo lo confirmó el 9/12.
 2. **Bitrate y duración reales.** Medir cuánto tarda la subida por el enlace celular sin afectar los mensajes de control.
 3. **Límite de pedidos** por esquina y por operador.
 4. **Vencimiento exacto.** Una regla de ciclo de vida vence por días enteros: hay que verificar en Ceph si el clip se borra a las 24 h o al cumplirse el día siguiente. **Conocimiento general, sin verificar.**
@@ -1097,14 +1097,14 @@ Andrés la decidió el 9/12. Las fuentes se abrieron el 9/12, salvo las marcadas
 
 1. ~~**Confirmación del grupo.**~~ Francisco la confirmó el 9/12.
 2. **Emisor de cert-manager con OpenBao.** Las fuentes se abrieron el 9/12: Prometheus y cert-manager van bajo Apache 2.0 [DB]; [CZ]. Ninguna fuente primaria dice que el emisor Vault de cert-manager funcione con OpenBao; es plausible por la compatibilidad de la API, pero hay que probarlo.
-3. ~~**Apertura de OpenBao.**~~ Resuelto el 9/12 por Francisco, falta que el grupo lo confirme: claves Shamir, con 3 de 5 custodios de la Ciudad. El HSM de la ASI está fuera de línea, y para abrir OpenBao tendría que estar en línea, lo que rompería esa custodia; además, desde la 2.7 el soporte de HSM es un *plugin* externo [ET]. Transit depende de otro OpenBao en línea [ET]. Como OpenBao tiene un nodo en cada sitio y otro en el testigo, el reinicio de uno no corta el servicio: los custodios solo hacen falta si caen los tres (**inferencia**). Los certificados de los servicios que emite cert-manager duran 24 h y se renuevan a los dos tercios, para dar tiempo a reunir a los custodios, y una alerta avisa cuando un nodo queda sellado.
+3. ~~**Apertura de OpenBao.**~~ Resuelto el 9/12 por Francisco y confirmado por el grupo: claves Shamir, con 3 de 5 custodios de la Ciudad. El HSM de la ASI está fuera de línea, y para abrir OpenBao tendría que estar en línea, lo que rompería esa custodia; además, desde la 2.7 el soporte de HSM es un *plugin* externo [ET]. Transit depende de otro OpenBao en línea [ET]. Como OpenBao tiene un nodo en cada sitio y otro en el testigo, el reinicio de uno no corta el servicio: los custodios solo hacen falta si caen los tres (**inferencia**). Los certificados de los servicios que emite cert-manager duran 24 h y se renuevan a los dos tercios, para dar tiempo a reunir a los custodios, y una alerta avisa cuando un nodo queda sellado.
 4. ~~**Protocolo de enrolamiento.**~~ Resuelto el 9/12 en [Enrolamiento de las esquinas](#enrolamiento-de-las-esquinas): la API de OpenBao y certificados de 30 días.
 5. **Federación con la Ciudad.** Un informe de la Auditoría General de la Ciudad de 2024 menciona el «Active Directory del GCBA» y el correo oficial @buenosaires.gob.ar [FO]. Keycloak se federa con Active Directory [CY]. No se encontró qué otros proveedores de identidad usa la Ciudad: queda como supuesto que la federación es con ese directorio.
 6. **Retención** de registros y trazas.
 
 #### Enrolamiento de las esquinas
 
-Francisco lo decidió el 9/12. **Falta que el grupo lo confirme.** Resuelve el pendiente 4. La fuente [FD] se leyó el 9/12.
+Francisco lo decidió el 9/12. **El grupo lo confirmó el 9/12.** Resuelve el pendiente 4. La fuente [FD] se leyó el 9/12.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -1120,7 +1120,7 @@ Francisco lo decidió el 9/12. **Falta que el grupo lo confirme.** Resuelve el p
 
 ### 12.9 Variante de radio V2X
 
-Andrés la decidió el 9/12, con unidades de vía duales, y Francisco confirmó esa versión ese mismo día. Andrés la revisó el 9/12: las unidades de vía pasan a ser solo C-V2X. **El cambio está pendiente de confirmación del grupo.** Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Resuelve el pendiente 2 de la [decisión 8](#decisión-8-prioridad-de-emergencias).
+Andrés la decidió el 9/12, con unidades de vía duales, y Francisco confirmó esa versión ese mismo día. Andrés la revisó el 9/12: las unidades de vía pasan a ser solo C-V2X. **El grupo confirmó el cambio el 9/12.** Las fuentes se abrieron el 9/12, salvo las marcadas «(resumen)». Resuelve el pendiente 2 de la [decisión 8](#decisión-8-prioridad-de-emergencias).
 
 La decisión 8 dejó la radio detrás de un adaptador, porque V2X tiene dos variantes en 5,9 GHz que no se entienden entre sí [DG]: ITS-G5, basada en 802.11p como el DSRC estadounidense, y C-V2X, de origen celular, que sigue con LTE-V2X y 5G NR-V2X. Las dos comparten los mensajes y la seguridad (**conocimiento general**). Las letras entre corchetes remiten a la sección [Variante de radio V2X](investigacion-scats-y-scoot.md#variante-de-radio-v2x) de la investigación.
 
@@ -1163,7 +1163,7 @@ La decisión 8 dejó la radio detrás de un adaptador, porque V2X tiene dos vari
 
 #### Qué queda pendiente
 
-1. **Confirmación del grupo.** Francisco confirmó la primera versión, con unidades duales; falta que el grupo confirme el cambio a C-V2X solo.
+1. ~~**Confirmación del grupo.**~~ Francisco confirmó la primera versión, con unidades duales, y el grupo confirmó el cambio a C-V2X solo el 9/12.
 2. ~~**Abrir las fuentes.**~~ Resuelto el 9/12. La decisión europea más reciente es la 2026/1800, que sigue neutral [EX]. Sigue abierta la diferencia de Brasil, 60 MHz según la prensa [DE] y 70 MHz según la UIT [DF]: falta el acto de Anatel.
 3. **Mercado de unidades C-V2X con la pila estadounidense.** Confirmar que varios fabricantes ofrecen unidades de vía C-V2X con SAE J2735 y las funciones que pide el pliego: el reenvío por PSID, el *Immediate Forward* y la gestión por SNMPv3 [FB]. Solo la hoja de Kapsch nombra J2735 [DC]. Reemplaza al pendiente de los fabricantes de unidades duales con ITS-G5, que ya no hace falta.
 4. **Qué variante usa la prueba de Kapsch** en Buenos Aires: la nota no lo dice [AV], ni la página de Kapsch [EZ]. Pesa más que antes: si la prueba usa ITS-G5, la Ciudad ya tendría en la calle equipos de la otra variante.
@@ -1189,7 +1189,7 @@ El proyecto mezcla tres tipos de trabajo: licitaciones y obras en la calle, que 
 
 #### Repositorio y plataforma
 
-Francisco la decidió el 9/12 con GitLab Premium. Andrés la revisó el 9/12, después de verificar las fuentes: el servidor Git pasa a ser uno *open source*, y el informe no nombra el producto. **El cambio está pendiente de confirmación del grupo.** Resuelve el pendiente 4 de la [decisión 14](#decisión-14-documentación). La versión anterior era la única excepción a la regla de *open source*: GitLab Premium tiene licencia Enterprise [DH], y la consigna reprueba lo privativo [FINAL-2026-12-1, p. 1].
+Francisco la decidió el 9/12 con GitLab Premium. Andrés la revisó el 9/12, después de verificar las fuentes: el servidor Git pasa a ser uno *open source*, y el informe no nombra el producto. **El grupo confirmó el cambio el 9/12.** Resuelve el pendiente 4 de la [decisión 14](#decisión-14-documentación). La versión anterior era la única excepción a la regla de *open source*: GitLab Premium tiene licencia Enterprise [DH], y la consigna reprueba lo privativo [FINAL-2026-12-1, p. 1].
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -1212,7 +1212,7 @@ Francisco la decidió el 9/12 con GitLab Premium. Andrés la revisó el 9/12, de
 
 #### Herramientas
 
-Francisco decidió el 9/12 que el informe las nombre, salvo Kyverno (pendiente 2). Andrés sumó el 9/12 una segunda excepción, el servidor Git: ver [Repositorio y plataforma](#repositorio-y-plataforma). **Falta que el grupo lo confirme.** La consigna pide entrar en «lenguaje, frameworks, librerías, metodologías, procesos» [FINAL-2026-12-1, p. 1], y cada una cumple una etapa distinta del pipeline. Kyverno no se nombra en la arquitectura, porque Harbor ya bloquea las imágenes sin firmar; aparece como mejora en los riesgos y trade-offs del informe. Se verificaron el 9/12 leyendo el archivo de licencia y la documentación de cada una; las letras remiten a la sección [Metodologías y procesos](investigacion-scats-y-scoot.md#metodologías-y-procesos) de la investigación. Harbor y Argo CD no son sugerencias: ya los eligió la 12.4.
+Francisco decidió el 9/12 que el informe las nombre, salvo Kyverno (pendiente 2). Andrés sumó el 9/12 una segunda excepción, el servidor Git: ver [Repositorio y plataforma](#repositorio-y-plataforma). **El grupo lo confirmó el 9/12.** La consigna pide entrar en «lenguaje, frameworks, librerías, metodologías, procesos» [FINAL-2026-12-1, p. 1], y cada una cumple una etapa distinta del pipeline. Kyverno no se nombra en la arquitectura, porque Harbor ya bloquea las imágenes sin firmar; aparece como mejora en los riesgos y trade-offs del informe. Se verificaron el 9/12 leyendo el archivo de licencia y la documentación de cada una; las letras remiten a la sección [Metodologías y procesos](investigacion-scats-y-scoot.md#metodologías-y-procesos) de la investigación. Harbor y Argo CD no son sugerencias: ya los eligió la 12.4.
 
 | Etapa | Herramienta | Licencia verificada | Qué confirma la fuente | Cuidado |
 |---|---|---|---|---|
@@ -1334,7 +1334,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 ### Hora de los controladores viejos
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 2. Una onda verde que cruza de una zona vieja a una nueva necesita que los dos lados tengan la misma hora, y los controladores viejos no tienen receptor satelital.
+Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pendiente 2. Una onda verde que cruza de una zona vieja a una nueva necesita que los dos lados tengan la misma hora, y los controladores viejos no tienen receptor satelital.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -1347,7 +1347,7 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 
 ### Detección del compromiso
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 5. El reloj de los 15 min de SEG-5 corre desde que el centro detecta el compromiso. La clase no trae tácticas de detección, así que todo este apartado es **conocimiento general** e **inferencia**.
+Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pendiente 5. El reloj de los 15 min de SEG-5 corre desde que el centro detecta el compromiso. La clase no trae tácticas de detección, así que todo este apartado es **conocimiento general** e **inferencia**.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -1470,7 +1470,7 @@ La redacción completó detalles que este registro no fija. Todo lo de la tabla 
 
 ## Preguntas que faltan
 
-Ninguna. Con la decisión 14 quedaron cerradas todas las preguntas; lo que falta son los pendientes de cada decisión y la confirmación del grupo.
+Ninguna. Con la decisión 14 quedaron cerradas todas las preguntas; lo que falta son los pendientes de cada decisión. El 9/12 el grupo confirmó todas las decisiones que esperaban su confirmación.
 
 ## Pendientes de verificación
 
