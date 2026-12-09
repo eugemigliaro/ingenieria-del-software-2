@@ -32,6 +32,7 @@ La defensa sería el 10/12/2026 a las 19 y el informe vence la noche del 9/12; e
 | 12.9 | Variante de radio V2X | El pliego exige unidades de vía de modo dual, con radios ITS-G5 y C-V2X activas a la vez. La flota del SAME y de Bomberos usa C-V2X | Las unidades de vía son caras de cambiar, y la flota no. C-V2X es la dirección de Estados Unidos y de Brasil, y Europa sigue neutral. Cualquier vehículo con un equipo estándar obtiene paso | [12.9](#129-variante-de-radio-v2x); falta que el grupo la confirme |
 | 12.10 | Metodologías y procesos | Metodología híbrida: plan predictivo para licitaciones, obras y migración por zonas; Scrum para el software; Kanban para la operación. Un pipeline para el centro, con pruebas de integración reales, control de compatibilidad del formato, firma y despliegue de a un sitio, y otro para la esquina, con banco de pruebas, simulación, firma y tandas. Las herramientas quedan como sugerencia verificada; falta decidir si el informe las nombra | Cada tipo de trabajo usa el método que le corresponde, según los criterios de la clase. Los procesos críticos van codificados en un pipeline, como pide la clase del jefe de cátedra | [12.10](#1210-metodologías-y-procesos); falta que el grupo la confirme |
 | 13 | Puntos críticos | Seis, por componente: la esquina autónoma (TOL-1), la prioridad de emergencia (PER-2), la identidad de los equipos de campo (SEG-5), la validación cruzada de las fuentes (SEG-8), la convivencia con los controladores viejos (INT-4) y el centro en dos sitios. Cada uno sigue la misma plantilla: escenarios, decisión, diseño con UML, modos de falla, verificación y riesgos | Cubre los cinco escenarios (A, A) [CL09-P, p. 26] sin repetir componentes. El centro en dos sitios no es (A, A), pero es la parte de mayor riesgo técnico | [Decisión 13](#decisión-13-puntos-críticos); falta que el grupo la confirme |
+| 14 | Documentación | Enfoque híbrido de la clase: C4 de contexto, contenedores y componentes para la estructura; UML de secuencia y de estados para los procesos, y UML de despliegue para la vista física; escenarios del árbol. Una tabla al principio de la arquitectura dice a qué vista 4+1 corresponde cada diagrama | Es la propuesta de la clase [JC03, p. 19], con los diagramas que listan las dos series para cada vista [CL08-P, p. 14]; [CL08-P, p. 15]; [JC03, p. 9]. La tabla muestra las vistas 4+1, que el final de ejemplo no rotula | [Decisión 14](#decisión-14-documentación); falta que el grupo la confirme |
 
 La decisión 1 no se votó de forma explícita: surge del escenario INT-4, que el grupo escribió. Conviene confirmarla.
 
@@ -1149,7 +1150,61 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 4. **Permisos por tópico en RabbitMQ.** Verificar que el broker puede atar los tópicos en los que publica cada esquina a la identidad de su certificado (punto 3).
 5. **Detección del compromiso.** Cómo se entera el centro de que un gabinete fue abierto o comprometido, para que corran los 15 min de SEG-5 (punto 3).
 6. **TOL-2 en el árbol.** Esta decisión resuelve el pendiente del árbol que preguntaba si TOL-2 va como punto crítico propio: va dentro del punto 1. No está aplicado al árbol; el grupo tiene que aprobarlo.
-7. **Los diagramas.** Son nueve: uno de estados, cinco de secuencia, uno de topología, uno de componentes y la secuencia del relevo, que se apoya en la vista física.
+7. **Los diagramas.** Son nueve: uno de estados, cinco de secuencia, uno de topología, uno de componentes y la secuencia del relevo, que se apoya en la vista física. La [decisión 14](#decisión-14-documentación) los ubica en las vistas 4+1.
+
+## Decisión 14: documentación
+
+Andrés la decidió el 9/12, después de que otra sesión revisara la primera versión contra el material de clase. **Falta que el grupo la confirme.** La consigna pide tener en cuenta lo visto en clase sobre cómo documentar arquitecturas con 4+1 y C4 [FINAL-2026-12-1, p. 1]. La clase propone un enfoque híbrido: C4 para la vista estática, vistas de procesos para lo que pasa en tiempo de ejecución y escenarios para validar los atributos [JC03, p. 19]. El detalle de lo leído está en la [investigación](investigacion-scats-y-scoot.md#documentación).
+
+### Qué se decidió
+
+El enfoque híbrido de la clase, con UML para la vista física y la de procesos, y una tabla al principio de la sección de arquitectura que diga a qué vista 4+1 corresponde cada diagrama.
+
+| Vista 4+1 | Diagramas | Sección del informe | Respaldo |
+|---|---|---|---|
+| Escenarios (+1) | Árbol de utilidad. Cada punto crítico remite a sus escenarios | Atributos de calidad; puntos críticos | [JC03, p. 11]; [CL09-P, p. 26] |
+| Lógica | C4 de contexto, y C4 de contenedores del centro y de la esquina. Diagrama de entidades y relaciones de la base transaccional (12.3a), y modelo de mensajes en Protobuf (12.6) | Arquitectura candidata | Modelo de dominio y de persistencia, con clases o DER [JC03, p. 8]; [JC03, p. 9]. La clase admite componentes en esta vista [CL08-P, p. 14]. Ubicar ahí los niveles 1 y 2 de C4 es **Inferencia** |
+| Desarrollo | C4 de componentes de los cuatro contenedores críticos: aplicación de control, servicio de prioridad, validación cruzada y adaptador de controladores viejos. Organización en repositorios, con los dos pipelines de la 12.10 | Puntos críticos; metodologías y procesos | Componentes o paquetes, repositorios y dependencias entre módulos [CL08-P, p. 15] |
+| Procesos | En UML: las cinco secuencias, la topología de Kafka Streams y la secuencia del relevo de la decisión 13, y el diagrama de estados de la esquina | Puntos críticos | Secuencia, actividades o comunicación [CL08-P, p. 14]; [JC03, p. 9]; ejemplo de Netflix [CL08-P, p. 20] |
+| Física | En UML de despliegue: el centro en dos sitios con el testigo; el gabinete con la red de campo; el entorno de pruebas del pipeline | Vista física | Despliegue de UML [CL08-P, p. 15]; [JC03, p. 9]. Varias configuraciones, de pruebas y de despliegue [B01, p. 9]; [B02, p. 8] |
+
+Son unos 21 diagramas: 3 de C4 de contexto y contenedores, 2 más de la vista lógica, 4 de componentes, 1 de repositorios, 8 de procesos y 3 de despliegue. El de componentes del adaptador es el mismo que pide el punto crítico 5.
+
+| Alternativa descartada | Por qué |
+|---|---|
+| Solo C4, como el final de ejemplo [RES-FINAL-2026-07-2E] | No muestra las vistas 4+1, que la consigna también pide. Sin vista de procesos, los puntos críticos, casi todos dinámicos, quedan sin su diagrama principal |
+| 4+1 completo en UML, con C4 solo para el contexto | Desaprovecha el zoom de C4 donde más ayuda: unos 20 contenedores entre el centro y la esquina |
+| La primera versión de la C, con los diagramas de despliegue y dinámicos de C4 | Están en el sitio de C4 [DR], pero la clase solo vio los cuatro niveles [JC03, p. 14], y las dos series piden UML para la física y los procesos [CL08-P, p. 14]; [CL08-P, p. 15]; [JC03, p. 9] |
+
+### Por qué
+
+- **Sigue la propuesta de la clase.** El enfoque híbrido es el de [JC03, p. 19], y cada vista usa los diagramas que listan las dos series.
+- **Cada notación va donde sirve más.** C4 para la estructura, por su zoom; UML para el comportamiento y el despliegue.
+- **La tabla corrige la debilidad del ejemplo.** El jurado ve que se aplicó 4+1 sin buscarlo diagrama por diagrama. Kruchten tiene una sección sobre la correspondencia entre vistas [B01, p. 11], y la actividad de la clase 8 es justamente asignar figuras a vistas [CL08-P, p. 22].
+- **Es *tailoring*, no una vista inventada.** La clase permite combinar vistas y usar distintos diagramas, mientras no se contradigan [JC03, p. 13]; [B01, p. 14].
+- **El nivel de código va solo donde aporta.** El diagrama de entidades y relaciones y los mensajes son los contratos entre equipos. El sitio de C4 recomienda ese nivel solo para lo más importante o complejo [DR].
+
+### Riesgos que asume
+
+| Riesgo | Mitigación |
+|---|---|
+| Las vistas se contradicen: un contenedor con un nombre en C4 y otro en el despliegue | Usar los mismos nombres de contenedores en todos los diagramas, y revisar la tabla de correspondencia antes de entregar. Hacer los diagramas como código, desde un solo modelo, lo resolvería de raíz (pendiente 3) |
+| El jurado discute la ubicación del diagrama de estados | Justificarla en el informe con las dos fuentes: la clase 8 lo pone en procesos [CL08-P, p. 22] y Kruchten en la lógica [B01, p. 4] |
+| Ubicar los niveles 1 y 2 de C4 en la vista lógica | Es **Inferencia**. Se apoya en que la clase admite componentes en la vista lógica [CL08-P, p. 14]; hay que decirlo en el informe |
+| Son muchos diagramas | Cada uno responde a un punto crítico o a una sección que pide la consigna. Si hay que recortar, el primero en salir es el del entorno de pruebas |
+
+### Consecuencias
+
+- **Resuelve el pendiente 7 de la decisión 13:** sus nueve diagramas van a la vista de procesos, menos el de componentes del adaptador, que va a la de desarrollo.
+- **La vista física se dibuja en UML,** con los servidores de cada sitio (12.4), el testigo (decisión 11) y el gabinete (decisiones 6, 7, 9 y 12.5).
+- **La sección de arquitectura empieza con la tabla de correspondencia.**
+
+### Qué queda pendiente
+
+1. **Confirmación del grupo.**
+2. **Diagrama de estados.** Decidir si va en procesos, como la actividad de la clase 8, o en la lógica, como Kruchten. Esta decisión lo pone en procesos, porque los modos son el comportamiento de la esquina en tiempo de ejecución. **Inferencia.**
+3. **Herramienta de diagramas.** Decidir si se hacen como código desde un solo modelo, por ejemplo con Structurizr DSL o C4-PlantUML, o a mano. **Conocimiento general, sin verificar.** Verificarlo antes de elegir, como se hizo con las herramientas de la 12.10.
+4. **Repositorios.** Falta decidir si el software va en un repositorio o en varios: el diagrama de la vista de desarrollo lo necesita.
 
 ## Datos sobre el tamaño de la ciudad
 
@@ -1163,11 +1218,7 @@ Es la base para escribir cada sección. Todo sale de decisiones ya tomadas.
 
 ## Preguntas que faltan
 
-Orden sugerido. Cada una se discute por separado, con sus opciones y una recomendada.
-
-| # | Tema | Qué hay que decidir | Escenarios que toca |
-|---|---|---|---|
-| 14 | Documentación | Cómo se combinan las vistas 4+1 con los niveles de C4 [FINAL-2026-12-1, p. 1] | — |
+Ninguna. Con la decisión 14 quedaron cerradas todas las preguntas; lo que falta son los pendientes de cada decisión y la confirmación del grupo.
 
 ## Pendientes de verificación
 

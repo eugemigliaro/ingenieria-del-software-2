@@ -477,6 +477,20 @@ Las herramientas del paquete sugerido se verificaron el 9/12 leyendo su archivo 
 - **SUMO.** Licencia Eclipse Public License 2.0. TraCI es su interfaz de control por TCP; tiene cliente de Python, incluido en SUMO y en PyPI, y libtraci con enlaces para C++ y Java. libsumo integra SUMO en el mismo proceso y es mucho más rápido. [DP]
 - **Alertmanager.** Licencia Apache 2.0. [DQ]
 
+### Documentación
+
+Verificación del 9/12. Las clases se leyeron en el texto extraído, y las páginas 17 a 20 de CL08-P, que son imágenes, en el PDF.
+
+- **Enfoque híbrido.** La clase del jefe de cátedra propone C4 para la vista estática, vistas de procesos para las complejidades en tiempo de ejecución y escenarios para validar los atributos. [JC03, p. 19]
+- **Tailoring.** El modelo se adecua a cada caso: se pueden suprimir o combinar vistas y usar distintos diagramas, pero hay que evitar contradicciones entre ellas. [JC03, p. 13]; [CL08-P, p. 17] Kruchten dice lo mismo: no toda arquitectura necesita las cinco vistas, y se pueden usar otras notaciones. [B01, p. 3]; [B01, p. 14]
+- **Diagramas por vista.** Lógica: clases o DER, y también componentes. Procesos: secuencia, actividades o comunicación. Desarrollo: componentes o paquetes, con la organización en repositorios. Física: despliegue de UML. [JC03, p. 9]; [CL08-P, p. 14]; [CL08-P, p. 15] El ejemplo de Netflix dibuja la vista de procesos de un escenario en UML, con componentes y flechas sincrónicas y asincrónicas. [CL08-P, p. 20]
+- **Diagramas de estados.** La actividad de la clase 8 ubica un diagrama de estados del control de un vehículo en la vista de procesos. [CL08-P, p. 22] Kruchten los pone en la vista lógica, para el comportamiento interno de un objeto [B01, p. 4], y Robal y otros también. [B02, p. 6]
+- **Correspondencia entre vistas.** Kruchten tiene una sección sobre cómo se corresponden los elementos de una vista con los de otra. [B01, p. 11] La actividad de la clase 8 consiste en asignar las figuras de un caso real a las vistas. [CL08-P, p. 22]
+- **Varias vistas físicas.** Se espera usar varias configuraciones físicas: unas para desarrollo y pruebas, otras para el despliegue. [B01, p. 9]; [B02, p. 8]
+- **Índice de Kruchten.** Una sección por vista, más escenarios, tamaño y performance, y calidad. [CL08-P, p. 18]
+- **El final de ejemplo usa solo C4.** Contexto, contenedores, componentes de los dos contenedores críticos y código, más escenarios y la vista física, sin decir a qué vista 4+1 corresponde cada diagrama. [RES-FINAL-2026-07-2E]
+- **C4 fuera de clase.** El sitio de C4 suma tres diagramas de apoyo a los cuatro niveles: panorama de sistemas, dinámico y despliegue. El de despliegue se basa en el de UML, y el dinámico en el de comunicación, aunque admite el formato de secuencia. El nivel de código es opcional y se recomienda solo para los componentes más importantes o complejos. [DR] La clase solo vio los cuatro niveles [JC03, p. 14], así que el informe usa UML para la física y los procesos.
+
 ## Pendiente
 
 - Abrir y verificar cada fuente antes de citarla, sobre todo las marcadas con «(resumen)».
@@ -623,5 +637,6 @@ Consultadas el 9/12/2026:
 - **[DO]** Kyverno, «Verify Images», documentación de la versión 1.18: <https://release-1-18-0.kyverno.io/docs/policy-types/cluster-policy/verify-images/overview/>; archivo `LICENSE` de Kyverno: <https://raw.githubusercontent.com/kyverno/kyverno/main/LICENSE>, y del controlador de políticas de Sigstore: <https://raw.githubusercontent.com/sigstore/policy-controller/main/LICENSE>
 - **[DP]** SUMO, «TraCI»: <https://sumo.dlr.de/docs/TraCI/index.html>, y archivo `LICENSE`: <https://raw.githubusercontent.com/eclipse-sumo/sumo/main/LICENSE>
 - **[DQ]** Prometheus, archivo `LICENSE` de Alertmanager: <https://raw.githubusercontent.com/prometheus/alertmanager/main/LICENSE>
+- **[DR]** C4 model, «Diagrams»: <https://c4model.com/diagrams>, con las páginas de los diagramas de despliegue, dinámico, de componentes y de código: <https://c4model.com/diagrams/deployment>, <https://c4model.com/diagrams/dynamic>, <https://c4model.com/diagrams/component>, <https://c4model.com/diagrams/code>
 
 No se pudieron leer: TRL, informe LR1014 (<https://www.trl.co.uk/uploads/trl/documents/LR1014.pdf>, escaneo sin texto), y NCHRP Synthesis 403, «Adaptive Traffic Control Systems: Domestic and Foreign State of Practice» (National Academies Press, bloquea la lectura automática).
