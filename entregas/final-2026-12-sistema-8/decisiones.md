@@ -736,13 +736,16 @@ Son los clips que la esquina preserva cuando detecta un incidente o cuando un op
 - **Retención de los clips vinculados,** sin que nadie pueda borrarlos ni alterarlos mientras dure el procedimiento. **Inferencia** a partir de [X, art. 9].
 - **Acceso restringido.** Solo los ven los funcionarios designados, y no se ceden ni se copian [X, art. 8].
 
+La ley no exige redundancia, inmutabilidad ni un registro de accesos; son decisiones de diseño para cumplirla y para custodiar la evidencia [X, arts. 8 a 10]. Tampoco dependen de la auditabilidad, que el grupo descartó como atributo (decisión 4): las justifican esta restricción legal, la seguridad y la tolerancia a fallos. **Inferencia.**
+
 El mismo almacenamiento recibe las copias de respaldo de la base transaccional (12.3a) y, si hace falta, la telemetría más vieja (12.3b).
 
 #### Qué se decidió
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
-| Motor | Ceph, con su puerta de objetos, que es compatible con la API de S3 [BX] | MinIO: era la elección habitual, pero en 2025 la edición comunitaria perdió las funciones de administración de la consola [BT], dejó de publicar binarios, y el 25/4/2026 se archivó el repositorio, sin mantenimiento ni parches de seguridad [BU]; [EB]. SeaweedFS: es Apache 2.0 y más liviano, y tiene bloqueo de objetos, pero replica entre sitios en forma asincrónica [BZ]. Garage: está pensado para varios sitios, pero su documentación dice que no tiene versionado ni bloqueo de objetos (página de 2022, puede estar desactualizada) [BY] |
+| Tipo de almacenamiento | Un almacenamiento de objetos replicado en los dos sitios | Un disco o un NAS en un sitio: si se pierde ese sitio, se pierden los 60 días de clips, incluidos los vinculados a un procedimiento, y las copias de respaldo de la 12.3a. El vencimiento y la retención quedan en código propio, y quien accede al disco puede borrar un clip vinculado. **Inferencia** |
+| Motor | Ceph, con su puerta de objetos, que es compatible con la API de S3 [BX] | MinIO: era la elección habitual, pero en 2025 la edición comunitaria perdió las funciones de administración de la consola [BT], dejó de publicar binarios, y el 25/4/2026 se archivó el repositorio, sin mantenimiento ni parches de seguridad [BU]; [EB]. SeaweedFS: es Apache 2.0 y más liviano, tiene versionado, bloqueo de objetos y vencimiento, y su replicación de volúmenes entre centros de datos es sincrónica: la escritura no termina hasta que la confirman todas las copias [FU]. Se descarta porque no se repara solo: si falta una copia, el volumen queda de solo lectura hasta que alguien corre `volume.fix.replication` a mano [FU]. Con un sitio caído dejaría de aceptar escrituras (**Inferencia** a partir de esa regla); Ceph sigue en modo degradado y vuelve solo al modo normal [BV]. Garage: está pensado para varios sitios, pero su documentación sigue diciendo que no tiene versionado ni bloqueo de objetos (página de 2022, consultada el 9/12) [BY] |
 | Dos sitios | Modo extendido de Ceph: los discos de datos están en los dos sitios, y un monitor de desempate, sin datos, va en el lugar del testigo [BV] | Dos clusters independientes con copia asincrónica: un clip recién subido puede no estar en el otro sitio cuando cae el primero. **Conocimiento general, sin verificar** |
 | Borrado a los 60 días | Una regla de ciclo de vida del *bucket* de clips vence cada objeto a los 60 días (`Expiration`) y borra las versiones no vigentes (`NoncurrentVersionExpiration`), porque el *bucket* está versionado. Un clip bloqueado no se borra hasta que se levanta el bloqueo [BX]; [EE] | Un proceso propio que recorra y borre: es código que hay que probar, y si falla, se incumple la ley sin que nadie lo note |
 | Clips vinculados | Cuando un clip se vincula a un procedimiento, se le aplica el bloqueo de objetos: no se puede borrar ni sobrescribir hasta que se levanta. El bloqueo exige versionado [BW] | Una marca en la base de datos: quien tiene acceso al almacenamiento podría borrar el clip igual |
@@ -753,11 +756,11 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 
 - **Es la decisión 11 tal cual.** En el modo extendido, los discos de datos están en exactamente dos sitios, y el monitor del tercero no guarda datos ni recibe conexiones de los discos [BV]. Es el testigo «que solo vota».
 - **La ley se cumple con funciones del almacenamiento.** El vencimiento a los 60 días y el bloqueo de los clips vinculados son reglas declaradas, no procesos propios que puedan fallar en silencio. **Inferencia.**
-- **Un clip confirmado está en los dos sitios.** Ceph confirma la escritura cuando la tienen todas las copias (**conocimiento general, sin verificar**). Un clip es evidencia y no se puede volver a pedir: la esquina ya lo pisó.
+- **Un clip confirmado está en los dos sitios.** Con los dos sitios arriba, cada escritura se guarda en los dos antes de confirmarse, según la documentación en desarrollo; la de Tentacle impide que un grupo de ubicación se active con copias de un solo sitio, para no confirmar escrituras sin redundancia [BV]. Un clip es evidencia y no se puede volver a pedir: la esquina ya lo pisó.
 - **Consistencia antes que disponibilidad.** Si se corta el enlace entre los sitios, el monitor de desempate elige uno y el otro deja de atender [BV]. Es la elección contraria a la de la telemetría (12.3b), y a propósito: acá no hay de dónde releer. Mientras tanto, la esquina retiene el clip.
 - **La interfaz es un estándar de hecho.** PostgreSQL, ClickHouse y los servicios propios hablan S3. Si mañana se cambia Ceph por otro almacenamiento, los clientes no se tocan. Es el mismo argumento contra el *vendor lock-in* de la decisión 8. **Conocimiento general.**
 - **La lección de MinIO.** Una licencia abierta no garantiza que el proyecto se siga manteniendo. Ceph tiene varias empresas detrás y una fundación que lo gobierna (**conocimiento general, sin verificar**), así que no depende de la decisión comercial de una sola.
-- **Licencia.** Ceph es LGPL 2.1 o 3.0. **Conocimiento general, sin verificar** en su repositorio.
+- **Licencia.** Ceph es LGPL 2.1 o 3.0, a elección [EC].
 
 #### Riesgos que asume
 
@@ -772,7 +775,7 @@ El mismo almacenamiento recibe las copias de respaldo de la base transaccional (
 
 - **La esquina retiene el clip hasta la confirmación.** Un clip preservado sale del búfer circular y queda en la esquina hasta que el centro confirma que lo guardó. Si el almacenamiento no responde, reintenta.
 - **Los metadatos van a PostgreSQL.** De cada clip se guarda la esquina, la hora, el motivo, quién lo pidió y si está vinculado a un procedimiento. Ahí queda también el registro de accesos.
-- **Tamaño.** Un incidente con cuatro cámaras, 15 min y 2 Mbps por cámara ocupa unos 900 MB. Con 100 incidentes por día (supuesto), son unos 90 GB por día y unos 5,4 TB en los 60 días. El modo extendido guarda cuatro copias, dos por sitio (**conocimiento general, sin verificar**): unos 22 TB de disco.
+- **Tamaño.** Un incidente con cuatro cámaras, 15 min y 2 Mbps por cámara ocupa unos 900 MB. Con 100 incidentes por día (supuesto), son unos 90 GB por día y unos 5,4 TB en los 60 días. El modo extendido guarda cuatro copias, dos por sitio [BV]: unos 22 TB de disco.
 - **Monitores.** La documentación describe dos monitores en cada sitio y uno de desempate en el tercero [BV].
 - **Tres usos, tres *buckets*.** Clips, copias de respaldo y telemetría vieja van separados, cada uno con sus permisos y su regla de vencimiento.
 - **Red de campo.** El firewall de la decisión 6 suma la subida de clips hacia la puerta de objetos. La decisión 7 ya lo preveía.
