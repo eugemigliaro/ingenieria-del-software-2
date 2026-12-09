@@ -317,7 +317,7 @@ Los dos primeros motivos son los principales.
 
 ### Unidad de vía y controlador
 
-Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 5. Las fuentes [FB] y [FC] se leyeron el 9/12.
+Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el pendiente 5. Las fuentes [FB] y [FC] se leyeron el 9/12. El perfil de firma y la biblioteca de ECDSA los propuso Andrés el mismo día, con las fuentes [FV] a [GA], y también falta que el grupo los confirme.
 
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
@@ -327,20 +327,25 @@ Francisco la decidió el 9/12. **Falta que el grupo la confirme.** Resuelve el p
 | Difusión | La aplicación arma la respuesta (SSM), el estado de las fases (SPaT) y la geometría del cruce (MAP). El adaptador se los entrega a la unidad de vía por *Immediate Forward*, por UDP, con la instrucción de firmarlos; la unidad los firma con su certificado [FB, p. 15]; [FB, p. 40] | Que firme la aplicación: obligaría a darle al controlador el certificado de la unidad de vía |
 | Gestión | El controlador configura la unidad de vía por SNMPv3 [FB, p. 15], como pedía la decisión 8 | — |
 | Controladores viejos | No tienen prioridad por V2X. Las unidades de vía se instalan con la renovación (decisión 8), así que una esquina vieja solo tiene PER-2, a través de su adaptador | Conectar unidades de vía a los controladores viejos: un adaptador más por cada protocolo viejo, para esquinas que se van a reemplazar |
-| Bibliotecas | La aplicación decodifica con rasn: rasn-its trae las estructuras de IEEE 1609.2 [FC]. No hay *crate* de J2735 [FC], así que los módulos ASN.1 de J2735 se compilan con el compilador de rasn (**conocimiento general, sin verificar**). La verificación ECDSA usa una biblioteca criptográfica aparte, porque rasn-its no verifica firmas [FC] | — |
+| Perfil de firma | **Propuesta.** Dentro de IEEE 1609.2, la Ciudad fija un subconjunto: certificados explícitos, ECDSA sobre NIST P-384, una cadena de un solo nivel desde la autoridad de la ASI, con su clave precargada, y un único PSID con sus permisos. La norma admite P-384 [FV] y los dos tipos de certificado [FW]. El código propio queda en decodificar, verificar dos firmas (la de la autoridad sobre el certificado y la del vehículo sobre el pedido) y comprobar la vigencia, la región y los permisos | Todo 1609.2: más código de seguridad propio, para casos que una flota cerrada no usa. Certificados implícitos, como en el SCMS [FW]: la clave del vehículo se reconstruye con aritmética de curvas [FX, p. 10], que el código propio tendría que hacer con una biblioteca sin auditar [FY]. NIST P-256: es la curva más usada en V2X, pero en diciembre de 2026 RustCrypto la desaconsejó para aplicaciones nuevas y Let's Encrypt pasó a recomendar P-384 [FY]; [GA] |
+| Bibliotecas | La aplicación decodifica con rasn, que tiene licencia MIT o Apache 2.0 [FV]: rasn-its trae las estructuras de IEEE 1609.2 [FC]. No hay *crate* de J2735 [FC], así que los módulos ASN.1 de J2735 se compilan con el compilador de rasn (**conocimiento general, sin verificar**). Como rasn-its no verifica firmas [FC], la verificación ECDSA usa aws-lc-rs en su variante FIPS, abierta, con licencia Apache 2.0 o ISC, y con un módulo que completó las pruebas de validación FIPS [FZ] | Las bibliotecas de RustCrypto: abiertas, pero nunca auditadas [FY]. Una pila de seguridad V2X comercial: es software privativo, que la consigna reprueba [FINAL-2026-12-1, p. 1] |
 
 #### Por qué
 
 - **La confianza queda en el software de la Ciudad.** Es el mismo en todas las esquinas, sin importar el fabricante (12.5), y lo prueba el pipeline de la 12.10 con su banco de pruebas. La unidad de vía pasa a ser una radio que reenvía bytes, así que cualquier fabricante que cumpla la especificación sirve. **Inferencia.**
 - **Un compromiso de la unidad de vía no da prioridades.** Una unidad comprometida puede descartar pedidos, pero no inventarlos: no tiene la clave de ningún vehículo. **Inferencia.**
-- **El tiempo alcanza.** Verificar una firma ECDSA lleva del orden de milisegundos, frente a los 2 s del punto crítico 2. **Conocimiento general, sin verificar.**
+- **El tiempo alcanza.** Verificar una firma ECDSA lleva del orden de milisegundos, también sobre P-384, frente a los 2 s del punto crítico 2. **Conocimiento general, sin verificar.**
+- **Una flota cerrada permite un perfil chico.** La Ciudad opera la autoridad y equipa a sus vehículos, así que no necesita aceptar todo lo que admite la norma. El perfil reducido deja como código propio solo lo que no hace la biblioteca. **Inferencia.**
+- **P-384 por precaución.** Ninguna fuente primaria dice que P-256 esté rota [GA], pero el sistema se licita en 2027 y va a durar años. P-384 está dentro de la norma [FV] y es la recomendación por defecto de Let's Encrypt desde diciembre de 2026 [GA]. **Inferencia.**
 - **Se usan las funciones estándar de la unidad.** El reenvío por PSID, el *Immediate Forward* y la gestión por SNMPv3 están en la especificación [FB], así que el pliego las pide sin desarrollos a medida.
 
 #### Riesgos que asume
 
 | Riesgo | Qué pasa | Cómo se acota |
 |---|---|---|
-| Implementar la verificación 1609.2 | Es código de seguridad propio, sin una biblioteca que lo haga entero [FC] | Se prueba contra mensajes firmados por equipos certificados, en el banco de pruebas de la 12.10, y la revisa un tercero en la prueba de penetración anual |
+| Implementar la verificación 1609.2 | Es código de seguridad propio, sin una biblioteca que lo haga entero [FC] | El perfil reducido lo acota a decodificar, verificar dos firmas con aws-lc-rs [FZ] y comprobar campos. Se prueba contra mensajes firmados por equipos certificados, en el banco de pruebas de la 12.10, y la revisa un tercero en la prueba de penetración anual |
+| Equipos sin el perfil reducido | No se pudo leer SAE J2945/B, y no se verificó que los equipos de los vehículos y las unidades de vía firmen con P-384 ni que acepten certificados explícitos | El pliego exige el perfil, y el banco de pruebas lo verifica. Si el mercado no lo ofrece, el grupo tiene que elegir entre P-256 y certificados implícitos con aritmética propia. **Inferencia** |
+| Migración poscuántica | IEEE 1609.2-2022 no tiene algoritmos poscuánticos [FV], y en diciembre de 2026 varias empresas adelantaron su migración a 2027 [GA] | El algoritmo y la clave de la autoridad se cambian con la actualización por tandas del software de los controladores (MAN-3), como la rotación de la clave de la autoridad. **Inferencia** |
 | La especificación es de 2016 y para DSRC | La flota usa C-V2X (12.9) | El pliego pide las mismas funciones, citando el estándar de unidades de vía de la ITE y NTCIP 1218 (resumen) [FB] |
 | Bytes reenviados incompletos | La especificación habla de reenviar el mensaje WSMP [FB, p. 27], y no dice expresamente que incluya la envoltura firmada completa | El pliego exige reenviar el mensaje con su firma, y el banco de pruebas lo verifica. **Inferencia** |
 
@@ -366,6 +371,8 @@ Francisco lo decidió el 9/12. **Falta que el grupo lo confirme.** Resuelve el p
 5. ~~**Interfaz entre la unidad de vía y el controlador.**~~ Resuelto el 9/12 en [Unidad de vía y controlador](#unidad-de-vía-y-controlador): verifica la aplicación de control, y los controladores viejos no tienen prioridad por V2X.
 6. **Despeje peatonal en CABA.** Los 15 s son un supuesto: dependen del ancho de las avenidas y de la velocidad de cruce que use la Ciudad.
 7. **Tiempo máximo de prioridad por vehículo** en una misma esquina.
+8. **Perfil de firma en los equipos.** Leer SAE J2945/B y confirmar con los fabricantes que los equipos de los vehículos y las unidades de vía admiten P-384 y certificados explícitos. Confirmar también que aws-lc-rs compila para el procesador de la placa ATC; la validación FIPS vale para los entornos en que se probó el módulo (**conocimiento general, sin verificar**).
+9. ~~**Aviso de la NSA del 2/12/2026.**~~ Leído el 9/12: el comunicado no nombra ninguna curva. Pide agilidad criptográfica y exigir CNSA 2.0 en las compras, y advierte que las firmas de *firmware* son difíciles de cambiar durante la vida del equipo [GA]. El PDF del aviso no se leyó. Lo de la agilidad coincide con el riesgo «Migración poscuántica».
 
 ## Decisión 9: hora y energía
 
