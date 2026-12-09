@@ -8,8 +8,10 @@ encabezado y el pie; LibreOffice lo convierte a PDF. El documento se arma dos ve
 ya sabe en qué página cayó cada título y completa la tabla de contenidos.
 
 Requiere mmdc, markdown-it-py, PyYAML, Java con plantuml.jar, LibreOffice, pdftotext y Chrome
-o Chromium. Las rutas se pueden forzar con CHROME, SOFFICE y PLANTUML_JAR.
+o Chromium. Las rutas se pueden forzar con CHROME, SOFFICE y PLANTUML_JAR. Con Chrome 152 en Linux,
+mmdc 11.17 se cuelga al dibujar en paralelo: MMDC_JOBS=1 lo hace de a un diagrama.
 """
+import copy
 import json
 import os
 import re
@@ -86,7 +88,8 @@ def dibujar(markdown: str) -> tuple[str, dict[str, str]]:
     (BUILD / "puppeteer.json").write_text(json.dumps({"executablePath": CHROME, "args": ["--no-sandbox"]}))
     subprocess.run(["mmdc", "-i", str(BUILD / "fuente.md"), "-o", str(BUILD / "diagrama.md"), "-e", "png",
                     "-s", str(DIAGRAMAS["mermaid"][0]), "-w", "2400", "-b", "white", "-c", str(AQUI / "mermaid.json"),
-                    "-p", str(BUILD / "puppeteer.json"), "-q"], check=True)
+                    "-p", str(BUILD / "puppeteer.json"), "-q",
+                    *(["-j", os.environ["MMDC_JOBS"]] if os.environ.get("MMDC_JOBS") else [])], check=True)
     markdown = (BUILD / "diagrama.md").read_text(encoding="utf-8")
     for nombre in re.findall(r"\]\(\./(diagrama-\d+\.png)\)", markdown):
         herramienta[nombre] = "mermaid"
@@ -136,9 +139,9 @@ class Documento:
         self.relaciones.append(f'<Relationship Id="{rid}" Type="{REL}/{tipo}" Target="{escape(destino, {chr(34): "&quot;"})}"{modo}/>')
         return rid
 
-    def runs(self, linea, tam: int | None = None) -> str:
+    def runs(self, hijos: list, tam: int | None = None) -> str:
         salida, negrita, cursiva, enlace = [], False, False, None
-        for t in linea.children:
+        for t in hijos:
             if t.type in ("strong_open", "strong_close"):
                 negrita = t.type == "strong_open"
             elif t.type in ("em_open", "em_close"):
@@ -197,7 +200,7 @@ class Documento:
     def item(self, linea, lista: int, ultimo: bool) -> None:
         despues = 200 if ultimo else 0
         alineado = '<w:jc w:val="left"/>' if self.en_bibliografia else ""
-        self.cuerpo.append(parrafo(self.runs(linea),
+        self.cuerpo.append(parrafo(self.runs(linea.children),
                                    f'<w:numPr><w:ilvl w:val="0"/><w:numId w:val="{lista}"/></w:numPr>'
                                    f'<w:spacing w:after="{despues}" w:lineRule="auto"/>'
                                    f'<w:ind w:left="720" w:hanging="360"/>{alineado}'))
@@ -220,14 +223,36 @@ class Documento:
                 xml.append(
                     f'<w:tc><w:tcPr><w:tcW w:w="{ancho}" w:type="dxa"/>{sombra}<w:tcMar>{margenes}</w:tcMar>'
                     f'<w:vAlign w:val="{"center" if encabezado else "top"}"/></w:tcPr>'
-                    + parrafo(self.runs(celda, TAM_TABLA),
-                              '<w:widowControl w:val="0"/><w:spacing w:after="0" w:before="0" w:line="240" '
-                              f'w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="{alineado}"/>')
-                    + "</w:tc>")
+                    + self.celda(celda, alineado) + "</w:tc>")
             xml.append("</w:tr>")
         xml.append("</w:tbl>")
         self.cuerpo.append("".join(xml))
         self.cuerpo.append(parrafo("", '<w:spacing w:after="0" w:line="120" w:lineRule="auto"/>'))
+
+    def celda(self, celda, alineado: str) -> str:
+        """Una celda puede tener varios párrafos, separados con <br>; los que empiezan con «- » llevan viñeta."""
+        trozos: list[list] = [[]]
+        for t in celda.children:
+            if t.type == "html_inline" and t.content.startswith("<br"):
+                trozos.append([])
+            else:
+                trozos[-1].append(t)
+        salida = []
+        for hijos in trozos:
+            vineta = bool(hijos) and hijos[0].type == "text" and hijos[0].content.startswith("- ")
+            if vineta:
+                primero = copy.copy(hijos[0])
+                primero.content = primero.content[2:]
+                hijos = [primero, *hijos[1:]]
+            props = ('<w:widowControl w:val="0"/>'
+                     + ('<w:numPr><w:ilvl w:val="0"/><w:numId w:val="3"/></w:numPr>' if vineta else "")
+                     + f'<w:spacing w:after="{20 if vineta else 0}" w:before="0" w:line="240" w:lineRule="auto"/>'
+                     + ('<w:ind w:left="170" w:right="0" w:hanging="170"/>' if vineta
+                        else '<w:ind w:left="0" w:right="0" w:firstLine="0"/>')
+                     + f'<w:jc w:val="{alineado}"/>'
+                     + (f'<w:rPr><w:sz w:val="{TAM_TABLA}"/><w:szCs w:val="{TAM_TABLA}"/></w:rPr>' if vineta else ""))
+            salida.append(parrafo(self.runs(hijos, TAM_TABLA), props))
+        return "".join(salida)
 
     def convertir(self, tokens: list) -> None:
         i = 0
@@ -244,7 +269,7 @@ class Documento:
                 elif re.match(r"\*(Figura \d+|Tabla)\. .+\*$", linea.content):
                     self.epigrafe(linea.content.strip("*"))
                 else:
-                    self.cuerpo.append(parrafo(self.runs(linea), '<w:ind w:firstLine="720"/>'))
+                    self.cuerpo.append(parrafo(self.runs(linea.children), '<w:ind w:firstLine="720"/>'))
                 i += 3
             elif t.type in ("bullet_list_open", "ordered_list_open"):
                 cierre = t.type.replace("open", "close")

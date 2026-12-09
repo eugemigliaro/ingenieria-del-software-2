@@ -133,7 +133,7 @@ graph LR
 | Característica | Id | Escenario | (I, D) |
 |---|---|---|---|
 | Controladores de campo | CON-1 | Cada esquina tiene a lo sumo una falla por año que la obligue a pasar a amarillo intermitente. Con unos 4.000 cruces, son unas 11 esquinas por día en toda la ciudad, que el servicio de mantenimiento debe poder atender | (A, M) |
-| Controladores de campo | CON-2 | Se cuelga el software del controlador. Un *watchdog* lo reinicia y la esquina vuelve a su plan local en menos de 30 s | (A, M) |
+| Controladores de campo | CON-2 | Se cuelga el software del controlador. En menos de 2 s, el monitor de conflictos pasa la esquina a amarillo intermitente. Un *watchdog* reinicia la aplicación en menos de 30 s, y esta avisa al centro. La esquina vuelve a operar cuando un técnico restablece el monitor | (A, M) |
 | Controladores de campo | CON-3 | Falla la actualización de firmware de una esquina. Vuelve sola a la versión anterior; ninguna esquina queda fuera de servicio por una actualización | (A, M) |
 | Datos de campo | CON-4 | Se corta el enlace durante horas. La esquina guarda conteos y eventos durante al menos 24 h y los envía sin pérdidas al reconectarse | (M, B) |
 

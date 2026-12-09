@@ -13,20 +13,16 @@ encabezado: Ingeniería de Software II - Final
 
 ## 1. Introducción
 
-El sistema 8 renueva la infraestructura de control vehicular de una capital metropolitana. Recopila en tiempo real datos de cámaras, bucles magnéticos y reportes de navegación para sincronizar miles de semáforos; modifica la duración de los verdes para descongestionar las avenidas principales; cede el paso a ambulancias y bomberos, y debe aislar las fallas: si se pierde la conexión con el centro, cada esquina sigue operando de forma autónoma y segura [1].
+El sistema 8 renueva la infraestructura de control vehicular de una capital metropolitana. Recopila en tiempo real datos de cámaras, bucles magnéticos y reportes de navegación para sincronizar miles de semáforos; modifica la duración de los verdes para descongestionar las avenidas principales; cede el paso a ambulancias y bomberos, y debe aislar las fallas: si se pierde la conexión con el centro, cada esquina sigue operando de forma autónoma y segura.
 
 El enunciado no fija la ciudad, los volúmenes ni el punto de partida. Cuatro definiciones de alcance condicionan todo el diseño:
 
-| Definición | Qué se adoptó | Por qué |
-|---|---|---|
-| Ciudad de referencia | La Ciudad Autónoma de Buenos Aires (CABA): unos 4.000 cruces semaforizados [8], gestionados a nivel ciudad desde un centro de monitoreo [9] | Una ciudad real da números para dimensionar y restricciones concretas: compras por licitación, cortes de luz frecuentes, una ley de videovigilancia |
-| «Renovar» | Renovación gradual: una plataforma central nueva, con controladores viejos y nuevos que conviven mientras se migra por zonas | Una capital no se apaga para migrar, y cada licitación la puede ganar un fabricante distinto |
-| «Segura» | Operar sin accidentes y resistir ataques, como dos características del mismo atributo | La seguridad cubre tanto las acciones maliciosas como las accidentales |
-| Infraestructura | Sin nube: dos centros de datos alquilados (*colocation*). Todo el software es *open source*, y lo instala y lo opera la Ciudad | El enunciado solo admite servicios de infraestructura: nada gestionado ni privativo [1]. Se revisó la licencia vigente de los componentes principales |
+- **Ciudad de referencia:** la Ciudad Autónoma de Buenos Aires (CABA), con unos 4.000 cruces semaforizados [7] gestionados a nivel ciudad desde un centro de monitoreo [8].
+- **«Renovar»:** una renovación gradual. La plataforma central es nueva, y los controladores viejos y nuevos conviven mientras se migra por zonas.
+- **«Segura»:** operar sin accidentes y resistir ataques, como dos características del mismo atributo.
+- **Infraestructura:** dos centros de datos alquilados (*colocation*), sin nube. Todo el software es *open source*, y lo instala y lo opera la Ciudad.
 
-*Tabla. Definiciones de alcance.*
-
-El informe sigue *Attribute Driven Design* [2]: de la funcionalidad y los atributos ordenados se pasa a los estilos, y cada escenario que la arquitectura resuelve queda como no riesgo. Los escenarios se organizan en un árbol de utilidad [6]. Como referencia del dominio se estudiaron SCATS y SCOOT, los dos sistemas adaptativos más difundidos [15], y el manual de operaciones del centro de monitoreo de la Ciudad [9]. De ahí sale una idea que organiza el diseño: perder la conexión con el centro no es una excepción, sino un modo de operación más.
+El informe sigue *Attribute Driven Design* [1]: de la funcionalidad y los atributos ordenados se pasa a los estilos, y cada escenario que la arquitectura resuelve queda como no riesgo. Los escenarios se organizan en un árbol de utilidad [5]. Como referencia del dominio se estudiaron SCATS y SCOOT, los dos sistemas adaptativos de control de tráfico más difundidos [15], y el manual de operaciones del centro de monitoreo de la Ciudad [8]. De ahí sale una idea que organiza el diseño: perder la conexión con el centro no es una excepción, sino un modo de operación más.
 
 Vocabulario: la **esquina** es el cruce semaforizado con su gabinete; el **centro** son los servidores, repartidos en dos **sitios**, y no la sala donde trabajan los operadores. Los escenarios se citan por su identificador (SEG-1 a MAN-3), definido en la sección 3.2.
 
@@ -54,30 +50,30 @@ El orden indica qué atributo prevalece cuando dos entran en conflicto. El crite
 | # | Atributo | Por qué ocupa ese lugar | Cómo se mide |
 |---|---|---|---|
 | 1 | **Seguridad** | Un verde en conflicto mata gente, y un sistema que maneja la vía pública es un blanco. Ninguna otra cualidad compensa un accidente. Incluye operar sin accidentes y resistir ataques | Cero verdes en conflicto; tiempos de detección y de revocación |
-| 2 | **Tolerancia a fallos** | Es la única cualidad que el enunciado pide en forma explícita: sin el centro, la esquina sigue autónoma y segura [1]. En CABA los cortes de luz son frecuentes [12], y el centro ya pierde hoy la conexión con esquinas [9] | Comportamiento degradado definido para cada falla |
+| 2 | **Tolerancia a fallos** | Es la única cualidad que el enunciado pide en forma explícita: sin el centro, la esquina sigue autónoma y segura. En CABA los cortes de luz son frecuentes [11], y el centro ya pierde hoy la conexión con esquinas [8] | Comportamiento degradado definido para cada falla |
 | 3 | **Performance** | La prioridad sirve si el verde llega antes que la ambulancia, y el control adaptativo, si corrige en el ciclo siguiente | Tiempos de respuesta: 2 s, 5 s y 30 s |
-| 4 | **Disponibilidad** | Sin el centro no hay descongestión, que es el objetivo del sistema. Va cuarta porque la esquina autónoma cubre lo vital mientras el centro no está | SLO mensual: 99,9 % y 99,95 % |
+| 4 | **Disponibilidad** | Sin el centro no hay descongestión, que es el objetivo del sistema. Va cuarta porque la esquina autónoma cubre lo vital mientras el centro no está | SLO (*Service Level Objective*) mensual: 99,9 % y 99,95 % |
 | 5 | **Interoperabilidad** | El Estado compra por licitación: sensores, controladores y vehículos van a ser de fabricantes distintos, y hay que convivir con lo instalado | Esfuerzo para integrar un equipo o un proveedor nuevo |
-| 6 | **Confiabilidad** | Con 4.000 esquinas, una falla por esquina por año son 11 esquinas por día para el mantenimiento | Fallas por año, MTTR |
+| 6 | **Confiabilidad** | Con 4.000 esquinas, una falla por esquina por año son 11 esquinas por día para el mantenimiento | Fallas por año, MTTR (*Mean Time to Repair*) |
 | 7 | **Mantenibilidad** | El algoritmo va a cambiar con lo que se mida en la calle, y una corrección tiene que llegar a 4.000 gabinetes sin visitarlos | *Lead time* de un cambio |
 
 *Tabla. Atributos de calidad, en orden de importancia.*
 
-Dos aclaraciones. La tolerancia a fallos y la disponibilidad van separadas porque el enunciado pide un comportamiento degradado ante fallas, no un porcentaje de tiempo en línea. Y el orden no es la importancia de cada escenario: un atributo de la mitad inferior puede tener escenarios de importancia alta. El orden resuelve conflictos. Por ejemplo, la transición de una prioridad nunca acorta el despeje peatonal, aunque demore a la ambulancia: la seguridad está antes que la performance.
+Dos aclaraciones. La tolerancia a fallos y la disponibilidad van separadas porque el enunciado pide un comportamiento degradado ante fallas, no un porcentaje de tiempo en línea. Y el orden no es la importancia de cada escenario: un atributo de la mitad inferior puede tener escenarios de importancia alta. El orden resuelve conflictos. Por ejemplo, la transición de una prioridad nunca acorta el despeje peatonal (el tiempo para que los peatones terminen de cruzar), aunque demore a la ambulancia: la seguridad está antes que la performance.
 
 ### 3.2 Árbol de utilidad
 
-Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, media y baja [6]. El enunciado no da números: los umbrales son supuestos del grupo (sección 7.1). Hay una tabla por atributo, y cada escenario dice a qué característica del atributo responde. Los cinco escenarios (A, A) son la base de los puntos críticos de la sección 5.
+Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, media y baja [5]. El enunciado no da números: los umbrales son supuestos del grupo (sección 7.1). Hay una tabla por atributo, y cada escenario dice a qué característica del atributo responde. Los cinco escenarios (A, A) son la base de los puntos críticos de la sección 5.
 
 | Id | Característica | Escenario y respuesta esperada | (I, D) |
 |---|---|---|---|
 | SEG-1 | Operación sin accidentes | El centro envía, por error o por un ataque, un plan con dos verdes que se cruzan. La esquina lo rechaza antes de aplicarlo, sigue con el vigente y avisa | (A, M) |
 | SEG-2 | Operación sin accidentes | Falla el software del controlador y quedan dos verdes en conflicto. Un monitor independiente pasa la esquina a amarillo intermitente en menos de 0,5 s | (A, B) |
-| SEG-3 | Operación sin accidentes | Toda transición, incluida la de una prioridad, puede cortar el «camine», pero nunca acorta el despeje peatonal, el amarillo ni el todo rojo | (A, B) |
+| SEG-3 | Operación sin accidentes | Toda transición, incluida la de una prioridad, puede cortar el «camine» (el tiempo en que el peatón puede empezar a cruzar), pero nunca acorta el despeje peatonal, el amarillo ni el todo rojo | (A, B) |
 | SEG-7 | Operación sin accidentes | Dos vehículos de emergencia piden paso por accesos que se cruzan. Gana el primer pedido válido, nunca hay dos verdes, y el segundo pasa al terminar el despeje del primero | (A, M) |
 | SEG-4 | Protección ante ataques | Alguien transmite un pedido de prioridad desde un equipo no autorizado, o graba uno válido y lo repite. La esquina lo rechaza, y el centro recibe la alerta en menos de 1 min | (A, M) |
 | SEG-5 | Protección ante ataques | Se compromete un gabinete. El atacante no alcanza otras esquinas ni el centro, obtiene a lo sumo unos minutos de video, y la credencial se revoca en menos de 15 min | (A, A) |
-| SEG-6 | Protección ante ataques | Una persona sin permiso intenta cambiar tiempos, forzar un corredor o ver video. Se le niega y queda registrado; todo acceso permitido al video también | (A, B) |
+| SEG-6 | Protección ante ataques | Una persona sin permiso intenta cambiar tiempos, forzar un corredor («onda verde») o ver video. Se le niega y queda registrado; todo acceso permitido al video también | (A, B) |
 | SEG-8 | Protección ante ataques | Un tercero inyecta reportes de navegación falsos que simulan una congestión. Se contrastan con bucles y cámaras, se descartan y no cambian los tiempos | (A, A) |
 | SEG-9 | Protección ante ataques | Un vehículo, por ejemplo con un equipo robado, sigue pidiendo paso en la misma esquina. Nadie sostiene la prioridad más de un tiempo máximo | (M, B) |
 | SEG-10 | Protección ante ataques | Alguien falsifica la señal satelital. La esquina detecta el salto o la diferencia con el centro, pasa a su reloj local y avisa | (M, M) |
@@ -88,8 +84,8 @@ Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, me
 |---|---|---|---|
 | TOL-1 | Pérdida de conexión con el centro | Se corta el enlace de una esquina. Dentro del ciclo en curso pasa a ajustarse sola con sus bucles, sin amarillo intermitente ni cortar una fase | (A, A) |
 | TOL-2 | Pérdida de conexión con el centro | Se cae el centro entero. Las ondas verdes se mantienen sin límite de tiempo, con la hora satelital. Sin señal satelital, el desfasaje entre vecinas es menor que 1 s durante 24 h | (A, M) |
-| TOL-3 | Pérdida de conexión con el centro | Vuelve el enlace. La esquina retoma el plan central con una transición gradual de no más de 3 ciclos | (M, M) |
-| TOL-7 | Pérdida de conexión con el centro | Con el centro caído, un vehículo de emergencia obtiene paso en cada esquina de su camino, con la cola despejada al llegar | (A, M) |
+| TOL-3 | Pérdida de conexión con el centro | Vuelve el enlace. La esquina retoma el plan central con una transición gradual de no más de 3 ciclos (vueltas completas de todas las luces del semáforo) | (M, M) |
+| TOL-7 | Pérdida de conexión con el centro | Con el centro caído, un vehículo de emergencia obtiene paso en cada esquina de su camino, con la cola de autos despejada al llegar | (A, M) |
 | TOL-8 | Pérdida de conexión con el centro | Se corta la fibra de un tramo. Sus esquinas pasan al enlace celular, y el centro no deja de verlas por más de 1 min | (M, M) |
 | TOL-4 | Fallas de sensores | Falla un bucle o una cámara. Se detecta en menos de 5 min, y el acceso sigue con la otra fuente; el horario fijo queda para cuando no hay ninguna | (M, M) |
 | TOL-5 | Aislamiento entre componentes centrales | El proveedor de navegación no responde, o su ingesta se satura. La optimización sigue con cámaras y bucles, y la prioridad no se afecta | (A, M) |
@@ -128,7 +124,7 @@ Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, me
 | Id | Característica | Escenario y respuesta esperada | (I, D) |
 |---|---|---|---|
 | CON-1 | Controladores de campo | Cada esquina tiene a lo sumo una falla por año que la lleve a amarillo intermitente: unas 11 esquinas por día en la ciudad | (A, M) |
-| CON-2 | Controladores de campo | Se cuelga el software del controlador. Un *watchdog* lo reinicia, y la esquina vuelve a su plan local en menos de 30 s | (A, M) |
+| CON-2 | Controladores de campo | Se cuelga el software del controlador. En menos de 2 s, el monitor de conflictos pasa la esquina a amarillo intermitente. Un temporizador de vigilancia (*watchdog*) reinicia la aplicación en menos de 30 s, y esta avisa al centro. La esquina vuelve a operar cuando un técnico restablece el monitor | (A, M) |
 | CON-3 | Controladores de campo | Falla una actualización. La esquina vuelve sola a la versión anterior | (A, M) |
 | CON-4 | Datos de campo | Se corta el enlace durante horas. La esquina guarda al menos 24 h de conteos y eventos y los envía sin pérdidas al reconectarse | (M, B) |
 
@@ -148,14 +144,14 @@ Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, me
 |---|---|
 | Escalabilidad | Como no riesgo (sección 7.3): el volumen de unas 4.000 esquinas es chico, siempre que el video se analice en la esquina |
 | Testeabilidad | Como táctica de MAN-1: simulador, modo sombra y banco de pruebas |
-| Auditabilidad | Como decisión de diseño: registro de fases, planes y pedidos de prioridad con hora satelital, y auditoría de los accesos al video |
+| Auditabilidad | Como decisión de diseño: ClickHouse guarda las fases y las prioridades de cada esquina con la hora satelital, y PostgreSQL, los planes y quién vio cada video |
 | Gestionabilidad | En la observabilidad y los procesos de operación (secciones 4.6 y 4.10) |
 
 *Tabla. Atributos que no entraron al orden.*
 
 ## 4. Arquitectura candidata
 
-La figura 1 resume la arquitectura candidata. Arriba y a la izquierda están los actores y los sistemas externos. El recuadro punteado es el centro, que corre replicado en dos sitios, con un testigo que desempata. Abajo está una esquina, que se repite unas 4.000 veces. Las cajas apiladas son componentes con varias instancias; los cilindros, bases de datos con su primario (P) y su réplica (S), y las barras, firewalls. El resto de la sección la detalla por partes.
+La figura 1 resume la arquitectura candidata. Arriba y a la izquierda están los actores y los sistemas externos. El recuadro punteado es el centro, que corre replicado en dos sitios, con un testigo que desempata. Todo lo que está adentro, incluidos el firewall y el balanceador (LB), existe en cada sitio, y los clientes conocen las direcciones de los dos: ninguno es un punto único de falla (sección 6). Abajo está una esquina, que se repite unas 4.000 veces. Las cajas apiladas son componentes con varias instancias: «RabbitMQ ×3», por ejemplo, son los tres nodos de un mismo cluster, que hace a la vez de broker de las esquinas y de bus interno del centro (4.6). Los cilindros son bases de datos con su primario (P) y su réplica (S), y las barras, firewalls. El resto de la sección la detalla por partes.
 
 ![](arquitectura.png)
 
@@ -163,43 +159,33 @@ La figura 1 resume la arquitectura candidata. Arriba y a la izquierda están los
 
 ### 4.1 Vistas y diagramas
 
-La documentación combina dos modelos: C4 para la estructura, por su zoom, y UML para el comportamiento y el despliegue, organizados en las vistas del modelo 4+1 [3]. Esta tabla dice a qué vista del modelo 4+1 corresponde cada diagrama.
+La documentación combina dos modelos: C4 para la estructura, por su zoom, y UML para el comportamiento y el despliegue, organizados en las vistas del modelo 4+1 [2]. Cada diagrama corresponde a una de esas vistas:
 
-| Vista 4+1 | Diagramas | Dónde |
-|---|---|---|
-| Escenarios (+1) | Árbol de utilidad. Cada punto crítico remite a sus escenarios | 3.2 y 5 |
-| Lógica | Arquitectura candidata (fig. 1); C4 de contexto (fig. 2) y de contenedores de la esquina (fig. 3) y del centro (fig. 4); entidades y relaciones (fig. 5); modelo de mensajes | 4 y 4.3 a 4.8 |
-| Desarrollo | C4 de componentes de los cuatro contenedores críticos (figs. 7, 9, 14 y 15); monorepo y *pipelines* (fig. 6) | 4.10 y 5 |
-| Procesos | UML de estados de la esquina (fig. 8); UML de secuencia (figs. 10 a 13, 16 y 17); flujo de la validación cruzada (fig. 14) | 5 |
-| Física | UML de despliegue de los sitios del centro (figs. 18 y 19) y del gabinete con la red de campo (fig. 20) | 6 |
+- **Escenarios (+1)**, en las secciones 3.2 y 5: el árbol de utilidad. Cada punto crítico remite a sus escenarios.
+- **Lógica**, en las secciones 4 y 4.3 a 4.8: la arquitectura candidata (fig. 1); C4 de contexto (fig. 2) y de contenedores de la esquina (fig. 3) y del centro (fig. 4); entidades y relaciones (fig. 5), y el modelo de mensajes.
+- **Desarrollo**, en las secciones 4.10 y 5: C4 de componentes de los cuatro contenedores críticos (figs. 7, 9, 14 y 15), y el monorepo con sus *pipelines* (fig. 6).
+- **Procesos**, en la sección 5: UML de estados de la esquina (fig. 8), UML de secuencia (figs. 10 a 13, 16 y 17) y el flujo de la validación cruzada (fig. 14).
+- **Física**, en la sección 6: UML de despliegue de los sitios del centro (figs. 18 y 19) y del gabinete con la red de campo (fig. 20).
 
-*Tabla. Correspondencia entre las vistas 4+1 y los diagramas.*
-
-Los niveles 1 y 2 de C4 se ubican en la vista lógica, y el diagrama de estados, en la de procesos, porque los modos de la esquina son comportamiento en tiempo de ejecución; Kruchten lo pondría en la lógica [3]. Todos los diagramas usan los mismos nombres.
+Los niveles 1 y 2 de C4 se ubican en la vista lógica, y el diagrama de estados, en la de procesos, porque los modos de la esquina son comportamiento en tiempo de ejecución. Todos los diagramas usan los mismos nombres.
 
 ### 4.2 Decisiones estructurales
 
-**Niveles de control.** Es la primera decisión, porque condiciona todo lo demás.
+**Niveles de control.** Es la primera decisión, porque condiciona todo lo demás. Se analizaron tres opciones:
 
-| Opción | Qué es | Resultado |
-|---|---|---|
-| A | Dos niveles físicos: un centro redundante y esquinas inteligentes. Las zonas son particiones lógicas dentro del centro, con un optimizador aislado por zona | **Elegida** |
-| B | Tres niveles físicos: centro, un nodo regional por zona y esquina, como la jerarquía de SCATS [15] | Descartada |
-| C | Centralizado puro: la esquina solo guarda un plan fijo de respaldo | Descartada: no cumple TOL-1 |
+- **A, elegida.** Dos niveles físicos: un centro redundante y esquinas inteligentes. Las zonas son particiones lógicas dentro del centro, con un optimizador aislado por zona.
+- **B, descartada.** Tres niveles físicos: centro, un nodo regional por zona y esquina, como la jerarquía de SCATS [15].
+- **C, descartada porque no cumple TOL-1.** Centralizado puro: la esquina solo guarda un plan fijo de respaldo.
 
-*Tabla. Opciones para los niveles de control.*
-
-B ofrecía un escalón más de degradación, el adaptativo por zona. Se descartó porque:
+B ofrecía un escalón más de degradación, el adaptativo por zona. Fue la alternativa más considerada, y se descartó porque:
 
 - La falla más frecuente es el corte del enlace de una esquina, y ahí el nodo regional no ayuda. En SCATS, la esquina que pierde la conexión cae a su propio modo de respaldo, no al nivel regional [15].
 - El nodo regional corre el mismo software que el centro: un despliegue defectuoso falla igual.
 - Un nodo en un solo local ronda el 99,9 %, menos que un centro en dos sitios.
 - Las avenidas cruzan zonas: sin el centro, la coordinación se corta en cada frontera.
-- Dos autoridades sobre cada esquina obligan a un protocolo para que no manden las dos a la vez (*split brain*), y son seis transiciones de modo para probar en lugar de dos.
+- Dos autoridades sobre cada esquina, el centro y su nodo regional, obligan a un protocolo para que no manden las dos a la vez (*split brain*), y son seis transiciones de modo para probar en lugar de dos.
 - Cada sitio regional controla cientos de esquinas y está peor custodiado que un centro de datos (SEG-5).
 - No resuelve la prioridad sin el centro: cada nodo necesitaría su propia integración con el despacho.
-
-Extender el sistema a otra ciudad no pide un tercer nivel: es otra instancia del mismo sistema, con sus zonas, matrices de conflicto y adaptadores por configuración.
 
 **Reparto de responsabilidades.**
 
@@ -214,19 +200,19 @@ Extender el sistema a otra ciudad no pide un tercer nivel: es otra instancia del
 
 1. **La seguridad vial no depende del centro ni del software propio.** La garantiza un monitor de conflictos de hardware. Aunque un atacante tome el centro, no hay verdes en conflicto.
 2. **El hardware se compra por una norma abierta, y la lógica es de la Ciudad.** Controladores ATC, radios V2X y un formato de mensajes publicado permiten que cada licitación la gane un fabricante distinto.
-3. **Todo es *open source*, y lo opera la Ciudad.** Se revisó la licencia vigente de los componentes principales, porque varias elecciones habituales dejaron de ser libres o de mantenerse: EMQX, Vault y Nomad pasaron a la licencia BSL [36]; [45], CockroachDB cerró su edición libre [38], MinIO archivó la suya [42], y TimescaleDB e InfluxDB dejan funciones clave fuera de su edición libre [40].
+3. **Todo es *open source*, y lo opera la Ciudad.** Se revisó la licencia vigente de los componentes principales, porque varias elecciones habituales dejaron de ser libres o de mantenerse: EMQX, Vault y Nomad pasaron a la licencia BSL [37]; [46], CockroachDB cerró su edición libre [39], MinIO archivó la suya [43], y TimescaleDB e InfluxDB dejan funciones clave fuera de su edición libre [41].
 4. **Todo sistema con estado sigue el mismo esquema:** réplicas en los dos sitios y un tercer voto en otro lugar.
 
-**Estilos arquitectónicos** [2]:
+**Estilos arquitectónicos** [1]:
 
 | Estilo | Dónde | Debilidad conocida | Cómo se trata |
 |---|---|---|---|
-| *Publish–subscribe* | Esquinas y centro por MQTT; bus del gabinete | Hay que tratar la pérdida de eventos | QoS 1 con confirmación recién cuando una mayoría de réplicas guardó el mensaje; 24 h de registro local; número de secuencia para detectar huecos y repetidos |
+| *Publish–subscribe* | Esquinas y centro por MQTT; bus del gabinete | Hay que tratar la pérdida de eventos | QoS 1 (*Quality of Service*) con confirmación recién cuando una mayoría de réplicas guardó el mensaje; 24 h de registro local; número de secuencia para detectar huecos y repetidos |
 | *Broker* | RabbitMQ entre las esquinas y los servicios | Es un punto único de falla con estado | Cluster repartido en tres lugares; la esquina no lo necesita para operar |
 | Flujos de eventos (*pipes and filters*) | Los *streams* son los *pipes*; la validación cruzada, el optimizador y el cargador, los filtros | Baja tolerancia a errores; garantizar un tiempo exige capacidades dedicadas | *Streams* replicados y con relectura; relevo automático de cada lector; la prioridad de emergencia no pasa por el bus |
 | Servicios | Unos diez servicios propios sin estado, cada uno con una responsabilidad | Complejidad operativa | Un solo lenguaje, un monorepo y un formato de mensajes común |
 | Adaptadores | Controladores viejos, navegación, despacho y radio V2X | — | Lo externo cambia sin tocar el núcleo (INT-1, INT-2, INT-4) |
-| *Batch* | Solo simulación y análisis histórico | No sirve para tiempo real | Fuera del camino de control |
+| *Batch* | Solo fuera de línea: el simulador, que prueba un algoritmo nuevo con días de datos grabados, y los reportes históricos sobre ClickHouse | No sirve para tiempo real | Fuera del camino de control, que va de los sensores al cambio de luces en tiempo real |
 
 *Tabla. Estilos arquitectónicos de la solución.*
 
@@ -312,18 +298,18 @@ flowchart TB
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Controlador | Hardware según la norma ATC 5201: una placa con Linux y un módulo de entradas y salidas, con chip TPM. Se compra por licitación | Lo venden varios fabricantes, y la norma separa el hardware del software de aplicación [23] | Controlador cerrado de fabricante: un software distinto por cada licitación, y MAN-3 y TOL-1 dependerían de terceros. Una sola computadora para todo: una falla del video arrastraría al control | Detalles que varían entre fabricantes: el pliego exige la suite de validación de la ATC 5401 y una prueba en banco |
-| Aplicación de control | Propia, en Rust, sobre la interfaz ATC 5401. Igual en todas las esquinas nuevas (punto crítico 1) | Una corrección se escribe una vez y llega a todas (MAN-3). Rust evita los errores de memoria que cuelgan un controlador, sin pausas de recolector | La aplicación del fabricante: el mismo *lock-in* con hardware abierto. C o C++: errores de memoria. Java o Go: pausas del recolector y poca placa | La Ciudad pasa a desarrollar software de control; hay pocos programadores de Rust y de ATC |
+| Controlador | Hardware según la norma ATC 5201: una placa con Linux y un módulo de entradas y salidas, con chip TPM. Se compra por licitación | Lo venden varios fabricantes, y la norma separa el hardware del software de aplicación [23] | - Controlador cerrado de fabricante: un software distinto por cada licitación, y MAN-3 y TOL-1 dependerían de terceros<br>- Una sola computadora para todo: una falla del video arrastraría al control | Detalles que varían entre fabricantes: el pliego exige la suite de validación de la ATC 5401 y una prueba en banco de cada modelo, con lámparas y detectores simulados |
+| Aplicación de control | Propia, en Rust, sobre la interfaz ATC 5401. Igual en todas las esquinas nuevas (punto crítico 1) | Una corrección se escribe una vez y llega a todas (MAN-3). Rust evita los errores de memoria que cuelgan un controlador, sin pausas de recolector | - La aplicación del fabricante: el mismo *lock-in* con hardware abierto<br>- C o C++: errores de memoria<br>- Java o Go: pausas del recolector y una placa limitada para ellos | La Ciudad pasa a desarrollar software de control; hay pocos programadores de Rust y de ATC |
 | Monitor de conflictos | Hardware certificado e independiente. Pasa la esquina a intermitente si ve dos verdes en conflicto o si la aplicación deja de dar su señal de vida por 1,5 s [23]; [24] | La seguridad no depende del software propio: se especifica y se compra (SEG-2) | Confiar solo en la validación de la aplicación | El intermitente es seguro, pero degrada el cruce (CON-1) |
-| Bus del gabinete | Mosquitto de un solo nodo, entre el control, el video y la radio | Un equipo nuevo no obliga a cambiar los demás | Conexiones directas entre cada par de equipos | Un proceso más; si cae, el control sigue |
-| Agente de enlace | Proceso propio en Rust. Guarda cada conteo y cada evento en SQLite, con número de secuencia, y lo borra cuando el centro lo confirma | Cumple las 24 h de CON-4, y una falla de comunicaciones no tira el control | La cola del puente de Mosquitto: tiene un tope y descarta en silencio; la cola persistente es de la edición paga [50] | Código propio |
-| Detección | Los bucles siguen siendo la detección principal. Las cámaras miden lo que el bucle no ve (cola, giros, peatones, incidentes) y sirven de contraste | Un estudio de Oregón y la FHWA recomienda cautela con el video para el control adaptativo, y encontró fallas en más de la mitad de los bucles: dos fuentes por acceso permiten detectar cuándo una falla [17] | Que las cámaras reemplacen a los bucles. Usar una u otra según el acceso: dos comportamientos para probar | Dos tecnologías para mantener |
-| Computadora de video | PC industrial sin ventilador, separada del controlador. Lee el video estándar de cualquier cámara y publica solo conteos y eventos. Modelos en ONNX Runtime u OpenVINO [51]. Guarda los últimos 15 min | Funciona sin el centro y por celular: la ciudad entera mueve menos de 200 Mbps, contra unos 30 Gbps si el video fuera al centro. Es la intervención mínima que pide la Ley 2602 [11]; [18] | Analizar en la cámara: el algoritmo cambiaría con cada licitación. Analizar en el centro: fibra obligatoria y video de personas concentrado. Modelos de Ultralytics: licencia AGPL o paga [51] | Unas 4.000 computadoras más para mantener, en gabinetes con calor |
-| Video para el operador | No hay video en vivo. La esquina preserva un clip si detecta un incidente o si un operador lo pide. Para confirmar una falla, el operador pide los últimos 2 min de una cámara, que suben por el mismo camino y se borran al día siguiente | Conserva la confirmación visual que usan hoy los operadores [9] sin sumar componentes. Un archivo tolera mejor el celular que un flujo | Video en vivo: cuatro piezas nuevas para algo que no está en ningún camino crítico, y su caso principal, la pérdida de comunicación, es justo cuando el video tampoco llega. Días de video en la esquina: un gabinete comprometido los expondría. Todo el video en el centro por 60 días: unos 20 PB | El operador ve el clip con segundos de demora y no sigue un incidente en vivo |
-| Unidad de vía | Radio C-V2X en 5,9 GHz. Reenvía los pedidos al adaptador sin interpretarlos (punto crítico 2) | Es un estándar con varios fabricantes [31] | Ver punto crítico 2 | Banda sin atribuir en Argentina; costo |
-| Hora | Receptor satelital de varias constelaciones y un oscilador compensado en temperatura (TCXO). Con conexión, se contrasta con la hora del centro | Da la hora sin el centro y sin luz, y es la misma del vehículo. Dos fuentes y un reloj local, como recomienda el DHS [26] | Solo la hora del centro: tras un reinicio sin centro no hay hora. La frecuencia de la red eléctrica: desaparece en los cortes | La señal se puede falsificar (SEG-10) |
-| Energía | Batería en todas las esquinas: de 4 a 6 h en las críticas y 2 h en el resto. Con batería se apaga el video | En CABA los cortes son frecuentes y masivos [12], y hoy solo los cruces críticos tienen UPS [9]. El rango es el habitual con LED [25] | Todas con 2 h. Solo las críticas, como hoy: un corte apaga decenas de esquinas | Costo y recambio de baterías |
-| Actualizaciones | Paquetes firmados, que la esquina descarga del centro. Dos versiones instaladas: si la nueva no arranca bien, vuelve la anterior (RAUC en la computadora de video [50]). Se distribuyen por tandas | Ninguna esquina queda fuera de servicio por una actualización (CON-3), y no hay que visitar 4.000 gabinetes (MAN-3) | Actualizar sin copia anterior. Visitar los gabinetes | Durante una distribución conviven dos versiones del software |
+| Bus del gabinete | Mosquitto de un solo nodo, entre el control, el video y la radio | Un equipo nuevo no obliga a cambiar los demás | Conexiones directas entre cada par de equipos | Un proceso más; si cae, el control de la esquina sigue |
+| Agente de enlace | Proceso propio en Rust. Guarda cada conteo y cada evento en SQLite, con número de secuencia, y lo borra cuando el centro lo confirma | Cumple las 24 h de CON-4, y una falla de comunicaciones no tira el control | La cola del puente de Mosquitto: tiene un tope y descarta en silencio; la cola persistente es de la edición paga [51] | Código propio |
+| Detección | Los bucles siguen siendo la detección principal. Las cámaras miden lo que el bucle no ve (cola, giros, peatones, incidentes) y sirven de contraste | Un estudio de Oregón y la FHWA (*Federal Highway Administration*) recomienda cautela con el video para el control adaptativo, y encontró fallas en más de la mitad de los bucles: dos fuentes por acceso permiten detectar cuándo una falla [17] | - Que las cámaras reemplacen a los bucles<br>- Usar una u otra según el acceso: dos comportamientos para probar | Dos tecnologías para mantener |
+| Computadora de video | PC industrial sin ventilador, separada del controlador. Lee el video estándar de cualquier cámara y publica solo conteos y eventos. Los modelos corren en ONNX Runtime u OpenVINO, motores abiertos que no dependen del fabricante de la cámara [52]. Guarda los últimos 15 min | Funciona sin el centro y por celular: la ciudad entera mueve menos de 200 Mbps, contra unos 30 Gbps si el video fuera al centro. Es la intervención mínima que pide la Ley 2602 [10]; [18] | - Analizar en la cámara: el algoritmo cambiaría con cada licitación<br>- Analizar en el centro: fibra obligatoria y video de personas concentrado<br>- Modelos YOLO de Ultralytics: licencia AGPL o paga [52] | Unas 4.000 computadoras más para mantener, en gabinetes con calor |
+| Video para el operador | No hay video en vivo. La esquina preserva un clip si detecta un incidente o si un operador lo pide. Para confirmar una falla, el operador pide los últimos 2 min de una cámara, que suben por el mismo camino y se borran al día siguiente | Conserva la confirmación visual que usan hoy los operadores [8] sin sumar componentes. Un archivo tolera mejor el celular que un flujo | - Video en vivo: cuatro piezas nuevas para algo que no está en ningún camino crítico, y su caso principal, la pérdida de comunicación, es justo cuando el video tampoco llega<br>- Días de video en la esquina: un gabinete comprometido los expondría<br>- Todo el video en el centro por 60 días: unos 20 PB | El operador ve el clip con segundos de demora y no sigue un incidente en vivo |
+| Unidad de vía | Radio C-V2X en 5,9 GHz. Reenvía los pedidos al adaptador sin interpretarlos (punto crítico 2) | Es un estándar con varios fabricantes [32] | Ver punto crítico 2 | Banda sin atribuir en Argentina; costo |
+| Hora | Receptor satelital de varias constelaciones y un oscilador compensado en temperatura (TCXO). Con conexión, se contrasta con la hora del centro | Da la hora sin el centro y sin luz, y es la misma del vehículo. Dos fuentes y un reloj local, como recomienda el DHS (*Department of Homeland Security*) [26] | - Solo la hora del centro: tras un reinicio sin centro no hay hora<br>- La frecuencia de la red eléctrica: desaparece en los cortes | La señal se puede falsificar (SEG-10) |
+| Energía | Batería en todas las esquinas: de 4 a 6 h en las críticas y 2 h en el resto. Con batería activa, se apaga el video para que dure más | En CABA los cortes son frecuentes y masivos [11], y hoy solo los cruces críticos tienen UPS [8]. El rango es el habitual con LED [25] | - Todas con 2 h<br>- Solo las críticas, como hoy: un corte apaga decenas de esquinas | Costo y recambio de baterías |
+| Actualizaciones | Paquetes firmados, que la esquina descarga del centro. Dos versiones instaladas: si la nueva no arranca bien, vuelve la anterior (RAUC, *Robust Auto-Update Controller*, en la computadora de video [51]). Se distribuyen por tandas | Ninguna esquina queda fuera de servicio por una actualización (CON-3), y no hay que visitar 4.000 gabinetes (MAN-3) | - Actualizar sin copia anterior<br>- Visitar los gabinetes | Durante una distribución conviven dos versiones del software |
 
 *Tabla. Componentes de la esquina.*
 
@@ -331,27 +317,26 @@ flowchart TB
 
 | Parte | Decisión | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Medio | La red de tránsito que ya tiene la Ciudad, con fibra, enlaces inalámbricos y módems, que se renueva con su propio contrato [10]. Se le exige doble salida por zona donde hay fibra. Cada gabinete suma un módem celular con APN privado | La red no se construye: se le exigen condiciones. El celular evita que un corte de fibra deje al centro a ciegas, una falla que hoy existe [9] | Solo celular: una caída del operador corta toda la ciudad. Solo la red existente | La red depende de otro contrato, y la doble salida todavía no existe |
-| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Todas las conexiones las abre la esquina. Un firewall deja pasar únicamente MQTT, la puerta de objetos (subir clips y bajar paquetes), el enrolamiento y la consulta de hora. Sin salida a Internet | Acota lo que alcanza un atacante desde un gabinete (SEG-5) | Tráfico entre esquinas vecinas | Una esquina no puede pasarle a la siguiente un pedido de prioridad |
-| Protocolo | MQTT 5 sobre TLS, con un certificado por equipo y QoS 1 | Es el *publish–subscribe* habitual en IoT [22], y tolera enlaces intermitentes como el celular | NTCIP 1202: estadounidense y basado en consultas SNMP. OCIT-O: de un grupo de fabricantes, no es abierto [22]. El protocolo de cada fabricante: *lock-in* | QoS 1 puede repetir un mensaje: se descarta por su número de secuencia |
-| Formato | Protocol Buffers. Los archivos `.proto` son el formato que la Ciudad publica, versiona y adjunta a cada pliego. Una versión nueva solo agrega campos [48] | Lo que se comparte con la esquina es el formato, no el lenguaje. Binario: ocupa menos en el celular | JSON: más legible, pero más pesado. Avro: atado a Kafka | Un mensaje binario no se lee a simple vista al depurar |
-| Tópicos | Un árbol por esquina: `v1/esquina/{id}/{tipo}`. El identificador coincide con el nombre del certificado, y los permisos del broker limitan a cada esquina a su propio árbol [34] | El broker, y no el código del centro, impide que una esquina publique o lea en nombre de otra | Por zona: mover una esquina de zona obligaría a reconfigurarla. Por tipo, con el identificador dentro del mensaje: el broker no podría controlar quién publica como quién | Una orden para toda la ciudad son 4.000 mensajes |
+| Medio | La red de tránsito que ya tiene la Ciudad, con fibra, enlaces inalámbricos y módems, que se renueva con su propio contrato [9]. Se le exige doble salida por zona donde hay fibra: dos caminos independientes hasta el centro, para que un solo corte no deje aislada la zona. Cada gabinete suma un módem celular con APN privado | La red no se construye: se le exigen condiciones. El celular evita que un corte de fibra deje al centro a ciegas, una falla que hoy existe [8] | - Solo celular: una caída del operador corta toda la ciudad<br>- Solo la red existente: un corte de fibra deja a las esquinas del tramo sin conexión con el centro | La red depende de otro contrato, y la doble salida todavía no existe |
+| Segmentación | Las esquinas solo hablan con el centro, nunca entre sí. Todas las conexiones las abre la esquina. Un firewall deja pasar únicamente MQTT, la puerta de objetos (subir clips y bajar paquetes), el enrolamiento y la consulta de hora. Sin salida a Internet | Acota lo que alcanza un atacante desde un gabinete (SEG-5) | Comunicación entre esquinas vecinas | Una esquina no puede pasarle a la siguiente un pedido de prioridad |
+| Protocolo | MQTT 5 sobre TLS, con un certificado por equipo y QoS 1 | Es el *publish–subscribe* habitual en IoT [22], y tolera enlaces intermitentes como el celular | - NTCIP 1202: estadounidense y basado en consultas SNMP<br>- OCIT-O: de un grupo de fabricantes, no es abierto [22]<br>- El protocolo de cada fabricante: *lock-in* | QoS 1 puede repetir un mensaje: se descarta por su número de secuencia |
+| Formato | Protocol Buffers. Los archivos `.proto` son el formato que la Ciudad publica, versiona y adjunta a cada pliego. Una versión nueva solo agrega campos [49] | Lo que se comparte con la esquina es el formato, no el lenguaje. Binario: ocupa menos en el celular | - JSON: más legible, pero más pesado<br>- Avro: atado al ecosistema de Kafka y a un registro de esquemas | Un mensaje binario no se lee a simple vista al depurar |
+| Tópicos | Un árbol por esquina: `v1/esquina/{id}/{tipo}`. El identificador coincide con el nombre del certificado, y los permisos del broker limitan a cada esquina a su propio árbol [35] | El broker, y no el código del centro, impide que una esquina publique o lea en nombre de otra | - Por zona: mover una esquina de zona obligaría a reconfigurarla<br>- Por tipo, con el identificador dentro del mensaje: el broker no podría controlar quién publica como quién | Una orden para toda la ciudad son 4.000 mensajes |
 
 *Tabla. Decisiones de la red de campo.*
 
-Son siete tipos de mensaje. Todos llevan el identificador de la esquina, un número de secuencia, la hora satelital y la versión del formato.
+Son siete tipos de mensaje. Todos llevan el identificador de la esquina, un número de secuencia, la hora satelital y la versión del formato. La esquina le manda cuatro al centro:
 
-| Sentido | Tipo | Contenido |
-|---|---|---|
-| Esquina → centro | `conteo` | Por acceso: vehículos, ocupación, fuente y estado del detector. Uno por ciclo |
-| | `estado` | Modo, parámetros vigentes, fase, versión, fuente de hora, batería y enlace activo. Cada minuto |
-| | `evento` | Cambio de modo, falla de un detector, actuación del monitor de conflictos, prioridad atendida o pedido rechazado, puerta abierta |
-| | `respuesta` | Si aplicó o rechazó lo que mandó el centro, y por qué |
-| Centro → esquina | `parametros` | Ciclo, reparto y desfase, con la hora desde la que valen y la hora en que vencen |
-| | `prioridad` | Pedido de onda verde: vehículo, acceso y hora estimada de llegada |
-| | `orden` | Subir un clip o instalar una actualización |
+- `conteo`: por acceso, los vehículos, la ocupación, la fuente y el estado del detector. Uno por ciclo.
+- `estado`: el modo, los parámetros vigentes, la fase, la versión, la fuente de hora, la batería y el enlace activo. Uno por minuto.
+- `evento`: un cambio de modo, la falla de un detector, la actuación del monitor de conflictos, una prioridad atendida o un pedido rechazado, o la puerta abierta.
+- `respuesta`: si aplicó o rechazó lo que mandó el centro, y por qué.
 
-*Tabla. Tipos de mensaje entre la esquina y el centro.*
+El centro le manda tres a la esquina:
+
+- `parametros`: el ciclo, el reparto y el desfase, con la hora desde la que valen y la hora en que vencen.
+- `prioridad`: el pedido de onda verde, con el vehículo, el acceso y la hora estimada de llegada.
+- `orden`: subir un clip o instalar una actualización.
 
 Los mensajes del centro llevan su vencimiento adentro. Unos parámetros viejos que llegan tarde, después de un corte, no se aplican. Si vencen sin reemplazo, la esquina pasa a su modo local.
 
@@ -430,21 +415,21 @@ flowchart LR
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Broker MQTT | RabbitMQ con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo [34] | Es el único candidato *open source* con el *clustering* incluido. Su consenso por mayoría es el esquema de dos sitios más un tercer voto. Unas 8.000 conexiones y menos de 10.000 mensajes por segundo son poco para él | EMQX: la licencia BSL permite un solo nodo. Mosquitto: es de un solo nodo; el *clustering* es pago [36]. VerneMQ: binarios con cuota comercial | El tercer nodo guarda datos, a diferencia de los otros testigos. Las sesiones de las esquinas no se replican: al caer un nodo, la esquina se reconecta y el centro le reenvía los parámetros |
-| Bus interno | *Streams* de RabbitMQ en el mismo cluster: un log replicado que cada lector lee a su ritmo y puede releer. Los conteos validados van en un *super stream* con una partición por zona. Cada lector usa el consumidor activo único: lee una instancia, y si cae, otra toma su lugar [34]; [35] | Da varios lectores, relectura para el modo sombra y un optimizador por zona con relevo automático, sin sumar otro sistema | Kafka con un puente: un segundo sistema de mensajería con su propio consenso, y tres piezas en serie en el camino de la optimización. Colas de quórum: no permiten releer. Sin bus: un lector caído pierde mensajes | Los lectores internos comparten el cluster con las esquinas. Las ventanas de la validación y el último valor por esquina son código propio |
+| Broker MQTT | RabbitMQ con su plugin MQTT, en un cluster de tres nodos: uno por sitio y un tercero en el lugar del testigo [35] | Es el único candidato *open source* con el *clustering* incluido. Su consenso por mayoría es el esquema de dos sitios más un tercer voto. Unas 8.000 conexiones y menos de 10.000 mensajes por segundo son poco para él | - EMQX: la licencia BSL permite un solo nodo<br>- Mosquitto: es de un solo nodo; el *clustering* es pago [37]<br>- VerneMQ: binarios con cuota comercial | El tercer nodo guarda datos, a diferencia de los otros testigos. Las sesiones de las esquinas no se replican: al caer un nodo, la esquina se reconecta y el centro le reenvía los parámetros |
+| Bus interno | *Streams* de RabbitMQ en el mismo cluster: un log replicado que cada lector lee a su ritmo y puede releer. Los conteos validados van en un *super stream* con una partición por zona. Cada lector usa el consumidor activo único: lee una instancia, y si cae, otra toma su lugar [35]; [36] | Da varios lectores, relectura para el modo sombra y un optimizador por zona con relevo automático, sin sumar otro sistema | - Kafka con un puente: la más considerada. Suma un segundo sistema y tres piezas en serie, para un volumen que RabbitMQ maneja solo<br>- Colas de quórum: no permiten releer<br>- Sin bus: un lector caído pierde mensajes | Los lectores internos comparten el cluster con las esquinas. Las ventanas de la validación y el último valor por esquina son código propio |
 
 *Tabla. Mensajería del centro.*
 
 Hay ocho *streams*, con 7 días de retención: `conteos`, `navegacion`, `conteos-validados`, `estados`, `eventos`, `parametros`, `parametros-sombra` y `prioridades`. La prioridad de emergencia y las órdenes no dependen del bus: van del servicio que las emite directo al *exchange* de las esquinas, y el bus solo guarda una copia.
 
-**Datos.** Son tres clases de datos, y cada una elige distinto ante el teorema CAP [4].
+**Datos.** Son tres clases de datos, y cada una elige distinto ante el teorema CAP [3].
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Base transaccional | PostgreSQL con PostGIS. Dos nodos por sitio. Patroni promueve una réplica si cae el primario, y un etcd de tres miembros desempata. Replicación sincrónica entre sitios [37] | Primario–secundario es el modelo más soportado, y no hay que escalar escrituras. Un plan confirmado está en los dos sitios (DIS-2). PostGIS resuelve qué esquinas toca un recorrido | CockroachDB: ya no tiene edición libre [38]. YugabyteDB: resuelve un problema de escala que no existe. MariaDB con Galera: primario–primario, para escalar escrituras. Replicación asincrónica: puede perder un plan confirmado | Mientras un sitio está caído, lo confirmado queda en uno solo. Durante el relevo, de decenas de segundos, nadie escribe |
-| Telemetría | ClickHouse, una base columnar, con una réplica por sitio y replicación asincrónica [39]. Guarda el dato crudo, tal como lo publicó la esquina, sin agregados | Una base columnar es la indicada para consultas de pocas columnas sobre mucho volumen. El crudo permite recalibrar, comparar el modo sombra y volver a simular. No está en el camino crítico: si cae, se pone al día desde los *streams*. No precalcula agregados, aunque es lo habitual en una base analítica: la compresión columnar vuelve pagable el crudo | TimescaleDB: sus funciones columnares van bajo una licencia propia. InfluxDB 3 Core: es de un solo nodo [40]. Solo PostgreSQL: los reportes competirían con el guardado de los planes. Guardar solo agregados: lo descartado no se recupera | Unos 340 millones de filas por día (supuesto). Consultas largas sobre el crudo: partición por día y vistas derivadas si hace falta |
-| Clips y copias | Ceph con su puerta S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el testigo [41]. Los clips vencen solos a los 60 días, y los vinculados a un procedimiento quedan bloqueados | La Ley 2602 [11] se cumple con funciones del almacenamiento, no con procesos propios que pueden fallar en silencio. Un clip confirmado está en los dos sitios: es evidencia y no se puede volver a pedir | MinIO: la edición libre quedó sin mantenimiento. SeaweedFS: no se repara solo si falta una copia. Garage: sin versionado ni bloqueo [42]. Un NAS en un sitio | Es la pieza más compleja de operar del centro, para un volumen chico. No está en el camino crítico |
-| Copias de respaldo | pgBackRest hacia un *bucket* con bloqueo que nadie levanta [52]. Un servidor en la ASI *trae* una tercera copia. Una restauración de prueba por mes | Una réplica no es un respaldo: copia también un borrado o un *ransomware*. Traer en vez de enviar hace que una credencial robada del centro no pueda borrar las copias | Cintas llevadas a mano. Un almacenamiento en una nube pública: es un servicio gestionado [1] | Suma un acuerdo con la ASI |
+| Base transaccional | PostgreSQL con PostGIS. Dos nodos por sitio. Patroni promueve una réplica si cae el primario, y un etcd de tres miembros desempata. Replicación sincrónica entre sitios [38] | Primario–secundario es el modelo más soportado, y no hay que escalar escrituras. Un plan confirmado está en los dos sitios (DIS-2). PostGIS resuelve qué esquinas toca un recorrido | - CockroachDB: ya no tiene edición libre [39]<br>- YugabyteDB: resuelve un problema de escala que no existe<br>- MariaDB con Galera: primario–primario, para escalar escrituras<br>- Replicación asincrónica: puede perder un plan confirmado | Mientras un sitio está caído, lo confirmado queda en uno solo. Durante el relevo, de decenas de segundos, nadie escribe |
+| Telemetría | ClickHouse, una base columnar, con una réplica por sitio y replicación asincrónica [40]. Guarda el dato crudo, tal como lo publicó la esquina, sin agregados | Una base columnar es la indicada para consultas de pocas columnas sobre mucho volumen. El crudo permite recalibrar, comparar el modo sombra y volver a simular. No está en el camino crítico: si cae, se pone al día desde los *streams*. No precalcula agregados, a pesar de ser lo habitual en una base analítica, porque la compresión columnar vuelve pagable almacenar el crudo | - TimescaleDB: sus funciones columnares van bajo una licencia propia<br>- InfluxDB 3 Core: es de un solo nodo [41]<br>- Solo PostgreSQL: los reportes competirían con el guardado de los planes<br>- Guardar solo agregados: lo descartado no se recupera | Unos 340 millones de filas por día (supuesto). Consultas largas sobre el crudo: partición por día y vistas derivadas si hace falta |
+| Clips y copias | Ceph con su puerta S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el testigo [42]. Los clips vencen solos a los 60 días, y los vinculados a un procedimiento quedan bloqueados | La Ley 2602 [10] se cumple con funciones del almacenamiento, no con procesos propios que pueden fallar en silencio. Un clip confirmado está en los dos sitios: es evidencia y no se puede volver a pedir | - MinIO: la edición libre quedó sin mantenimiento<br>- SeaweedFS: no se repara solo si falta una copia<br>- Garage: sin versionado ni bloqueo [43]<br>- Un NAS (*Network Attached Storage*) en un sitio: un punto único de falla | Es la pieza más compleja de operar del centro, para un volumen chico. No está en el camino crítico |
+| Copias de respaldo | pgBackRest, la herramienta de respaldo de PostgreSQL, hacia un *bucket* con bloqueo que nadie levanta [53]. Un servidor en la ASI *trae* una tercera copia. Una restauración de prueba por mes | Una réplica no es un respaldo: copia también un borrado o un *ransomware*. Traer en vez de enviar hace que una credencial robada del centro no pueda borrar las copias | - Cintas llevadas a mano<br>- Un almacenamiento en una nube pública: es un servicio gestionado | Suma un acuerdo con la ASI |
 
 *Tabla. Persistencia del centro.*
 
@@ -452,10 +437,10 @@ Hay ocho *streams*, con 7 días de retención: `conteos`, `navegacion`, `conteos
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Alojamiento | Dos centros de datos comerciales de Buenos Aires, Tier III, en *colocation*. Un **testigo** en un tercer lugar, que solo vota (punto crítico 6) | Sin nube, la restricción del enunciado se cumple sin discusión [1] | El centro de datos de la ASI: su auditoría encontró sistemas obsoletos y registros en papel [13]. Nube con IaaS: la zona local de Buenos Aires depende de otra región [55]. Un solo sitio | Costo de dos alquileres |
-| Servicios propios | Contenedores sobre Kubernetes (RKE2), con **un cluster independiente en cada sitio**: tres nodos de control y tres de trabajo [43] | Kubernetes mantiene la cantidad de instancias. Un error de plataforma no alcanza a los dos sitios. RKE2 parte endurecido contra el estándar CIS | Un cluster estirado entre sitios: un solo dominio de falla. Sin orquestador. Nomad: licencia BSL. OpenShift: pago | Dos clusters para operar |
+| Alojamiento | Dos centros de datos comerciales de Buenos Aires, Tier III, en *colocation*. Un **testigo** en un tercer lugar, que solo vota (punto crítico 6) | Sin nube, para cumplir la restricción del enunciado | - El centro de datos de la ASI: su auditoría encontró sistemas obsoletos y registros en papel [12]<br>- Nube con IaaS: la zona local de Buenos Aires depende de otra región [56]<br>- Un solo sitio: ver el punto crítico 6 | Costo de dos alquileres |
+| Servicios propios | Contenedores sobre Kubernetes (RKE2, *Rancher Kubernetes Engine 2*), con **un cluster independiente en cada sitio**: tres nodos de control y tres de trabajo [44] | Kubernetes mantiene la cantidad de instancias. Un error de plataforma no alcanza a los dos sitios. RKE2 parte endurecido contra el estándar CIS (*Center for Internet Security*) | - Un cluster estirado entre sitios: un solo dominio de falla<br>- Sin orquestador<br>- Nomad: licencia BSL<br>- OpenShift: pago | Dos clusters para operar |
 | Sistemas con estado | Fuera de Kubernetes, en servidores dedicados, instalados con Ansible | Cada uno ya trae su replicación; adentro se apilaría un consenso sobre otro | Operadores dentro de Kubernetes | Dos modelos de operación |
-| Despliegue | GitOps: un Argo CD en cada cluster aplica lo que está en Git, primero en un sitio y después en el otro. Un registro Harbor por sitio, que solo entrega imágenes firmadas [43] | Queda registro de qué corre en cada sitio, y solo llega a producción lo que salió del *pipeline* | Un solo Argo CD: cae con su sitio. Desplegar a mano. Registros públicos | Los sitios pueden divergir: una alarma avisa |
+| Despliegue | GitOps: un Argo CD en cada cluster aplica lo que está en Git, primero en un sitio y después en el otro. Un registro de imágenes Harbor por sitio, que solo entrega imágenes firmadas [44] | Queda registro de qué corre en cada sitio, y solo llega a producción lo que salió del *pipeline* | - Un solo Argo CD: cae con su sitio<br>- Desplegar a mano<br>- Registros públicos | Los sitios pueden divergir: una alarma avisa |
 
 *Tabla. Plataforma del centro.*
 
@@ -463,10 +448,10 @@ Hay ocho *streams*, con 7 días de retención: `conteos`, `navegacion`, `conteos
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Secretos y autoridad interna | OpenBao. Aloja una autoridad intermedia, bajo una raíz X.509 propia que está fuera de línea en el HSM de la ASI [45] | Ningún componente del centro puede emitir identidades por su cuenta. Vault, la elección habitual, dejó de ser *open source* en 2023 | Vault. Una raíz en línea en el centro. Secretos cargados a mano | Arranca sellado: lo abren 3 de 5 custodios |
-| Servicios | TLS mutuo entre todos, con certificados de 24 h que emite cert-manager [46] | Quien entra a la red de un sitio no lee ni suplanta | Una malla como Istio: más piezas para unos diez servicios | La integración de cert-manager con OpenBao hay que probarla |
-| Operadores | Keycloak, con OpenID Connect y segundo factor obligatorio. Roles: operador, supervisor, funcionario habilitado para video y administrador [46] | La auditoría guarda a la persona real, no una cuenta compartida | Usuarios propios en la base | Si cae, nadie entra a la consola; los semáforos no dependen de ella |
-| Observabilidad | OpenTelemetry en los servicios; Prometheus y Alertmanager, Loki, Tempo y Grafana en cada sitio, con discos propios. Cada sitio vigila al otro. La guardia recibe SMS por un módem GSM [46] | La observabilidad no puede caer junto con lo que observa. Ahí se miden los SLO de DIS-1 y DIS-3 y los 5 s de PER-2 | Un solo Prometheus central. Registros en ClickHouse o en Ceph | Más componentes para operar |
+| Secretos y autoridad interna | OpenBao, el gestor de secretos derivado de Vault. Aloja una autoridad intermedia, bajo una raíz X.509 propia que está fuera de línea en el HSM (*Hardware Security Module*) de la ASI [46] | Ningún componente del centro puede emitir identidades por su cuenta. Vault, la elección habitual, dejó de ser *open source* en 2023 | - Vault<br>- Una raíz en línea en el centro<br>- Secretos cargados a mano | Arranca sellado: lo abren 3 de 5 custodios |
+| Servicios | TLS mutuo entre todos, con certificados de 24 h que cert-manager pide a OpenBao y renueva solo [47] | Quien entra a la red de un sitio no lee ni suplanta | Una malla como Istio: más piezas para unos diez servicios | cert-manager renueva a las 16 h: si OpenBao no firma por más de 8 h, los servicios se quedan sin certificado |
+| Operadores | Keycloak, un servidor de identidad, con OpenID Connect y segundo factor obligatorio. Roles: operador, supervisor, funcionario habilitado para video y administrador [47] | La auditoría guarda a la persona real, no una cuenta compartida | Usuarios propios en la base | Si cae, nadie entra a la consola; los semáforos no dependen de ella |
+| Observabilidad | OpenTelemetry en los servicios; Prometheus y Alertmanager, Loki, Tempo y Grafana en cada sitio, con discos propios. Cada sitio vigila al otro. La guardia recibe SMS por un módem GSM (*Global System for Mobile Communications*) [47] | La observabilidad no puede caer junto con lo que observa. Ahí se miden los SLO de DIS-1 y DIS-3 y los 5 s de PER-2 | - Un solo Prometheus central<br>- Registros en ClickHouse o en Ceph | Más componentes para operar |
 
 *Tabla. Seguridad y observabilidad del centro.*
 
@@ -474,9 +459,9 @@ Hay ocho *streams*, con 7 días de retención: `conteos`, `navegacion`, `conteos
 
 | Parte | Decisión | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Quién lo pone | Un algoritmo propio con métodos publicados: Webster como punto de partida para el ciclo y el reparto, y ajustes por zona y por corredor. Queda detrás de una interfaz: recibe conteos validados y publica parámetros | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores [15]. La interfaz permite reemplazarlo sin tocar la ingesta ni las esquinas (MAN-1) | Licenciar SCATS o SCOOT. Un algoritmo descentralizado, como *max-pressure* o SURTRAC [19]: necesita datos de las esquinas vecinas, que no se hablan entre sí, y no garantiza las ondas verdes | El algoritmo y su calibración pasan a ser trabajo de la Ciudad |
-| Ritmo | Ajustes chicos y frecuentes, como SCOOT: el reparto cambia de a pocos segundos por ciclo; el desfase, una vez por ciclo; el ciclo, cada pocos minutos [15] | Un salto brusco de plan desordena el tránsito (PER-3, TOL-3) | Reemplazar el plan completo. Elegir entre planes guardados: menos adaptativo | Tarda varios ciclos en absorber un cambio brusco de la demanda |
-| Validación | Tres pasos: el simulador SUMO con datos grabados [20]; el modo sombra, que calcula sin aplicar; y la activación zona por zona con un *feature flag* [7], con vuelta atrás si las métricas empeoran | El modo sombra mide el algoritmo con tránsito real sin que los conductores sufran sus errores | Pasar del simulador a la calle. Probar directo en una zona | Los umbrales de vuelta atrás se fijan con el piloto |
+| Quién lo pone | Un algoritmo propio con métodos publicados: el método de Webster, que calcula el ciclo y el reparto según el flujo de cada acceso, como punto de partida, y ajustes por zona y por corredor. Queda detrás de una interfaz: recibe conteos validados y publica parámetros | SCATS y SCOOT son propietarios y traen sus propios protocolos y controladores [15]. La interfaz permite reemplazarlo sin tocar la ingesta ni las esquinas (MAN-1) | - Licenciar SCATS o SCOOT<br>- Un algoritmo descentralizado, como *max-pressure* o SURTRAC [19]: necesita datos de las esquinas vecinas, que no se hablan entre sí, y no garantiza las ondas verdes | El algoritmo y su calibración pasan a ser trabajo de la Ciudad |
+| Ritmo | Ajustes chicos y frecuentes, como SCOOT: el reparto cambia de a pocos segundos por ciclo; el desfase, una vez por ciclo; el ciclo, cada pocos minutos [15] | Un salto brusco de plan desordena el tránsito (PER-3, TOL-3) | - Reemplazar el plan completo<br>- Elegir entre planes guardados: menos adaptativo | Tarda varios ciclos en absorber un cambio brusco de la demanda |
+| Validación | Tres pasos: el simulador SUMO con datos grabados [20]; el modo sombra, que calcula sin aplicar; y la activación zona por zona con un *feature flag* [6], con vuelta atrás si las métricas empeoran | El modo sombra mide el algoritmo con tránsito real sin que los conductores sufran sus errores | - Pasar del simulador a la calle<br>- Probar directo en una zona | Los umbrales de vuelta atrás se fijan con el piloto |
 
 *Tabla. Decisiones del algoritmo adaptativo.*
 
@@ -530,15 +515,15 @@ erDiagram
 
 *Figura 5. Entidades y relaciones de la base transaccional.*
 
-La zona es un dato del centro: rezonificar es cambiar una fila, sin tocar la esquina. `PLAN` guarda las versiones de los planes de cada esquina: los parámetros que publicó el centro y el plan local de respaldo. `EQUIPO` guarda el tipo, el certificado, el estado y la versión de cada equipo, y sirve también como el registro de cámaras que exige la Ley 2602 [11]. `ACTIVACION` guarda en qué zonas está activo o en sombra cada algoritmo, y `AUDITORIA`, quién hizo qué y cuándo. La lógica vive en los servicios: no hay procedimientos almacenados.
+La zona es un dato del centro: rezonificar es cambiar una fila, sin tocar la esquina. `PLAN` guarda las versiones de los planes de cada esquina: los parámetros que publicó el centro y el plan local de respaldo. `EQUIPO` guarda el tipo, el certificado, el estado y la versión de cada equipo, y sirve también como el registro de cámaras que exige la Ley 2602 [10]. `ACTIVACION` guarda en qué zonas está activo o en sombra cada algoritmo, y `AUDITORIA`, quién hizo qué y cuándo. La lógica vive en los servicios: no hay procedimientos almacenados.
 
 ### 4.9 Lenguajes, *frameworks* y bibliotecas
 
 | Dónde | Elección | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
-| Esquina | Rust. Decodifica los mensajes V2X con `rasn` y verifica las firmas con `aws-lc-rs`, que tiene un módulo con validación FIPS [32]. Protocol Buffers con `prost` [48] | Tiempo real sin pausas y sin errores de memoria, en una placa chica | C o C++; Java o Go. Bibliotecas criptográficas sin auditar. Una pila V2X comercial: es privativa | Pocos programadores de Rust; `prost` está en mantenimiento pasivo |
-| Servicios del centro | Java 25 con Spring Boot 4 sobre Eclipse Temurin, con el soporte de *streams* de Spring AMQP [35]; [47] | El relevo por zona de los *streams* está documentado para Java y Spring: un solo lenguaje en el *backend* ayuda a la mantenibilidad. Las pausas de la JVM, de milisegundos, están lejos de los 2 s y 5 s de los escenarios | Un lenguaje por servicio. TypeScript o Rust: no se verificó su soporte de *super streams*. Kafka Streams o Flink: más sistemas para un volumen chico. El JDK de Oracle: licencia que cambia | Cada servicio usa más memoria y arranca más lento que con otras opciones |
-| Consola | React con TypeScript. Mapa con MapLibre GL JS sobre teselas de OpenStreetMap servidas desde el centro [49]. Estado en vivo por WebSocket | El grupo ya construyó una interfaz así. Sin servicios externos | Mapbox GL JS: dejó de ser libre. Google Maps: servicio privativo [1] | Las teselas del mapa hay que generarlas y servirlas |
+| Esquina | Rust. Decodifica los mensajes V2X con `rasn` y verifica las firmas con `aws-lc-rs`, que tiene un módulo con validación FIPS [33]. Protocol Buffers con `prost` [49] | Tiempo real sin pausas y sin errores de memoria, en una placa chica | - C o C++; Java o Go<br>- Bibliotecas criptográficas sin auditar<br>- Una pila V2X comercial: es privativa | Pocos programadores de Rust; `prost` está en mantenimiento pasivo [49] |
+| Servicios del centro | Java 25 con Spring Boot 4 sobre Eclipse Temurin, con el soporte de *streams* de Spring AMQP (*Advanced Message Queuing Protocol*) [36]; [48] | El relevo por zona de los *streams* está documentado para Java y Spring: un solo lenguaje en el *backend* ayuda a la mantenibilidad. Las pausas de la JVM, de milisegundos, están lejos de los 2 s y 5 s de los escenarios | - Un lenguaje por servicio<br>- TypeScript o Rust: no se verificó su soporte de *super streams*<br>- Kafka Streams o Flink: más sistemas para un volumen chico<br>- El JDK de Oracle: licencia que cambia | Cada servicio usa más memoria y arranca más lento que con otras opciones |
+| Consola | React con TypeScript. Mapa con MapLibre GL JS sobre *tiles* de OpenStreetMap servidas desde el centro [50]. Estado en vivo por WebSocket | El grupo ya construyó una interfaz así. Sin servicios externos | - Mapbox GL JS: dejó de ser libre<br>- Google Maps: servicio privativo | Las *tiles* del mapa hay que generarlas y servirlas |
 | Simulación y análisis | Python con SUMO [20]. No corre en producción | Es el ecosistema de la simulación de tránsito | Reescribirlo en Java | Suma un cuarto lenguaje, aunque no llega a producción |
 
 *Tabla. Lenguajes, frameworks y bibliotecas.*
@@ -555,7 +540,7 @@ El proyecto mezcla tres tipos de trabajo, y cada uno usa el método que le corre
 
 *Tabla. Metodología por tipo de trabajo.*
 
-Los hitos del plan coinciden con el fin de los *sprints*, y operación participa de cada revisión.
+Los hitos del plan coinciden con el fin de los *sprints*, y el equipo de operación participa de cada revisión.
 
 ```mermaid
 flowchart TB
@@ -580,8 +565,8 @@ flowchart TB
 
 *Figura 6. Vista de desarrollo: carpetas del monorepo y los dos pipelines.*
 
-- **Repositorio.** Un monorepo en un servidor Git *open source*, que el equipo opera en los servidores del centro. Todo cambio pide dos aprobaciones, y si toca `esquina/` o `formato/`, una es de un dueño de esa carpeta. La regla obliga también a los administradores. Se descartó un servicio de repositorios en la nube y un producto con licencia privativa [56].
-- ***Pipelines*.** Los procesos críticos van codificados, con porcentajes crecientes y vuelta atrás automática. Hay pruebas unitarias, de integración, de sistema y de humo. El banco con un controlador real es la prueba de sistema de la esquina. La firma del paquete de la esquina es una compuerta manual: usa una clave que está fuera de línea. Las herramientas de cada etapa están verificadas en su licencia [48]; [52]. El registro solo entrega imágenes firmadas; como mejora queda un segundo control dentro de cada cluster.
+- **Repositorio.** Un monorepo en un servidor Git *open source*, que el equipo opera en los servidores del centro. Todo cambio pide dos aprobaciones, y si toca `esquina/` o `formato/`, una es de un dueño de esa carpeta. La regla obliga también a los administradores. Se descartó un servicio de repositorios en la nube y un producto con licencia privativa [57].
+- ***Pipelines*.** Los procesos críticos van codificados, con porcentajes crecientes y vuelta atrás automática. Hay pruebas unitarias, de integración, de sistema y de humo. El banco con un controlador real es la prueba de sistema de la esquina. La firma del paquete de la esquina es una compuerta manual: usa una clave que está fuera de línea. Las herramientas de cada etapa están verificadas en su licencia [49]; [53]. El registro solo entrega imágenes firmadas; como mejora queda un segundo control dentro de cada cluster.
 - **Operación.** SLO con presupuesto de error, guardia con alertas, análisis de incidentes sin buscar culpables, una prueba anual de caída de un sitio y una restauración de prueba por mes.
 - **Seguridad del proceso.** Cada dependencia nueva pasa por una revisión de licencia. Una prueba de penetración por año, del centro y de un gabinete.
 
@@ -694,18 +679,14 @@ Apagado --> Arranque : vuelve la energía
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| Se corta el enlace o cae el centro | Adaptativo local dentro del ciclo en curso. El agente guarda 24 h de conteos y eventos y los reenvía al volver (CON-4) |
-| Se corta la fibra | El agente pasa al celular, y el centro sigue viendo la esquina (TOL-8) |
-| Falla un bucle o una cámara | Las dos fuentes dejan de coincidir. El acceso sigue con la otra; sin ninguna, horario fijo (TOL-4) |
-| Se cuelga la aplicación | Deja de dar la señal de vida, y el monitor pasa la esquina a intermitente. Un supervisor la reinicia, y vuelve a su plan local en menos de 30 s (CON-2) |
-| Un error enciende verdes en conflicto | El monitor de conflictos pasa a intermitente en menos de 0,5 s (SEG-2) |
-| Falla el agente, el bus o la computadora de video | El control sigue, con los bucles y en modo local |
-| Se corta la luz | Batería; se apaga el video. Si se agota, apagado ordenado. Al volver, la esquina completa el arranque seguro antes de atender una prioridad [21] (TOL-6) |
-| Falla una actualización | Vuelve la versión anterior (CON-3) |
-
-*Tabla. Modos de falla de la esquina.*
+- **Se corta el enlace o cae el centro.** Adaptativo local dentro del ciclo en curso. El agente guarda 24 h de conteos y eventos y los reenvía al volver (CON-4).
+- **Se corta la fibra.** El agente pasa al celular, y el centro sigue viendo la esquina (TOL-8).
+- **Falla un bucle o una cámara.** Las dos fuentes dejan de coincidir. El acceso sigue con la otra; sin ninguna, horario fijo (TOL-4).
+- **Se cuelga la aplicación.** Deja de dar la señal de vida, y a los 1,5 s el monitor pasa la esquina a intermitente y queda en falla hasta que lo restablecen [24]. El *watchdog* reinicia la aplicación en menos de 30 s, y esta avisa al centro. Cuando un técnico restablece el monitor, la esquina pasa por el arranque seguro y sigue en modo local (CON-2). La aplicación no puede borrar la falla del monitor: si pudiera, un error del software anularía la protección de hardware.
+- **Un error enciende verdes en conflicto.** El monitor de conflictos pasa a intermitente en menos de 0,5 s (SEG-2).
+- **Falla el agente, el bus o la computadora de video.** El control sigue, con los bucles y en modo local.
+- **Se corta la luz.** Batería; se apaga el video. Si se agota, apagado ordenado. Al volver, la esquina completa el arranque seguro antes de atender una prioridad [21] (TOL-6).
+- **Falla una actualización.** Vuelve la versión anterior (CON-3).
 
 **Verificación.** En el *pipeline*: un banco con un controlador ATC real, el monitor de conflictos y bucles simulados, donde se inyectan cortes de enlace, planes inválidos y cuelgues; después, la simulación con datos grabados y la distribución por tandas. En producción: el modo de cada esquina, las actuaciones del monitor de conflictos (CON-1) y las esquinas con batería o con celular llegan como métricas.
 
@@ -721,13 +702,13 @@ Son dos mecanismos independientes. Por la esquina, el vehículo pide paso por ra
 
 | Parte | Decisión | Razones | Alternativas descartadas |
 |---|---|---|---|
-| Medio | V2X: radio directa en 5,9 GHz, con mensajes estándar. Pedido y respuesta de SAE J2735, requisitos de SAE J2945/B y firma IEEE 1609.2 [27] | Interoperabilidad y menos *lock-in*: varios fabricantes, seguridad ya especificada y equipos certificables. La Ciudad ya lo prueba en la calle [14]. Sirve también para colectivos (MAN-2) y para otras jurisdicciones (INT-5) | Radio en banda libre con formato propio: cada proveedor lo desarrolla a medida; queda como plan alternativo. Infrarrojo: necesita línea de vista. Celular a través del centro: sin el centro no hay prioridad |
-| Variante de radio | C-V2X en las unidades de vía y en la flota. La radio queda detrás de un adaptador | Hay más fabricantes [31], y es la dirección de Estados Unidos [29] y de Brasil. Cambiar de variante cambia la radio, no el software | Unidades duales con ITS-G5: las lista un solo fabricante. El perfil europeo de mensajes: menos equipos con esa combinación |
-| Autenticación | El vehículo firma con una clave en un chip seguro. Su certificado dura un turno o un día. La esquina tiene precargada la clave de la autoridad y verifica sola la firma, la hora, la posición y el rol [30] | Funciona con el centro caído. La firma dice quién pide; la hora descarta lo repetido; la posición, lo imposible. Un equipo robado deja de servir solo | Un código fijo por vehículo: se graba y se repite. Una clave por flota: un equipo robado compromete a toda |
+| Medio | V2X: radio directa en 5,9 GHz, con mensajes estándar. Pedido y respuesta de SAE J2735, requisitos de SAE J2945/B y firma IEEE 1609.2 [27] | Interoperabilidad y menos *lock-in*: varios fabricantes, seguridad ya especificada y equipos certificables. La Ciudad ya lo prueba en la calle [14]. Sirve también para colectivos (MAN-2) y para otras jurisdicciones (INT-5) | - Radio en banda libre con formato propio: cada proveedor lo desarrolla a medida; queda como plan alternativo<br>- Infrarrojo: necesita línea de vista<br>- Celular a través del centro: sin el centro no hay prioridad |
+| Variante de radio | C-V2X en las unidades de vía y en la flota. La radio queda detrás de un adaptador | Hay más fabricantes [32], y es la dirección de Estados Unidos [29]. En Brasil, que reservó la banda, el sector apuesta a C-V2X [30]. Cambiar de variante cambia la radio, no el software | - Unidades duales con ITS-G5: las lista un solo fabricante<br>- El perfil europeo de mensajes: menos equipos con esa combinación |
+| Autenticación | El vehículo firma con una clave en un chip seguro. Su certificado dura un turno o un día. La esquina tiene precargada la clave de la autoridad y verifica sola la firma, la hora, la posición y el rol [31] | Funciona con el centro caído. La firma dice quién pide; la hora descarta lo repetido; la posición, lo imposible. Un equipo robado deja de servir solo | - Un código fijo por vehículo: se graba y se repite<br>- Una clave por flota: un equipo robado compromete a toda la flota |
 | Quién verifica | La aplicación de control. La unidad de vía reenvía los bytes firmados sin verificarlos, como prevé su especificación [28] | La confianza queda en el software de la Ciudad. Una unidad comprometida puede descartar pedidos, no inventarlos | Que verifique la unidad de vía: la seguridad queda en la caja de un tercero |
-| Perfil de firma | Un subconjunto de IEEE 1609.2: certificados explícitos, ECDSA sobre P-384 y una cadena de un solo nivel | Una flota cerrada no necesita toda la norma. El código propio se reduce a decodificar, verificar dos firmas y comprobar campos [32] | Toda la norma. Certificados implícitos: aritmética de curvas propia |
+| Perfil de firma | Un subconjunto de IEEE 1609.2: certificados explícitos, ECDSA sobre P-384 y una cadena de un solo nivel | Una flota cerrada no necesita toda la norma. El código propio se reduce a decodificar, verificar dos firmas y comprobar campos [33] | - Toda la norma<br>- Certificados implícitos: aritmética de curvas propia |
 | Autoridad certificante | La opera la ASI, con la raíz fuera de línea en un HSM | Quien tome el centro no puede emitir certificados de vehículos | El equipo de tránsito: los mismos administradores controlarían el centro y los certificados |
-| Desempate | Ambulancias y bomberos tienen el mismo nivel, y gana el primer pedido válido. Los colectivos, si se suman, ceden | Es predecible y fácil de probar | Por tipo de vehículo. Por menor tiempo de llegada: depende de estimaciones que cambian |
+| Desempate | Ambulancias y bomberos tienen el mismo nivel, y gana el primer pedido válido. Los colectivos, si se suman, ceden | Es predecible y fácil de probar | - Por tipo de vehículo<br>- Por menor tiempo de llegada: depende de estimaciones que cambian |
 | Peatones | La transición corta el «camine», pero nunca el despeje peatonal, el amarillo ni el todo rojo | La seguridad está antes que la performance | Acortar el despeje: la norma estadounidense lo admite [21], pero deja peatones en la calzada |
 
 *Tabla. Decisiones de la prioridad de emergencia.*
@@ -781,7 +762,7 @@ B ->> P : respuesta, por el stream de eventos
 note over P, E : Menos de 5 s (PER-2)
 ```
 
-*Figura 10. UML de secuencia: onda verde programada por el centro (PER-2). El pedido no pasa por el bus ni consulta la base.*
+*Figura 10. UML de secuencia: onda verde programada por el centro (PER-2). El pedido va directo al exchange de las esquinas, sin pasar por los streams del bus ni consultar la base.*
 
 ```plantuml
 participant "Unidad de a bordo" as V
@@ -813,16 +794,12 @@ El servicio de prioridad mantiene las esquinas y sus ubicaciones en memoria, as�
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| Cae el centro | Queda el pedido por radio. Se pierde la anticipación (TOL-7) |
-| Esquina sin unidad de vía (vieja, o todavía sin equipar) | Solo recibe la onda verde del centro |
-| Interferencia en la radio | No hay prioridad, y la esquina sigue con su operación normal, que es segura. Interferir no concede nada |
-| Cae la autoridad certificante | Los certificados duran un día y se renuevan al empezar el turno (DIS-4) |
-| Equipo robado | Certificado corto y tiempo máximo por esquina. Con el centro vivo, se detecta una prioridad que no coincide con ningún despacho |
-| Cae un sitio | El despacho conoce las direcciones de los dos. El pedido lleva un identificador, y la esquina descarta el repetido (DIS-3) |
-
-*Tabla. Modos de falla de la prioridad de emergencia.*
+- **Cae el centro.** Queda el pedido por radio. Se pierde la anticipación (TOL-7).
+- **Esquina sin unidad de vía (vieja, o todavía sin equipar).** Solo recibe la onda verde del centro.
+- **Interferencia en la radio.** No hay prioridad, y la esquina sigue con su operación normal, que es segura. Interferir no concede nada.
+- **Cae la autoridad certificante.** Los certificados duran un día y se renuevan al empezar cada turno, que es más corto: una caída de horas no llega a vencerlos (DIS-4).
+- **Equipo robado.** Certificado corto y tiempo máximo por esquina. Con el centro vivo, se detecta una prioridad que no coincide con ningún despacho.
+- **Cae un sitio.** El despacho conoce las direcciones de los dos. El pedido lleva un identificador, y la esquina descarta el repetido (DIS-3).
 
 **Verificación.** En el banco, con unidades de vía y de a bordo certificadas: mensajes firmados reales, pedidos repetidos, posiciones falsas y certificados vencidos. En producción: la traza de cada pedido, del despacho a la respuesta de la esquina, mide los 5 s, y el SLO de DIS-3 se calcula con su presupuesto de error. El alcance de la radio se mide en la calle antes de desplegar.
 
@@ -847,7 +824,7 @@ Son unos 4.000 gabinetes en la vía pública: alguno se va a abrir. El diseño n
 
 *Tabla. Identidades del sistema.*
 
-Alternativas descartadas: un protocolo de enrolamiento estándar como EST, que OpenBao no trae y pediría un servicio propio en el camino de la seguridad; ACME, que exige que la autoridad llegue al equipo [45]; cargar la clave en fábrica, porque pasa por manos del fabricante; y un certificado que no vence. Las dos raíces van separadas, para no ampliar lo que se pierde si una se compromete.
+Alternativas descartadas: un protocolo de enrolamiento estándar como EST, que OpenBao no trae y pediría un servicio propio en el camino de la seguridad; ACME, que exige que la autoridad llegue al equipo [46]; cargar la clave en fábrica, porque pasa por manos del fabricante; y un certificado que no vence. Las dos raíces van separadas, para no ampliar lo que se pierde si una se compromete.
 
 **Diseño.**
 
@@ -917,19 +894,15 @@ La detección combina dos señales. Un sensor en la puerta del gabinete, que se 
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| OpenBao reinicia y arranca sellado | Los certificados vigentes siguen sirviendo. Lo abren 3 de 5 custodios. Con un nodo por sitio y otro en el testigo, el reinicio de uno no corta el servicio |
-| Una esquina pasa semanas sin conexión | Vence su certificado. Sigue operando sola, una alerta avisa, y un técnico la vuelve a enrolar |
-| Falsa alarma del sensor | La esquina queda revocada, sigue sola y se vuelve a enrolar |
-| Un atacante anula el sensor y se queda quieto | No se detecta hasta que hace algo. Lo acota la tabla anterior (R10) |
-| Toman el centro | Se revoca la autoridad intermedia y se emite otra desde la raíz. Las esquinas renuevan su certificado, sin cambiar las claves que tienen precargadas |
-
-*Tabla. Modos de falla de la identidad de los equipos.*
+- **OpenBao reinicia y arranca sellado.** Los certificados vigentes siguen sirviendo. Lo abren 3 de 5 custodios. Con un nodo por sitio y otro en el testigo, el reinicio de uno no corta el servicio.
+- **Una esquina pasa semanas sin conexión.** Vence su certificado. Sigue operando sola, una alerta avisa, y un técnico la vuelve a enrolar.
+- **Falsa alarma del sensor.** La esquina queda revocada, sigue sola y se vuelve a enrolar.
+- **Un atacante anula el sensor y se queda quieto.** No se detecta hasta que hace algo. Lo acota la tabla anterior (R10).
+- **Toman el centro.** Se revoca la autoridad intermedia y se emite otra desde la raíz. Las esquinas renuevan su certificado, sin cambiar las claves que tienen precargadas.
 
 **Verificación.** Pruebas de integración de los permisos por tópico contra un RabbitMQ real; un simulacro de revocación con el tiempo medido; la prueba de penetración anual del centro y de un gabinete.
 
-**Riesgos que quedan.** Un compromiso silencioso (R10). La integración de cert-manager con OpenBao hay que probarla antes de adoptarla.
+**Riesgos que quedan.** Un compromiso silencioso (R10).
 
 ### 5.4 Validación cruzada de las fuentes
 
@@ -975,14 +948,10 @@ Las ventanas de un minuto de toda la ciudad son un estado chico, que el servicio
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| El proveedor de navegación no responde o se satura | Su adaptador corta las llamadas (*circuit breaker* [5]) y tiene su propio *stream*. La validación sigue con bucles y cámaras (TOL-5) |
-| Cambia el proveedor o su formato | Solo cambia su adaptador (INT-2) |
-| Cae la instancia activa | Otra toma el *stream* y relee los últimos minutos |
-| Cae la validación entera | El optimizador no recibe conteos, los parámetros vencen y las esquinas pasan a modo local. Se degrada en forma segura |
-
-*Tabla. Modos de falla de la validación cruzada.*
+- **El proveedor de navegación no responde o se satura.** Su adaptador corta las llamadas (*circuit breaker* [4]) y tiene su propio *stream*. La validación sigue con bucles y cámaras (TOL-5).
+- **Cambia el proveedor o su formato.** Solo cambia su adaptador (INT-2).
+- **Cae la instancia activa.** Otra toma el *stream* y relee los últimos minutos.
+- **Cae la validación entera.** El optimizador no recibe conteos, los parámetros vencen y las esquinas pasan a modo local. Se degrada en forma segura.
 
 **Verificación.** En el simulador, con datos grabados y reportes falsos inyectados. En modo sombra se mide cuántos descartes hay con tránsito real, para calibrar los umbrales. En producción, los descartes por fuente son una métrica.
 
@@ -1039,7 +1008,7 @@ note over N, V : Misma hora y mismo ciclo: la onda verde cruza la frontera sin c
 
 *Figura 16. UML de secuencia: una onda verde que cruza de una zona vieja a una nueva.*
 
-Como las zonas son lógicas, el optimizador coordina el corredor entero aunque mezcle esquinas. Lo que falta para que la onda cruce es una hora común: las esquinas nuevas la toman del satélite, y a las viejas se la fija el adaptador cada hora, con lo que la deriva queda muy por debajo de 0,1 s.
+Como las zonas son lógicas, el optimizador coordina el corredor entero aunque mezcle esquinas. Lo que falta para que la onda cruce es una hora común: las esquinas nuevas la toman del satélite, y a las viejas se la fija el adaptador cada hora. Con la deriva de un cuarzo común, unos 1,7 s por día, entre un ajuste y el siguiente se separan menos de 0,1 s.
 
 | Capacidad | Esquina nueva | Esquina vieja |
 |---|---|---|
@@ -1055,17 +1024,13 @@ La migración va por zonas, con el plan predictivo de 4.10, y empieza por las av
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| Cae el centro | La frontera entre una zona vieja y una nueva se desfasa de a poco. Se acepta: es temporal, y las esquinas viejas hoy tampoco lo cumplen (R9) |
-| El protocolo de una familia no permite fijar la hora | Plan alternativo: la esquina nueva de la frontera sigue a la vieja y ajusta su desfase al ciclo que observa |
-| Cae una instancia del adaptador | Kubernetes la reemplaza. Mientras tanto, el controlador viejo sigue con su último plan |
-
-*Tabla. Modos de falla de la convivencia.*
+- **Cae el centro.** La frontera entre una zona vieja y una nueva se desfasa de a poco. Se acepta: es temporal, y las esquinas viejas hoy tampoco lo cumplen (R9).
+- **El protocolo de una familia no permite fijar la hora.** Plan alternativo: la esquina nueva de la frontera sigue a la vieja y ajusta su desfase al ciclo que observa.
+- **Cae una instancia del adaptador.** Kubernetes la reemplaza. Mientras tanto, el controlador viejo sigue con su último plan.
 
 **Verificación.** Un banco con un controlador de cada familia, y la medición del desfase en la frontera durante el piloto. Cada zona migrada es un hito del plan.
 
-**Riesgos que quedan.** No se conocen las familias de controladores instaladas ni sus protocolos: el pliego vigente no los nombra [10]. Es un supuesto (S9).
+**Riesgos que quedan.** No se conocen las familias de controladores instaladas ni sus protocolos: el pliego vigente no los nombra [9]. Es un supuesto (S9).
 
 ### 5.6 El centro en dos sitios
 
@@ -1075,17 +1040,17 @@ La migración va por zonas, con el plan predictivo de 4.10, y empieza por las av
 
 | Parte | Decisión | Razones | Alternativas descartadas |
 |---|---|---|---|
-| Sitios | Dos centros de datos Tier III, en predios distintos, con rutas de fibra y distribuidoras eléctricas distintas. Todo corre replicado en los dos | Un sitio se cae entero por causas que su energía de respaldo no cubre: la propia cadena de respaldo, que es la primera causa de las caídas graves [53]; un incendio que se lleva el edificio, como en Estrasburgo en 2021 [54]; un corte de la fibra que entra, o un error de mantenimiento. Tier III mide el edificio, no el sistema | Un solo sitio: es defendible, porque la esquina sigue sola, pero una caída del edificio se resuelve en horas y consume todo el margen del 99,9 %. Un respaldo en frío: el mismo problema |
-| Árbitro | Un testigo en un tercer lugar, que solo vota. El candidato es la sala de operadores, que necesita grupo electrógeno de todos modos | Con tres votos, los sitios conmutan solos y nunca mandan los dos | Conmutar a mano: depende de la guardia. Que un sitio mande siempre: no distingue un corte del enlace de una caída del otro |
+| Sitios | Dos centros de datos Tier III, en predios distintos, con rutas de fibra y distribuidoras eléctricas distintas. Todo corre replicado en los dos | Un sitio se cae entero por causas que su energía de respaldo no cubre: la propia cadena de respaldo, que es la primera causa de las caídas graves [54]; un incendio que se lleva el edificio, como en Estrasburgo en 2021 [55]; un corte de la fibra que entra, o un error de mantenimiento. Tier III mide el edificio, no el sistema | - Un solo sitio: es defendible, porque la esquina sigue sola, pero una caída del edificio se resuelve en horas y consume todo el margen del 99,9 %<br>- Un respaldo en frío: el mismo problema |
+| Árbitro | Un testigo en un tercer lugar, que solo vota. El candidato es la sala de operadores, que necesita grupo electrógeno de todos modos | Con tres votos, los sitios conmutan solos y nunca mandan los dos | - Conmutar a mano: depende de la guardia<br>- Que un sitio mande siempre: no distingue un corte del enlace de una caída del otro |
 
 *Tabla. Decisiones del centro en dos sitios.*
 
 **Diseño.** Cada sistema con estado tiene su propio mecanismo de relevo, y todos siguen el mismo esquema.
 
-| Sistema | En el testigo | Al caer un sitio | Elección ante una partición [4] |
+| Sistema | En el testigo | Al caer un sitio | Elección ante una partición [3] |
 |---|---|---|---|
 | RabbitMQ | Un nodo chico, miembro pleno | El otro sitio y el testigo son mayoría: los *streams* siguen aceptando escrituras. Las esquinas se reconectan y reciben sus parámetros | Consistencia en los *streams*; las sesiones no se replican, porque se pueden rehacer |
-| PostgreSQL | Un miembro de etcd | Patroni promueve una réplica del otro sitio en decenas de segundos. Los servicios la encuentran con la lista de nodos del cliente [44] | Consistencia para elegir al primario; sigue escribiendo aunque pierda la réplica |
+| PostgreSQL | Un miembro de etcd | Patroni promueve una réplica del otro sitio en decenas de segundos. Los servicios la encuentran con la lista de nodos del cliente [45] | Consistencia para elegir al primario; sigue escribiendo aunque pierda la réplica |
 | ClickHouse | Un nodo de Keeper | La réplica que queda sigue. Lo que no llegó a replicarse se relee de los *streams* | Disponibilidad: una réplica atrasada no afecta a un reporte |
 | Ceph | Un monitor de desempate | Sigue en modo degradado y se repara solo cuando vuelve el sitio | Consistencia: un clip es evidencia y no hay de dónde releerlo |
 | OpenBao | Un nodo, con datos cifrados | Sigue con mayoría | Consistencia |
@@ -1122,16 +1087,12 @@ Qué se pierde y qué no:
 
 **Modos de falla.**
 
-| Falla | Qué pasa |
-|---|---|
-| Se corta el enlace entre los sitios | El lado que conserva la mayoría sigue, y el otro deja de aceptar escrituras. Nunca mandan los dos |
-| Cae el testigo | Los dos sitios suman mayoría y siguen. Si además cae un sitio, el que queda no puede tomar el control solo: hace falta una intervención |
-| Cae un servidor, no el sitio | Se resuelve dentro del sitio: Kubernetes reemplaza los contenedores, y hay dos nodos de PostgreSQL por sitio |
-| Unas 4.000 esquinas se reconectan a la vez | Cada una espera un tiempo aleatorio. Se mide en la prueba anual (R7) |
-| Un despliegue defectuoso | Llega primero a un sitio, y el otro sigue atendiendo |
-| Un borrado por error o un *ransomware* | La réplica lo copia a los dos sitios. Lo cubre la tercera copia, en la ASI |
-
-*Tabla. Modos de falla del centro en dos sitios.*
+- **Se corta el enlace entre los sitios.** El lado que conserva la mayoría sigue, y el otro deja de aceptar escrituras. Nunca mandan los dos.
+- **Cae el testigo.** Los dos sitios suman mayoría y siguen. Si además cae un sitio, el que queda no puede tomar el control solo: hace falta una intervención.
+- **Cae un servidor, no el sitio.** Se resuelve dentro del sitio: Kubernetes reemplaza los contenedores, y hay dos nodos de PostgreSQL por sitio.
+- **Unas 4.000 esquinas se reconectan a la vez.** Cada una espera un tiempo aleatorio. Se mide en la prueba anual (R7).
+- **Un despliegue defectuoso.** Llega primero a un sitio, y el otro sigue atendiendo.
+- **Un borrado por error o un *ransomware*.** La réplica lo copia a los dos sitios. Lo cubre la tercera copia, en la ASI.
 
 **Verificación.** Una prueba anual de caída de un sitio, para no descubrir el día de la caída que el relevo no funciona. Una restauración de prueba por mes. Los SLO se miden con su presupuesto de error.
 
@@ -1184,7 +1145,7 @@ node "Centro de datos A" <<centro de datos>> as SA {
     artifact "ClickHouse\ny Keeper" as b3
     artifact "Ceph con\npuerta S3" as b4
     artifact "OpenBao" as b5
-    artifact "Harbor" as b6
+    artifact "Harbor y\nservidor Git" as b6
   }
 }
 fw -- k8 : <<HTTPS, WebSocket>>
@@ -1251,10 +1212,10 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 | Esquina → broker | MQTT 5 sobre TLS, con certificado de cliente y QoS 1 |
 | Esquina → puerta de objetos | HTTPS. Sube cada clip con un enlace temporal que sirve para ese clip, y baja los paquetes firmados |
 | Esquina → OpenBao | HTTPS, solo las rutas de enrolamiento y renovación, detrás de un proxy |
-| Vehículo ↔ unidad de vía | C-V2X en 5,9 GHz, con mensajes SAE J2735 firmados según IEEE 1609.2 |
-| Unidad de vía ↔ controlador | UDP para los mensajes y SNMPv3 para la gestión |
+| Entre el vehículo y la unidad de vía | C-V2X en 5,9 GHz, con mensajes SAE J2735 firmados según IEEE 1609.2 |
+| Entre la unidad de vía y el controlador | UDP para los mensajes y SNMPv3 para la gestión |
 | Dentro del gabinete | MQTT local, y RTSP desde las cámaras |
-| Servicios ↔ RabbitMQ, bases y almacenamiento | Protocolo de *streams*, protocolo de PostgreSQL y de ClickHouse, y S3, todos sobre TLS |
+| Entre los servicios y RabbitMQ, las bases y el almacenamiento | Protocolo de *streams*, protocolo de PostgreSQL y de ClickHouse, y S3, todos sobre TLS |
 | Entre sitios y con el testigo | Túnel cifrado, con la replicación de cada sistema |
 | Despacho → servicio de prioridad | HTTPS con TLS mutuo, sobre una interfaz versionada |
 | Consola | HTTPS y WebSocket, con sesión de OpenID Connect |
@@ -1271,7 +1232,7 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 | Tráfico de toda la red de campo | Menos de 200 Mbps |
 | Telemetría | Unos 340 millones de filas por día |
 | Clips preservados | Unos 90 GB por día; 5,4 TB en los 60 días de la ley, y unos 22 TB de disco con las cuatro copias del modo extendido |
-| Servidores por sitio | 6 de Kubernetes, 1 de RabbitMQ, 2 de PostgreSQL, 1 de ClickHouse, 1 de OpenBao y los de Ceph |
+| Servidores por sitio | 6 de Kubernetes, 1 de RabbitMQ, 2 de PostgreSQL, 1 de ClickHouse, 1 de OpenBao, 1 para Harbor y el servidor Git, y los de Ceph |
 
 *Tabla. Órdenes de magnitud.*
 
@@ -1281,20 +1242,20 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 
 | # | Supuesto | Por qué es razonable | Si no se cumple |
 |---|---|---|---|
-| S1 | La ciudad es CABA, con unos 4.000 cruces semaforizados | Es el dato oficial [8] | El diseño no depende del tamaño: unos miles de cruces más no cambian la estructura |
-| S2 | La Ciudad ya tiene una red de tránsito, y se le puede exigir doble salida por zona | La red existe y se renueva con un contrato propio [10] | Donde no hay fibra, el celular es el enlace principal |
+| S1 | La ciudad es CABA, con unos 4.000 cruces semaforizados | Es el dato oficial [7] | El diseño no depende del tamaño: unos miles de cruces más no cambian la estructura |
+| S2 | La Ciudad ya tiene una red de tránsito, y se le puede exigir doble salida por zona | La red existe y se renueva con un contrato propio [9] | Donde no hay fibra, el celular es el enlace principal |
 | S3 | Los equipos se compran por licitación pública | Es el régimen de compras del Estado | Sin él, la interoperabilidad pesaría menos |
 | S4 | El SAME y Bomberos despachan desde sus centrales, pueden informar recorridos y equipar sus vehículos | Los dos tienen despacho propio; son unos cientos de vehículos | Sin recorridos, queda solo el pedido por radio |
 | S5 | Los umbrales de los escenarios (2 s, 5 s, 99,9 %, 15 min) | El enunciado no da números. El grupo los fijó para poder evaluar la arquitectura | Se recalibran con el piloto, sin cambiar la estructura |
 | S6 | Un mensaje por segundo por esquina, cuatro cámaras de 2 Mbps y unos 100 incidentes por día. Búfer de 15 min, clips de consulta de 2 min y 7 días de retención en los *streams* | Son cotas superiores: con un conteo por ciclo, el volumen real es menor | Se miden en el piloto y fijan la retención |
 | S7 | 15 s de despeje peatonal y 60 km/h, que dan los 580 m de PER-1 | Avenidas anchas de CABA | Depende del alcance real de la radio (R2) |
 | S8 | La banda de 5,9 GHz se puede usar para V2X | Ya se usa en una prueba en la Ciudad [14] | Plan alternativo de R1 |
-| S9 | Los controladores viejos admiten telemando y que se les fije la hora | Los cruces ya se monitorean desde el centro de la Ciudad [9] | Plan alternativo de 5.5 |
-| S10 | Los semáforos son LED, y la Ciudad tiene una tabla de criticidad de cruces | El manual de operaciones menciona la tabla [9] | Sin LED, la batería no alcanza la autonomía |
+| S9 | Los controladores viejos admiten telemando y que se les fije la hora | Los cruces ya se monitorean desde el centro de la Ciudad [8] | Plan alternativo de 5.5 |
+| S10 | Los semáforos son LED, y la Ciudad tiene una tabla de criticidad de cruces | El manual de operaciones menciona la tabla [8] | Sin LED, la batería no alcanza la autonomía |
 | S11 | La ASI acepta custodiar las raíces, operar la autoridad de los vehículos y guardar la tercera copia | Es el organismo de sistemas de la Ciudad | Otro organismo separado del equipo de tránsito |
-| S12 | La Ciudad sostiene un equipo propio de desarrollo y de operación | La Ciudad ya opera su centro de monitoreo [9] | El diseño pierde su principal ventaja: no depender de un proveedor |
+| S12 | La Ciudad sostiene un equipo propio de desarrollo y de operación | La Ciudad ya opera su centro de monitoreo [8] | El diseño pierde su principal ventaja: no depender de un proveedor |
 | S13 | El testigo se aloja en la sala de operadores | La sala necesita grupo electrógeno de todos modos | Otro edificio de la Ciudad con respaldo de energía |
-| S14 | La Ciudad tiene un directorio de identidad con el que federar a los operadores | Una auditoría de 2024 menciona el Active Directory del Gobierno | Los usuarios se administran en Keycloak |
+| S14 | La Ciudad tiene un directorio de identidad con el que federar a los operadores | Una auditoría de 2024 menciona el Active Directory del Gobierno [13] | Los usuarios se administran en Keycloak |
 
 *Tabla. Supuestos.*
 
@@ -1302,7 +1263,7 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 
 | # | Riesgo | Impacto para el negocio | Mitigación |
 |---|---|---|---|
-| R1 | La banda de 5,9 GHz no está atribuida a transporte inteligente en Argentina | La radio principal de la prioridad podría no habilitarse | El mismo mensaje firmado viaja sobre una radio de banda libre [33], con otro adaptador. La onda verde del centro no depende de la radio |
+| R1 | La banda de 5,9 GHz no está atribuida a transporte inteligente en Argentina | La radio principal de la prioridad podría no habilitarse | El mismo mensaje firmado viaja sobre una radio de banda libre [34], con otro adaptador. La onda verde del centro no depende de la radio |
 | R2 | El alcance real de la radio entre edificios no está validado | La ambulancia llega antes de que se despeje la cola | Se mide antes de desplegar. Con el centro vivo, el recorrido del despacho anticipa el pedido |
 | R3 | La Ciudad pasa a desarrollar software de control, sobre una placa con pocos recursos | Un error deja esquinas mal sincronizadas o en intermitente | El monitor de conflictos impide el accidente. Banco con hardware real, simulación y tandas con vuelta atrás. El video corre en otra computadora |
 | R4 | La verificación de la firma V2X es código de seguridad propio, y el mercado puede no ofrecer el perfil elegido | Prioridades falsas, o una licitación sin oferentes | Perfil reducido, biblioteca con validación FIPS, pruebas contra equipos certificados y revisión externa anual. El pliego exige el perfil |
@@ -1314,7 +1275,7 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 | R10 | Un atacante anula el sensor de un gabinete y se queda quieto | Un compromiso sin detectar | Lo que obtiene está acotado (5.3). La atestación con el TPM queda como mejora |
 | R11 | Cada esquina suma una unidad de vía, una computadora de video y una batería | Inversión y mantenimiento de unos 4.000 gabinetes | Se despliega por etapas, empezando por las avenidas. Una esquina sin unidad de vía igual recibe la onda verde del centro |
 | R12 | Un proyecto *open source* cambia de licencia o se abandona | Hay que reemplazar un componente | Revisión de licencia de cada dependencia, e interfaces estándar (MQTT, S3, SQL, OpenTelemetry) que acotan el reemplazo |
-| R13 | El centro guarda video de la vía pública | Incumplir la Ley 2602 [11] | No hay video en vivo; los clips se borran solos; el acceso es por rol, y queda auditado |
+| R13 | El centro guarda video de la vía pública | Incumplir la Ley 2602 [10] | No hay video en vivo; los clips se borran solos; el acceso es por rol, y queda auditado |
 | R14 | La región adopta otra variante de radio, como ITS-G5 o, más adelante, 5G NR-V2X | Hay que cambiar las unidades de vía ya instaladas | La radio queda detrás de un adaptador: cambia el equipo, no la aplicación ni la seguridad. El despliegue por etapas limita cuántas hay montadas |
 
 *Tabla. Riesgos.*
@@ -1323,7 +1284,7 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 
 | # | No riesgo | Por qué |
 |---|---|---|
-| N1 | La escalabilidad del centro | Unas 8.000 conexiones y menos de 10.000 mensajes por segundo están muy por debajo de lo que maneja el broker [34]. El video no viaja al centro |
+| N1 | La escalabilidad del centro | Unas 8.000 conexiones y menos de 10.000 mensajes por segundo están muy por debajo de lo que maneja el broker [35]. El video no viaja al centro |
 | N2 | Que tomar el centro provoque accidentes | La esquina rechaza los planes con conflictos, y el monitor es hardware. Un ataque al centro afecta la disponibilidad, no la seguridad vial |
 | N3 | Que la caída total del centro detenga el tránsito | Cada esquina sigue adaptándose y coordinada por la hora, y atiende la prioridad por radio |
 | N4 | La interferencia de la radio | Anula la prioridad, no la concede |
@@ -1368,22 +1329,22 @@ Fuentes consultadas entre el 6 y el 9 de diciembre de 2026.
 
 **Arquitectura y proceso**
 
-1. Ingeniería de Software II, ITBA. Enunciado del final, primer llamado de diciembre de 2026.
-2. L. Bass, P. Clements y R. Kazman, *Software Architecture in Practice*, 3.ª edición, Addison-Wesley, 2012. M. Richards y N. Ford, *Fundamentals of Software Architecture*, O'Reilly, 2020.
-3. P. Kruchten, «Architectural Blueprints: The 4+1 View Model of Software Architecture», IEEE Software 12(6), 1995. S. Brown, «The C4 model for visualising software architecture»: <https://c4model.com/>
-4. E. Brewer, «CAP Twelve Years Later: How the "Rules" Have Changed», IEEE Computer 45(2), 2012.
-5. M. Nygard, *Release It! Design and Deploy Production-Ready Software*, 2.ª edición, Pragmatic Bookshelf, 2018.
-6. R. Kazman, M. Klein y P. Clements, «ATAM: Method for Architecture Evaluation», CMU/SEI-2000-TR-004, Software Engineering Institute, 2000.
-7. P. Hodgson, «Feature Toggles (aka Feature Flags)», martinfowler.com, 2017: <https://martinfowler.com/articles/feature-toggles.html>
+1. L. Bass, P. Clements y R. Kazman, *Software Architecture in Practice*, 3.ª edición, Addison-Wesley, 2012. M. Richards y N. Ford, *Fundamentals of Software Architecture*, O'Reilly, 2020.
+2. P. Kruchten, «Architectural Blueprints: The 4+1 View Model of Software Architecture», IEEE Software 12(6), 1995. S. Brown, «The C4 model for visualising software architecture»: <https://c4model.com/>
+3. E. Brewer, «CAP Twelve Years Later: How the "Rules" Have Changed», IEEE Computer 45(2), 2012.
+4. M. Nygard, *Release It! Design and Deploy Production-Ready Software*, 2.ª edición, Pragmatic Bookshelf, 2018.
+5. R. Kazman, M. Klein y P. Clements, «ATAM: Method for Architecture Evaluation», CMU/SEI-2000-TR-004, Software Engineering Institute, 2000.
+6. P. Hodgson, «Feature Toggles (aka Feature Flags)», martinfowler.com, 2017: <https://martinfowler.com/articles/feature-toggles.html>
 
 **La Ciudad**
 
-8. Gobierno de la Ciudad de Buenos Aires, *dataset* «Cruces Semaforizados», BA Data, actualizado el 25/11/2026: <https://data.buenosaires.gob.ar/dataset/cruces-semaforizados>
-9. Gobierno de la Ciudad de Buenos Aires, «Manual de sala de operaciones. Centro de Monitoreo y Gestión de la Movilidad Urbana», CGM-002: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MJGGC-SSGMO-641-23-ANX.pdf>
-10. A. Sanguinetti, «La Ciudad abre un negocio millonario para modernizar la red que controla el tránsito», iProfesional, 7/7/2026: <https://www.iprofesional.com/negocios/459391-la-ciudad-abre-un-negocio-millonaria-para-modernizar-la-red-que-controla-el-transito>. Pliego de la Resolución 211/MMIGC/26: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MMIGC-MMIGC-211-26-ANX-1.pdf>
-11. Ciudad de Buenos Aires, Ley 2602, texto consolidado: <https://digesto.buenosaires.gob.ar/documento/download/Ley%20Ciudad-2602__2df60de6c1be8eaa593eb8991634fdb48b1d5b86.pdf>
-12. A. Rossi, «Cortes de luz: qué zonas de Capital Federal y el conurbano sufrirán más este verano», iProfesional, 20/10/2025: <https://www.iprofesional.com/negocios/439934-cortes-de-luz-que-zonas-de-capital-federal-y-el-conurbano-sufriran-mas-este-verano>. Chequeado, 15/1/2026: <https://chequeado.com/el-explicador/cortes-de-luz-mas-de-3-millones-de-usuarios-de-amba-afectados-por-una-falla-en-una-subestacion-de-edenor/>
-13. Agencia de Sistemas de Información, Unidad de Auditoría Interna, «Informe Ejecutivo: Infraestructura en el Data Center de Independencia», 2025: <https://buenosaires.gob.ar/sites/default/files/2026-09/IFEXR%2020%20%28IF-2025-51704255-GCABA-UAIASINF%29%20DATA%20CENTER.pdf>
+7. Gobierno de la Ciudad de Buenos Aires, *dataset* «Cruces Semaforizados», BA Data, actualizado el 25/11/2026: <https://data.buenosaires.gob.ar/dataset/cruces-semaforizados>
+8. Gobierno de la Ciudad de Buenos Aires, «Manual de sala de operaciones. Centro de Monitoreo y Gestión de la Movilidad Urbana», CGM-002: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MJGGC-SSGMO-641-23-ANX.pdf>
+9. A. Sanguinetti, «La Ciudad abre un negocio millonario para modernizar la red que controla el tránsito», iProfesional, 7/7/2026: <https://www.iprofesional.com/negocios/459391-la-ciudad-abre-un-negocio-millonaria-para-modernizar-la-red-que-controla-el-transito>. Pliego de la Resolución 211/MMIGC/26: <https://documentosboletinoficial.buenosaires.gob.ar/publico/PE-RES-MMIGC-MMIGC-211-26-ANX-1.pdf>
+10. Ciudad de Buenos Aires, Ley 2602, texto consolidado: <https://digesto.buenosaires.gob.ar/documento/download/Ley%20Ciudad-2602__2df60de6c1be8eaa593eb8991634fdb48b1d5b86.pdf>
+11. A. Rossi, «Cortes de luz: qué zonas de Capital Federal y el conurbano sufrirán más este verano», iProfesional, 20/10/2025: <https://www.iprofesional.com/negocios/439934-cortes-de-luz-que-zonas-de-capital-federal-y-el-conurbano-sufriran-mas-este-verano>. Chequeado, 15/1/2026: <https://chequeado.com/el-explicador/cortes-de-luz-mas-de-3-millones-de-usuarios-de-amba-afectados-por-una-falla-en-una-subestacion-de-edenor/>
+12. Agencia de Sistemas de Información, Unidad de Auditoría Interna, «Informe Ejecutivo: Infraestructura en el Data Center de Independencia», 2025: <https://buenosaires.gob.ar/sites/default/files/2026-09/IFEXR%2020%20%28IF-2025-51704255-GCABA-UAIASINF%29%20DATA%20CENTER.pdf>
+13. Auditoría General de la Ciudad de Buenos Aires, Proyecto N.º 10.23.04, «Registro Informatizado de Bienes y Servicios», informe final, septiembre de 2024: <https://www.agcba.gov.ar/docs/inf-20240917_REGISTRO-INFORMATIZADO-DE-BIENES-Y-SERVICIOS.pdf>
 14. Kapsch TrafficCom, «Kapsch lleva la tecnología V2X a las calles de Buenos Aires en una prueba pionera», 17/9/2026: <https://www.kapsch.net/es/prensa/notas/ktc-20260917-es>
 
 **Control de tránsito**
@@ -1406,33 +1367,34 @@ Fuentes consultadas entre el 6 y el 9 de diciembre de 2026.
 27. SAE J2735_202211: <https://saemobilus.sae.org/standards/j2735_202211-v2x-communications-message-set-dictionary>. SAE J2945/B_202511: <https://saemobilus.sae.org/standards/j2945b_202511-minimum-requirements-support-traffic-signal-priority-preemption>. IEEE 1609.2: <https://standards.ieee.org/ieee/1609.2/10258/>
 28. USDOT, «DSRC Roadside Unit (RSU) Specifications», versión 4.1, 2016: <https://www.fdot.gov/docs/default-source/content-docs/traffic/doc_library/pdf/USDOT-RSU-Specification-4-1_Final_R1.pdf>
 29. FCC, «Use of the 5.850-5.925 GHz Band», Second Report and Order, FCC 24-123, 2024: <https://docs.fcc.gov/public/attachments/FCC-24-123A1.pdf>
-30. M. Khodaei, H. Jin y P. Papadimitratos, «SECMACE: Scalable and Robust Identity and Credential Management Infrastructure in Vehicular Communication Systems»: <https://arxiv.org/abs/1707.05518>
-31. Kapsch TrafficCom, hoja de datos de la RIS-9260: <https://kapsch.net/_Resources/Persistent/a799942d75a3e79bc51460b0c1a066701a00da63/KTC-CVS_RIS-9260_DataSheet.pdf>. Commsignia: <https://www.prweb.com/releases/commsignia-introduces-new-dual-radio-roadside-unit-866462080.html>. Cohda Wireless, MK6: <https://www.cohdawireless.com/solutions/mk6/>
-32. `rasn-its`: <https://docs.rs/crate/rasn-its/latest/source/README.md>. `aws-lc-rs`: <https://github.com/aws/aws-lc-rs/blob/main/README.md>
-33. ENACOM, Resolución 1132/2023: <https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-1132-2023-388440/texto>
+30. Teletime, «V2X no Brasil: segurança, padronização e desafios da conectividade veicular», 27/11/2025: <https://teletime.com.br/27/11/2025/v2x-no-brasil-seguranca-padronizacao-e-desafios-da-conectividade-veicular/>
+31. M. Khodaei, H. Jin y P. Papadimitratos, «SECMACE: Scalable and Robust Identity and Credential Management Infrastructure in Vehicular Communication Systems»: <https://arxiv.org/abs/1707.05518>
+32. Kapsch TrafficCom, hoja de datos de la RIS-9260: <https://kapsch.net/_Resources/Persistent/a799942d75a3e79bc51460b0c1a066701a00da63/KTC-CVS_RIS-9260_DataSheet.pdf>. Commsignia: <https://www.prweb.com/releases/commsignia-introduces-new-dual-radio-roadside-unit-866462080.html>. Cohda Wireless, MK6: <https://www.cohdawireless.com/solutions/mk6/>
+33. `rasn-its`: <https://docs.rs/crate/rasn-its/latest/source/README.md>. `aws-lc-rs`: <https://github.com/aws/aws-lc-rs/blob/main/README.md>
+34. ENACOM, Resolución 1132/2023: <https://www.argentina.gob.ar/normativa/nacional/resoluci%C3%B3n-1132-2023-388440/texto>
 
 **El centro**
 
-34. RabbitMQ, documentación: «MQTT Plugin», <https://www.rabbitmq.com/docs/mqtt>; «Streams and Super Streams», <https://www.rabbitmq.com/docs/streams>; «Consumer Acknowledgements and Publisher Confirms», <https://www.rabbitmq.com/docs/confirms>; «Access Control», <https://www.rabbitmq.com/docs/access-control>
-35. RabbitMQ, cliente Java de *streams*: <https://rabbitmq.github.io/rabbitmq-stream-java-client/stable/htmlsingle/>. Spring AMQP, «Using the RabbitMQ Stream Plugin»: <https://docs.spring.io/spring-amqp/reference/stream.html>
-36. EMQ, «EMQX Licensing FAQ»: <https://www.emqx.com/en/content/license-faq>. Cedalo, comparación entre Mosquitto *open source* y Pro: <https://www.cedalo.com/documents/mosquitto-os-pro-feature-comparison.pdf>
-37. Patroni, «HA multi datacenter» y «Replication modes»: <https://patroni.readthedocs.io/en/latest/ha_multi_dc.html> y <https://patroni.readthedocs.io/en/latest/replication_modes.html>
-38. Cockroach Labs, anuncio del cambio de licencia, 15/8/2024: <https://www.cockroachlabs.com/blog/enterprise-license-announcement/>
-39. ClickHouse, replicación y ClickHouse Keeper: <https://clickhouse.com/docs/engines/table-engines/mergetree-family/replication> y <https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper>
-40. Tiger Data, «TimescaleDB editions»: <https://www.tigerdata.com/docs/about/latest/timescaledb-editions>. InfluxData, «Which InfluxDB 3 should I use?»: <https://docs.influxdata.com/influxdb3/which-influxdb-3/>
-41. Ceph, «Stretch Clusters»: <https://docs.ceph.com/en/latest/rados/operations/stretch-mode/>; «Version and Object Lock»: <https://ceph.io/en/news/blog/2025/rgw-deep-dive-3/>; «Ceph Object Gateway S3 API»: <https://docs.ceph.com/en/latest/radosgw/s3/>
-42. Blocks and Files, «MinIO users complain after admin UI removed from Community Edition», 19/6/2025: <https://blocksandfiles.com/2025/06/19/minio-removes-management-features-from-basic-community-edition-object-storage-code/>. TT Lab Blog, «How MinIO Community Edition Ended», 17/7/2026: <https://ttlab.hopto.org/blog/2026-07-17-minio-archived-garage-seaweedfs-ceph-rgw?lang=en>. SeaweedFS, «Replication»: <https://github.com/seaweedfs/seaweedfs/wiki/Replication>. Garage, «S3 compatibility status»: <https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/>
-43. RKE2, «CIS Hardening Guide»: <https://docs.rke2.io/security/hardening_guide>. Argo CD: <https://argo-cd.readthedocs.io/en/stable/>. Harbor, «Implementing Content Trust»: <https://goharbor.io/docs/main/working-with-projects/project-configuration/implementing-content-trust/>
-44. PostgreSQL, documentación de libpq, conexión a varios servidores: <https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-MULTIPLE-HOSTS>
-45. HashiCorp, «HashiCorp adopts Business Source License», 10/8/2023: <https://www.hashicorp.com/en/blog/hashicorp-adopts-business-source-license>. OpenBao, motor PKI y método `cert`: <https://openbao.org/docs/secrets/pki/> y <https://openbao.org/docs/auth/cert/>
-46. Keycloak: <https://www.keycloak.org/>. cert-manager, emisor Vault: <https://cert-manager.io/docs/configuration/vault/>. OpenTelemetry: <https://opentelemetry.io/blog/2024/prom-and-otel/>. Prometheus: <https://www.cncf.io/announcements/2018/08/09/prometheus-graduates/>. Grafana Labs, licencia AGPLv3: <https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3>
-47. Spring Boot 4.0, «System Requirements»: <https://docs.spring.io/spring-boot/4.0/system-requirements.html>. Adoptium, preguntas frecuentes: <https://adoptium.net/docs/faq/>
-48. Protocol Buffers, «Language Guide (proto 3)»: <https://protobuf.dev/programming-guides/proto3/>. `prost`: <https://github.com/tokio-rs/prost>. Buf, «Detecting breaking changes»: <https://buf.build/docs/breaking/>
-49. MapLibre GL JS: <https://unpkg.com/maplibre-gl@6.16.0/README.md>
-50. RAUC, documentación: <https://rauc.readthedocs.io/en/stable/basic.html>. Mosquitto, `mosquitto.conf`: <https://mosquitto.org/man/mosquitto-conf-5.html>. Cedalo, «Mosquitto persistent queue»: <https://docs.cedalo.com/mosquitto/2.9/broker/Mosquitto%20Manual/mosquitto-persistent-queue>
-51. Licencias de ONNX Runtime: <https://raw.githubusercontent.com/microsoft/onnxruntime/main/LICENSE>, y de OpenVINO: <https://raw.githubusercontent.com/openvinotoolkit/openvino/master/LICENSE>. Ultralytics, «Licensing»: <https://www.ultralytics.com/licensing>
-52. Testcontainers para Java: <https://java.testcontainers.org/modules/rabbitmq/>. Trivy, «SBOM»: <https://trivy.dev/latest/docs/supply-chain/sbom/>. Sigstore, cosign con PKCS #11: <https://docs.sigstore.dev/cosign/signing/pkcs11/>. pgBackRest: <https://pgbackrest.org/>
-53. Uptime Institute, «Tier Classification System»: <https://uptimeinstitute.com/tiers>, y «Annual outage analysis 2026»: <https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026>
-54. OVHcloud, «Información actualizada sobre la situación en Estrasburgo», 2021: <https://corporate.ovhcloud.com/es/newsroom/news/informations-site-strasbourg/>
-55. AWS, «Available Local Zones»: <https://docs.aws.amazon.com/local-zones/latest/ug/available-local-zones.html>
-56. GitLab, «GitLab Licensing and Compatibility»: <https://docs.gitlab.com/development/licensing/>
+35. RabbitMQ, documentación: «MQTT Plugin», <https://www.rabbitmq.com/docs/mqtt>; «Streams and Super Streams», <https://www.rabbitmq.com/docs/streams>; «Consumer Acknowledgements and Publisher Confirms», <https://www.rabbitmq.com/docs/confirms>; «Access Control», <https://www.rabbitmq.com/docs/access-control>
+36. RabbitMQ, cliente Java de *streams*: <https://rabbitmq.github.io/rabbitmq-stream-java-client/stable/htmlsingle/>. Spring AMQP, «Using the RabbitMQ Stream Plugin»: <https://docs.spring.io/spring-amqp/reference/stream.html>
+37. EMQ, «EMQX Licensing FAQ»: <https://www.emqx.com/en/content/license-faq>. Cedalo, comparación entre Mosquitto *open source* y Pro: <https://www.cedalo.com/documents/mosquitto-os-pro-feature-comparison.pdf>
+38. Patroni, «HA multi datacenter» y «Replication modes»: <https://patroni.readthedocs.io/en/latest/ha_multi_dc.html> y <https://patroni.readthedocs.io/en/latest/replication_modes.html>
+39. Cockroach Labs, anuncio del cambio de licencia, 15/8/2024: <https://www.cockroachlabs.com/blog/enterprise-license-announcement/>
+40. ClickHouse, replicación y ClickHouse Keeper: <https://clickhouse.com/docs/engines/table-engines/mergetree-family/replication> y <https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper>
+41. Tiger Data, «TimescaleDB editions»: <https://www.tigerdata.com/docs/about/latest/timescaledb-editions>. InfluxData, «Which InfluxDB 3 should I use?»: <https://docs.influxdata.com/influxdb3/which-influxdb-3/>
+42. Ceph, «Stretch Clusters»: <https://docs.ceph.com/en/latest/rados/operations/stretch-mode/>; «Version and Object Lock»: <https://ceph.io/en/news/blog/2025/rgw-deep-dive-3/>; «Ceph Object Gateway S3 API»: <https://docs.ceph.com/en/latest/radosgw/s3/>
+43. Blocks and Files, «MinIO users complain after admin UI removed from Community Edition», 19/6/2025: <https://blocksandfiles.com/2025/06/19/minio-removes-management-features-from-basic-community-edition-object-storage-code/>. TT Lab Blog, «How MinIO Community Edition Ended», 17/7/2026: <https://ttlab.hopto.org/blog/2026-07-17-minio-archived-garage-seaweedfs-ceph-rgw?lang=en>. SeaweedFS, «Replication»: <https://github.com/seaweedfs/seaweedfs/wiki/Replication>. Garage, «S3 compatibility status»: <https://garagehq.deuxfleurs.fr/documentation/reference-manual/s3-compatibility/>
+44. RKE2, «CIS Hardening Guide»: <https://docs.rke2.io/security/hardening_guide>. Argo CD: <https://argo-cd.readthedocs.io/en/stable/>. Harbor, «Implementing Content Trust»: <https://goharbor.io/docs/main/working-with-projects/project-configuration/implementing-content-trust/>
+45. PostgreSQL, documentación de libpq, conexión a varios servidores: <https://www.postgresql.org/docs/current/libpq-connect.html#LIBPQ-MULTIPLE-HOSTS>
+46. HashiCorp, «HashiCorp adopts Business Source License», 10/8/2023: <https://www.hashicorp.com/en/blog/hashicorp-adopts-business-source-license>. OpenBao, motor PKI y método `cert`: <https://openbao.org/docs/secrets/pki/> y <https://openbao.org/docs/auth/cert/>
+47. Keycloak: <https://www.keycloak.org/>. cert-manager, emisor Vault: <https://cert-manager.io/docs/configuration/vault/>, y OpenBao, «PKI secrets engine - considerations», que lo propone con su autoridad: <https://openbao.org/docs/secrets/pki/considerations/>. OpenTelemetry: <https://opentelemetry.io/blog/2024/prom-and-otel/>. Prometheus: <https://www.cncf.io/announcements/2018/08/09/prometheus-graduates/>. Grafana Labs, licencia AGPLv3: <https://grafana.com/blog/2021/04/20/grafana-loki-tempo-relicensing-to-agplv3>
+48. Spring Boot 4.0, «System Requirements»: <https://docs.spring.io/spring-boot/4.0/system-requirements.html>. Adoptium, preguntas frecuentes: <https://adoptium.net/docs/faq/>
+49. Protocol Buffers, «Language Guide (proto 3)»: <https://protobuf.dev/programming-guides/proto3/>. `prost`: <https://github.com/tokio-rs/prost>. Buf, «Detecting breaking changes»: <https://buf.build/docs/breaking/>
+50. MapLibre GL JS: <https://unpkg.com/maplibre-gl@6.16.0/README.md>
+51. RAUC, documentación: <https://rauc.readthedocs.io/en/stable/basic.html>. Mosquitto, `mosquitto.conf`: <https://mosquitto.org/man/mosquitto-conf-5.html>. Cedalo, «Mosquitto persistent queue»: <https://docs.cedalo.com/mosquitto/2.9/broker/Mosquitto%20Manual/mosquitto-persistent-queue>
+52. Licencias de ONNX Runtime: <https://raw.githubusercontent.com/microsoft/onnxruntime/main/LICENSE>, y de OpenVINO: <https://raw.githubusercontent.com/openvinotoolkit/openvino/master/LICENSE>. Ultralytics, «Licensing»: <https://www.ultralytics.com/licensing>
+53. Testcontainers para Java: <https://java.testcontainers.org/modules/rabbitmq/>. Trivy, «SBOM»: <https://trivy.dev/latest/docs/supply-chain/sbom/>. Sigstore, cosign con PKCS #11: <https://docs.sigstore.dev/cosign/signing/pkcs11/>. pgBackRest: <https://pgbackrest.org/>
+54. Uptime Institute, «Tier Classification System»: <https://uptimeinstitute.com/tiers>, y «Annual outage analysis 2026»: <https://intelligence.uptimeinstitute.com/resource/annual-outage-analysis-2026>
+55. OVHcloud, «Información actualizada sobre la situación en Estrasburgo», 2021: <https://corporate.ovhcloud.com/es/newsroom/news/informations-site-strasbourg/>
+56. AWS, «Available Local Zones»: <https://docs.aws.amazon.com/local-zones/latest/ug/available-local-zones.html>
+57. GitLab, «GitLab Licensing and Compatibility»: <https://docs.gitlab.com/development/licensing/>
