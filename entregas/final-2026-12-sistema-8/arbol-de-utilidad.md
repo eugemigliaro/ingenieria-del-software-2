@@ -161,6 +161,6 @@ El grupo descartó como atributos la escalabilidad, la testeabilidad, la gestion
 
 - Validar con el grupo los umbrales numéricos.
 - Respaldar con una fuente pública los datos de CABA de la sección «Ciudad de referencia», sobre todo la cantidad de cruces semaforizados.
-- Decidir si TOL-2, que exige una fuente de hora propia en cada esquina, se trata como punto crítico propio.
+- ~~Decidir si TOL-2, que exige una fuente de hora propia en cada esquina, se trata como punto crítico propio.~~ Resuelto el 9/12: va dentro del punto crítico 1, la esquina autónoma ([decisión 13](decisiones.md#decisión-13-puntos-críticos)).
 - Definir la regla de desempate de SEG-7.
 - Validar la autonomía de batería de TOL-6 y si es la misma para todas las esquinas.
