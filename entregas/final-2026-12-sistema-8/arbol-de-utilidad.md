@@ -160,7 +160,7 @@ El grupo descartó como atributos la escalabilidad, la testeabilidad, la gestion
 ## Pendiente
 
 - Validar con el grupo los umbrales numéricos.
-- Respaldar con una fuente pública los datos de CABA de la sección «Ciudad de referencia», sobre todo la cantidad de cruces semaforizados.
+- Respaldar con una fuente pública los datos de CABA de la sección «Ciudad de referencia». La cantidad de cruces semaforizados quedó respaldada el 9/12 con el *dataset* oficial, unos 4.000 ([FI] de la [investigación](investigacion-scats-y-scoot.md#datos-de-caba)). Faltan los servicios de emergencia, las compras por licitación, los cortes de energía y los carriles exclusivos.
 - ~~Decidir si TOL-2, que exige una fuente de hora propia en cada esquina, se trata como punto crítico propio.~~ Resuelto el 9/12: va dentro del punto crítico 1, la esquina autónoma ([decisión 13](decisiones.md#decisión-13-puntos-críticos)).
-- Definir la regla de desempate de SEG-7.
-- Validar la autonomía de batería de TOL-6 y si es la misma para todas las esquinas.
+- ~~Definir la regla de desempate de SEG-7.~~ Resuelto en la [decisión 8](decisiones.md#decisión-8-prioridad-de-emergencias): ambulancias y bomberos tienen el mismo nivel y gana el primer pedido válido; los colectivos ceden. Falta que el grupo apruebe pasarla al árbol ([cambios propuestos](decisiones.md#cambios-propuestos-al-árbol)).
+- ~~Validar la autonomía de batería de TOL-6 y si es la misma para todas las esquinas.~~ Resuelto en la [decisión 9](decisiones.md#decisión-9-hora-y-energía): de 4 a 6 h en las esquinas críticas y 2 h en el resto. Falta que el grupo apruebe pasarla al árbol ([cambios propuestos](decisiones.md#cambios-propuestos-al-árbol)).
