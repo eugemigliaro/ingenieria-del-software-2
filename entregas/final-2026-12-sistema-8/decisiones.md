@@ -1433,13 +1433,14 @@ Son unos 21 diagramas: 3 de C4 de contexto y contenedores, 2 más de la vista l�
 
 ## Informe
 
-Redactado el 9/12 en [`informe.md`](informe.md), a partir de este registro y del [árbol de utilidad](arbol-de-utilidad.md). `python3 render.py` genera `informe.pdf`: 36 páginas y 18 diagramas. Una revisión independiente lo comparó con este registro y con la consigna: no encontró contradicciones con las decisiones, y sus observaciones ya están aplicadas.
+Redactado el 9/12 en [`informe.md`](informe.md), a partir de este registro y del [árbol de utilidad](arbol-de-utilidad.md). `python3 render.py` genera `informe.docx` e `informe.pdf` con el formato de `plantilla.docx`, la plantilla de informes que trajo Francisco: 49 páginas, 20 diagramas y 45 tablas con epígrafe. Una revisión independiente lo comparó con este registro y con la consigna: no encontró contradicciones con las decisiones, y sus observaciones ya están aplicadas.
 
 La redacción completó detalles que este registro no fija. Todo lo de la tabla es **inferencia**, y **falta que el grupo lo valide**.
 
 | Tema | Qué puso el informe | Sección |
 |---|---|---|
-| Carátula | Integrantes: Branda, Costa, Garbarz y Migliaro, con los legajos del TPIF. Francisco confirmó la lista el 9/12 | — |
+| Carátula | Integrantes: Branda, Costa, Garbarz y Migliaro, con los legajos del TPIF. Francisco confirmó la lista el 9/12. El grupo no tiene número, así que en su lugar va el nombre del sistema | — |
+| Bibliografía | El informe no nombra a la cátedra, por pedido de Francisco. Las citas a las clases se reemplazaron por la fuente publicada de cada concepto: Bass y otros (ADD), Kazman y otros (ATAM), Kruchten y Brown (4+1 y C4), Brewer (CAP), Nygard (*circuit breaker*) y Hodgson (*feature flags*). Hay que poder defenderlas | 9 |
 | Funcionalidad | Diez funciones ordenadas, de operar cada cruce sin conflictos a administrar usuarios. El grupo nunca las ordenó | 2 |
 | Atributos | Una justificación de negocio por atributo. El orden es el de la decisión 2 | 3.1 |
 | Hora del centro | La esquina contrasta su hora por NTP con el servidor de cada sitio (decisión 13), y esa consulta se suma a lo que deja pasar el firewall de la decisión 6, que no la preveía | 4.5 y 6.3 |
@@ -1455,7 +1456,7 @@ La redacción completó detalles que este registro no fija. Todo lo de la tabla 
 | Vista física | Harbor y el servidor Git, fuera de Kubernetes; un *switch* en el gabinete; la cantidad de servidores por sitio; Linux, sin nombrar la distribución (pendiente 4 de la 12.4) | 6 |
 | Testigo | La sala de operadores figura como candidata y como supuesto, no como hecho (pendiente 2 de la decisión 11) | 5.6 y 7.1 |
 | Supuestos, riesgos, no riesgos y *trade-offs* | La selección y la justificación de negocio de cada uno: 14, 14, 10 y 13 | 7 |
-| Diagramas | Son 18 y no los 21 de la decisión 14: salió el del entorno de pruebas, el modelo de mensajes es una tabla, y la validación cruzada junta componentes y flujo en una figura. Están hechos en Mermaid, lo que cierra el pendiente 3 de esa decisión | 4.1 |
+| Diagramas | Son 20 y no los 21 de la decisión 14. La sección 4 abre con la arquitectura candidata en el formato que el grupo usó en los parciales (un solo dibujo con actores, cajas apiladas, bases P y S, protocolos y marcas de seguridad), hecho en Excalidraw; su fuente es `arquitectura.excalidraw`. Salió el diagrama del entorno de pruebas, el modelo de mensajes es una tabla, la validación cruzada junta componentes y flujo, y el despliegue del centro se partió en dos. Los que se presentan como UML (estados, secuencias y despliegue) están en PlantUML; los de C4 y el de entidades, en Mermaid. Cierra el pendiente 3 de esa decisión | 4 y 4.1 |
 
 ## Datos sobre el tamaño de la ciudad
 
