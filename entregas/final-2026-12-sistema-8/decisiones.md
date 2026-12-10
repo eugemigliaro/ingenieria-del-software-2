@@ -182,7 +182,7 @@ Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pe
 |---|---|---|
 | `conteo` | Por acceso: vehículos, ocupación, fuente (bucle o cámara) y estado del detector | Uno por ciclo. La validación cruzada lo agrupa por minuto para SEG-8 |
 | `estado` | Modo (plan central, adaptativo local, horario fijo o intermitente), parámetros vigentes, fase en curso, versión del software, fuente de hora, batería y enlace activo (fibra o celular) | Al conectarse y cada minuto. Si deja de llegar, la esquina está caída o aislada |
-| `evento` | Cambio de modo, falla de un detector, actuación del monitor de conflictos, prioridad atendida por V2X (PER-1), clip preservado y puerta abierta | Cuando ocurre |
+| `evento` | Cambio de fase o de modo, falla de un detector, actuación del monitor de conflictos, prioridad atendida por V2X (PER-1), clip preservado y puerta abierta | Cuando ocurre |
 | `respuesta` | Si aplicó o rechazó una orden o unos parámetros, y por qué; por ejemplo, porque no pasaron la matriz de conflictos (SEG-1) | Ante cada mensaje del centro |
 
 **Del centro a la esquina**, con QoS 1:
@@ -191,7 +191,7 @@ Francisco la decidió el 9/12. **El grupo la confirmó el 9/12.** Resuelve el pe
 |---|---|
 | `parametros` | Ciclo, reparto y desfase, con su ID, la hora desde la que valen y la hora en que vencen. Si vencen sin reemplazo, la esquina pasa a su modo local (decisión 10) |
 | `prioridad` | Pedido de PER-2: ID del pedido, vehículo, acceso, hora estimada de llegada y vencimiento |
-| `orden` | Subir un clip, de consulta (12.7) o para preservarlo (decisión 7), con la cámara, la duración y el enlace temporal de subida (12.3c); o instalar una actualización, con el paquete, la firma y la tanda (12.5) |
+| `orden` | Subir un clip, de consulta (12.7) o para preservarlo (decisión 7), con la cámara, la duración y el enlace temporal de subida (12.3c); o instalar una actualización, con el paquete, la firma y la tanda (12.5); o cambiar el plan local, con el ciclo y el desfase de cada franja horaria y su versión, que la esquina valida como a los parámetros (revisado el 9/12) |
 
 #### Por qué
 
@@ -640,7 +640,7 @@ Franco la decidió el 8/12. Las fuentes se abrieron el 9/12, salvo las marcadas 
 
 La pregunta 12.3 se partió en tres, porque son tres clases de datos: los transaccionales (12.3a), el historial de telemetría (12.3b) y los clips de video (12.3c).
 
-La base transaccional guarda lo que no se puede perder ni contradecir: los planes semafóricos y sus versiones, la configuración y la ubicación de cada esquina, los usuarios y sus roles, el registro de auditoría y el estado de la activación por zonas de la decisión 10. Tiene tres exigencias:
+La base transaccional guarda lo que no se puede perder ni contradecir: los planes semafóricos y sus versiones, la configuración y la ubicación de cada esquina, los usuarios y sus roles (que después pasaron a Keycloak, en la 12.8), el registro de auditoría y el estado de la activación por zonas de la decisión 10. Tiene tres exigencias:
 
 - **Consistencia.** Un plan confirmado tiene que estar en los dos sitios antes de darse por guardado. DIS-2 pide relevar un nodo «sin perder los planes vigentes».
 - **Relevo sin intervención.** Si cae un sitio, la base sigue en el otro dentro de los 5 min de DIS-2.
@@ -683,7 +683,7 @@ El volumen es chico: unas 3.900 esquinas y pocos operadores. No hay que escalar 
 - **Lecturas en la réplica.** Las consultas pesadas de la consola pueden ir a la réplica, que atiende lecturas en forma independiente [JC05, p. 16].
 - **Latencia.** Cada confirmación espera a la réplica del otro sitio. Dentro de la ciudad es del orden de un milisegundo (decisión 11), y el volumen de escrituras es bajo.
 - **Cifrado.** La replicación viaja por el túnel cifrado entre sitios, y los discos van cifrados (decisión 11).
-- **Qué no guarda.** El historial de conteos y eventos va a la base de telemetría (12.3b), y los clips, a su propio almacenamiento (12.3c).
+- **Qué no guarda.** El historial de conteos y eventos va a la base de telemetría (12.3b), y los clips, a su propio almacenamiento (12.3c). Desde la [12.8](#128-observabilidad-identidad-y-secretos), tampoco los usuarios ni sus roles: los administra Keycloak, en una base aparte, y la auditoría guarda solo el identificador de cada persona (revisado el 9/12).
 
 #### Qué queda pendiente
 
@@ -708,7 +708,7 @@ Es el historial de conteos y eventos de las esquinas. Lo usan los reportes, la c
 | Parte | Decisión | Alternativas descartadas |
 |---|---|---|
 | Motor | ClickHouse, una base columnar con licencia Apache 2.0 [BR] | TimescaleDB: los agregados continuos y el almacenamiento columnar están bajo una licencia propia que prohíbe ofrecerla como servicio; la edición Apache no los trae [BN]. Que esa licencia no es *open source* es **Inferencia**. InfluxDB 3 Core: tiene licencia libre, pero es de un solo nodo; la alta disponibilidad está en la edición paga [BO]; [DT]. Solo PostgreSQL: con el cargador propio, escribir en PostgreSQL costaría lo mismo y se ahorraría Keeper, pero sin compresión el crudo ocupa del orden de terabytes por año, y un reporte de meses recorre fila por fila miles de millones de filas (**conocimiento general, sin verificar**). Tampoco podría ser el cluster de la [12.3a](#123a-base-de-datos-transaccional): los reportes competirían con el guardado de los planes [JC05, pp. 9–10] |
-| Qué se guarda | El dato crudo: cada conteo y cada evento, tal como lo publicó la esquina. No se guardan agregados precalculados; los totales se calculan al consultar | Guardar solo agregados por minuto: ocupa mucho menos, pero lo que se descarta no se recupera. Guardar el crudo y además agregados: son dos versiones del mismo dato, que hay que mantener iguales |
+| Qué se guarda | El dato crudo: cada conteo y cada evento, tal como lo publicó la esquina, y los parámetros que publicó el centro (revisado el 9/12). No se guardan agregados precalculados; los totales se calculan al consultar | Guardar solo agregados por minuto: ocupa mucho menos, pero lo que se descarta no se recupera. Guardar el crudo y además agregados: son dos versiones del mismo dato, que hay que mantener iguales |
 | Entrada | Un cargador propio lee los *streams* de la 12.2, inserta en la tabla final, sin agregar, lotes de un rango fijo de offsets, y recién entonces guarda en el broker hasta dónde leyó [FQ]. Si ClickHouse no responde, deja de avanzar y retoma desde ahí | El motor de tablas RabbitMQ de ClickHouse: lee cada mensaje una sola vez y su documentación no menciona los *streams* [FS], así que leería de colas propias, sin relectura, que crecerían en el cluster de las esquinas si ClickHouse se cae. **Inferencia** |
 | Dos sitios | Una réplica en cada sitio, con replicación asincrónica. La inserción se confirma con una sola réplica [BP]. El coordinador, ClickHouse Keeper, tiene tres nodos: uno por sitio y el tercero en el lugar del testigo, que solo desempata, como en el ejemplo de la documentación [BS] | Exigir la confirmación de las dos réplicas: con un sitio caído se frena la ingesta. No hace falta, porque lo que se pierda se vuelve a leer de los *streams* |
 
@@ -1442,6 +1442,13 @@ El grupo lo revisó el 9/12 en Google Docs hasta la sección 4.10. Ese mismo dí
 - Se aclararon los términos que el grupo preguntó: doble salida, *watchdog*, *batch*, Webster y las herramientas del centro.
 - Se aclaró que el balanceador existe en cada sitio, y que «RabbitMQ ×3» son los nodos del cluster.
 - Salió el riesgo de integrar cert-manager con OpenBao, que ya está verificado (12.8).
+- El modelo de datos (figura 5) ya no tiene usuarios ni roles, porque los administra Keycloak (12.8): la auditoría guarda el identificador de la persona. Se corrigieron tres relaciones: la familia de controlador viejo es opcional, la auditoría se une a un clip solo cuando registra un acceso a video, y un conflicto une dos fases. Salió `controlador_nuevo`, que repetía si la esquina tiene familia.
+- Se revisó el modelo de datos completo, no solo el diagrama:
+  - `PLAN` es el plan local por franja horaria, con sus versiones. El informe decía que guardaba también los parámetros que publica el optimizador, lo que contradecía la 12.2: los parámetros vigentes salen del *stream* `parametros`, y un relevo de PostgreSQL no frena la optimización. Su historial va a ClickHouse.
+  - El plan local no tenía cómo llegar a la esquina: ahora viaja en una `orden`, y la esquina lo valida como a los parámetros. Las fases, los conflictos y los mínimos no se cambian desde el centro: los carga un técnico junto con la programación del monitor, así que un centro tomado no puede tocar las reglas de seguridad (N2).
+  - Cada fase dice a qué accesos da verde: el reparto de Webster sale del flujo de cada acceso, y sin esa relación el optimizador no podía calcularlo.
+  - `evento` suma los cambios de fase. Sin ellos, ClickHouse no tenía las fases que la tabla de atributos le atribuye, ni alcanzaba para reconstruir un incidente; el volumen sigue debajo de la cota de S6.
+  - La frase que decía que cada clase de datos elige distinto ante CAP contradecía T8: planes y clips eligen consistencia. Y el modo de falla del *ransomware* decía que la tercera copia lo cubre todo, pero ClickHouse no se respalda (ver [Copia fuera de los dos sitios](#copia-fuera-de-los-dos-sitios)): ahora lo dice, también como debilidad de la telemetría.
 - CON-2 cambió, en el informe y en el árbol. Según Caltrans [EO], el monitor que pierde la señal de vida queda en falla hasta que lo restablecen. Por eso la esquina no vuelve sola a su plan local: el *watchdog* reinicia la aplicación y avisa, y la esquina sigue en intermitente hasta que un técnico restablece el monitor. Se descartaron reiniciar antes de que salte el monitor, que no está verificado y es muy ajustado, y que el centro lo restablezca a distancia, porque abriría un camino del centro hacia la seguridad vial.
 
 La consigna salió de la bibliografía. Entraron la auditoría de 2024 que menciona el Active Directory [FO] y la nota sobre C-V2X en Brasil [DE], que se releyó el 9/12. Pendiente de Francisco: separar en la figura 1 las responsabilidades de RabbitMQ. Para generar el PDF en Linux hace falta `MMDC_JOBS=1`, porque mmdc 11.17 se cuelga al dibujar en paralelo con Chrome 152.

@@ -144,7 +144,7 @@ Cada escenario lleva el par (importancia, dificultad), con A, M y B por alta, me
 |---|---|
 | Escalabilidad | Como no riesgo (sección 7.3): el volumen de unas 4.000 esquinas es chico, siempre que el video se analice en la esquina |
 | Testeabilidad | Como táctica de MAN-1: simulador, modo sombra y banco de pruebas |
-| Auditabilidad | Como decisión de diseño: ClickHouse guarda las fases y las prioridades de cada esquina con la hora satelital, y PostgreSQL, los planes y quién vio cada video |
+| Auditabilidad | Como decisión de diseño: ClickHouse guarda las fases, los parámetros y las prioridades de cada esquina con la hora satelital, y PostgreSQL, las versiones de los planes locales y quién hizo qué, incluido quién vio cada video |
 | Gestionabilidad | En la observabilidad y los procesos de operación (secciones 4.6 y 4.10) |
 
 *Tabla. Atributos que no entraron al orden.*
@@ -329,14 +329,14 @@ Son siete tipos de mensaje. Todos llevan el identificador de la esquina, un núm
 
 - `conteo`: por acceso, los vehículos, la ocupación, la fuente y el estado del detector. Uno por ciclo.
 - `estado`: el modo, los parámetros vigentes, la fase, la versión, la fuente de hora, la batería y el enlace activo. Uno por minuto.
-- `evento`: un cambio de modo, la falla de un detector, la actuación del monitor de conflictos, una prioridad atendida o un pedido rechazado, o la puerta abierta.
+- `evento`: un cambio de fase o de modo, la falla de un detector, la actuación del monitor de conflictos, una prioridad atendida o un pedido rechazado, o la puerta abierta.
 - `respuesta`: si aplicó o rechazó lo que mandó el centro, y por qué.
 
 El centro le manda tres a la esquina:
 
 - `parametros`: el ciclo, el reparto y el desfase, con la hora desde la que valen y la hora en que vencen.
 - `prioridad`: el pedido de onda verde, con el vehículo, el acceso y la hora estimada de llegada.
-- `orden`: subir un clip o instalar una actualización.
+- `orden`: subir un clip, instalar una actualización o cambiar el plan local.
 
 Los mensajes del centro llevan su vencimiento adentro. Unos parámetros viejos que llegan tarde, después de un corte, no se aplican. Si vencen sin reemplazo, la esquina pasa a su modo local.
 
@@ -422,12 +422,12 @@ flowchart LR
 
 Hay ocho *streams*, con 7 días de retención: `conteos`, `navegacion`, `conteos-validados`, `estados`, `eventos`, `parametros`, `parametros-sombra` y `prioridades`. La prioridad de emergencia y las órdenes no dependen del bus: van del servicio que las emite directo al *exchange* de las esquinas, y el bus solo guarda una copia.
 
-**Datos.** Son tres clases de datos, y cada una elige distinto ante el teorema CAP [3].
+**Datos.** Son tres clases de datos, y no todas eligen lo mismo ante el teorema CAP [3]: los planes y los clips, consistencia; la telemetría, disponibilidad (T8).
 
 | Componente | Implementación elegida | Razones | Alternativas descartadas | Debilidades |
 |---|---|---|---|---|
 | Base transaccional | PostgreSQL con PostGIS. Dos nodos por sitio. Patroni promueve una réplica si cae el primario, y un etcd de tres miembros desempata. Replicación sincrónica entre sitios [38] | Primario–secundario es el modelo más soportado, y no hay que escalar escrituras. Un plan confirmado está en los dos sitios (DIS-2). PostGIS resuelve qué esquinas toca un recorrido | - CockroachDB: ya no tiene edición libre [39]<br>- YugabyteDB: resuelve un problema de escala que no existe<br>- MariaDB con Galera: primario–primario, para escalar escrituras<br>- Replicación asincrónica: puede perder un plan confirmado | Mientras un sitio está caído, lo confirmado queda en uno solo. Durante el relevo, de decenas de segundos, nadie escribe |
-| Telemetría | ClickHouse, una base columnar, con una réplica por sitio y replicación asincrónica [40]. Guarda el dato crudo, tal como lo publicó la esquina, sin agregados | Una base columnar es la indicada para consultas de pocas columnas sobre mucho volumen. El crudo permite recalibrar, comparar el modo sombra y volver a simular. No está en el camino crítico: si cae, se pone al día desde los *streams*. No precalcula agregados, a pesar de ser lo habitual en una base analítica, porque la compresión columnar vuelve pagable almacenar el crudo | - TimescaleDB: sus funciones columnares van bajo una licencia propia<br>- InfluxDB 3 Core: es de un solo nodo [41]<br>- Solo PostgreSQL: los reportes competirían con el guardado de los planes<br>- Guardar solo agregados: lo descartado no se recupera | Unos 340 millones de filas por día (supuesto). Consultas largas sobre el crudo: partición por día y vistas derivadas si hace falta |
+| Telemetría | ClickHouse, una base columnar, con una réplica por sitio y replicación asincrónica [40]. Guarda el dato crudo, sin agregados: los mensajes de las esquinas y los parámetros que publicó el centro | Una base columnar es la indicada para consultas de pocas columnas sobre mucho volumen. El crudo permite recalibrar, comparar el modo sombra y volver a simular. No está en el camino crítico: si cae, se pone al día desde los *streams*. No precalcula agregados, a pesar de ser lo habitual en una base analítica, porque la compresión columnar vuelve pagable almacenar el crudo | - TimescaleDB: sus funciones columnares van bajo una licencia propia<br>- InfluxDB 3 Core: es de un solo nodo [41]<br>- Solo PostgreSQL: los reportes competirían con el guardado de los planes<br>- Guardar solo agregados: lo descartado no se recupera | Hasta unos 340 millones de filas por día (cota de S6). Consultas largas sobre el crudo: partición por día y vistas derivadas si hace falta. No tiene copia de respaldo: si se pierden las dos réplicas, solo vuelven los últimos 7 días, desde los *streams* |
 | Clips y copias | Ceph con su puerta S3, en modo extendido: datos en los dos sitios y un monitor de desempate en el testigo [42]. Los clips vencen solos a los 60 días, y los vinculados a un procedimiento quedan bloqueados | La Ley 2602 [10] se cumple con funciones del almacenamiento, no con procesos propios que pueden fallar en silencio. Un clip confirmado está en los dos sitios: es evidencia y no se puede volver a pedir | - MinIO: la edición libre quedó sin mantenimiento<br>- SeaweedFS: no se repara solo si falta una copia<br>- Garage: sin versionado ni bloqueo [43]<br>- Un NAS (*Network Attached Storage*) en un sitio: un punto único de falla | Es la pieza más compleja de operar del centro, para un volumen chico. No está en el camino crítico |
 | Copias de respaldo | pgBackRest, la herramienta de respaldo de PostgreSQL, hacia un *bucket* con bloqueo que nadie levanta [53]. Un servidor en la ASI *trae* una tercera copia. Una restauración de prueba por mes | Una réplica no es un respaldo: copia también un borrado o un *ransomware*. Traer en vez de enviar hace que una credencial robada del centro no pueda borrar las copias | - Cintas llevadas a mano<br>- Un almacenamiento en una nube pública: es un servicio gestionado | Suma un acuerdo con la ASI |
 
@@ -475,25 +475,24 @@ erDiagram
   ZONA ||--o{ ESQUINA : agrupa
   ZONA ||--o{ ACTIVACION : recibe
   ALGORITMO ||--o{ ACTIVACION : "se activa en"
-  FAMILIA_CONTROLADOR ||--o{ ESQUINA : "adapta las viejas"
+  FAMILIA_CONTROLADOR |o--o{ ESQUINA : "adapta las viejas"
   CORREDOR ||--|{ TRAMO : ordena
   ESQUINA ||--o{ TRAMO : integra
   ESQUINA ||--|{ ACCESO : tiene
   ESQUINA ||--|{ FASE : tiene
-  FASE ||--o{ CONFLICTO : "no coincide con"
+  FASE }|--o{ ACCESO : "da verde a"
+  FASE ||--o{ CONFLICTO : "fase A"
+  FASE ||--o{ CONFLICTO : "fase B"
   ESQUINA ||--o{ PLAN : "tiene versiones de"
   ESQUINA ||--o{ EQUIPO : aloja
   ESQUINA ||--o{ ORDEN_TRABAJO : recibe
   ESQUINA ||--o{ CLIP : origina
-  CLIP ||--o{ AUDITORIA : "es accedido en"
-  USUARIO ||--o{ AUDITORIA : genera
-  ROL ||--o{ USUARIO : habilita
+  CLIP |o--o{ AUDITORIA : "es accedido en"
 
   ESQUINA {
     string id PK
     geometry ubicacion
     string criticidad
-    boolean controlador_nuevo
   }
   FASE {
     int verde_minimo_s
@@ -502,7 +501,9 @@ erDiagram
     int todo_rojo_s
   }
   PLAN {
-    string tipo
+    string franja
+    int ciclo_s
+    int desfase_s
     int version
     timestamp vigente_desde
   }
@@ -511,11 +512,20 @@ erDiagram
     boolean bloqueado
     date vence
   }
+  AUDITORIA {
+    string usuario "identificador en Keycloak"
+    string accion
+    timestamp momento
+  }
 ```
 
 *Figura 5. Entidades y relaciones de la base transaccional.*
 
-La zona es un dato del centro: rezonificar es cambiar una fila, sin tocar la esquina. `PLAN` guarda las versiones de los planes de cada esquina: los parámetros que publicó el centro y el plan local de respaldo. `EQUIPO` guarda el tipo, el certificado, el estado y la versión de cada equipo, y sirve también como el registro de cámaras que exige la Ley 2602 [10]. `ACTIVACION` guarda en qué zonas está activo o en sombra cada algoritmo, y `AUDITORIA`, quién hizo qué y cuándo. La lógica vive en los servicios: no hay procedimientos almacenados.
+La zona es un dato del centro: rezonificar es cambiar una fila, sin tocar la esquina. Solo las esquinas que siguen con un controlador viejo tienen familia, que dice qué adaptador les habla. `CONFLICTO` une dos fases que no pueden estar en verde a la vez, y cada fase dice a qué accesos da verde: con eso el optimizador reparte el verde según el flujo de cada acceso. Las fases, los conflictos y los mínimos se definen acá, pero llegan a la esquina con un técnico, junto con la programación del monitor (5.1): el centro guarda la copia con la que el optimizador evita publicar parámetros que la esquina rechazaría.
+
+`PLAN` guarda, con sus versiones, el plan local de cada esquina: el ciclo y el desfase de cada franja horaria, que usa cuando no tiene parámetros del centro, y que le llegan por una `orden`. Los parámetros que el optimizador publica en cada ciclo no pasan por esta base: viven en el *stream* `parametros`, y el cargador los lleva a ClickHouse. Así, un relevo de PostgreSQL no frena la optimización.
+
+`EQUIPO` guarda el tipo, el certificado, el estado y la versión de cada equipo, y sirve también como el registro de cámaras que exige la Ley 2602 [10]. `ACTIVACION` guarda en qué zonas está activo o en sombra cada algoritmo, y `AUDITORIA`, quién hizo qué y cuándo; si fue ver un clip, queda unida a ese clip (SEG-6). Los usuarios y sus roles no están en este modelo: los administra Keycloak (4.6), y la auditoría guarda el identificador que Keycloak le da a cada persona. La lógica vive en los servicios: no hay procedimientos almacenados.
 
 ### 4.9 Lenguajes, *frameworks* y bibliotecas
 
@@ -640,7 +650,7 @@ flowchart TB
 *Figura 7. C4, nivel 3: componentes de la aplicación de control.*
 
 - **Un solo motor de fases.** El modo solo define quién fija los tiempos del ciclo siguiente. La secuencia y las transiciones seguras las ejecuta siempre el mismo motor. Por eso cambiar de modo no corta una fase ni pasa por el intermitente (TOL-1).
-- **Validar.** Antes de aplicar un plan, la aplicación lo compara con la matriz de conflictos y con los mínimos de cada fase, que tiene guardados. Si no pasa, lo rechaza y contesta por qué (SEG-1).
+- **Validar.** Antes de aplicar un plan, la aplicación lo compara con la matriz de conflictos y con los mínimos de cada fase, que tiene guardados. Se cargan en el gabinete, junto con la programación del monitor, y no se cambian desde el centro. Si no pasa, lo rechaza y contesta por qué (SEG-1).
 - **Hora.** El receptor satelital da la hora, y el TCXO la sostiene si falta la señal: deriva menos de 0,1 s por día, contra 1,7 s de un cuarzo común. Si la hora satelital salta o se aleja de la del centro, la esquina deja de usarla y avisa (SEG-10).
 - **Procesos separados.** El control, el agente de enlace, el adaptador V2X y el bus son procesos distintos: una falla de comunicaciones no tira el control.
 
@@ -1092,7 +1102,7 @@ Qué se pierde y qué no:
 - **Cae un servidor, no el sitio.** Se resuelve dentro del sitio: Kubernetes reemplaza los contenedores, y hay dos nodos de PostgreSQL por sitio.
 - **Unas 4.000 esquinas se reconectan a la vez.** Cada una espera un tiempo aleatorio. Se mide en la prueba anual (R7).
 - **Un despliegue defectuoso.** Llega primero a un sitio, y el otro sigue atendiendo.
-- **Un borrado por error o un *ransomware*.** La réplica lo copia a los dos sitios. Lo cubre la tercera copia, en la ASI.
+- **Un borrado por error o un *ransomware*.** La réplica lo copia a los dos sitios. Lo cubre la tercera copia, en la ASI. El historial de ClickHouse no tiene copia: solo vuelven los últimos 7 días, desde los *streams*.
 
 **Verificación.** Una prueba anual de caída de un sitio, para no descubrir el día de la caída que el relevo no funciona. Una restauración de prueba por mes. Los SLO se miden con su presupuesto de error.
 
@@ -1230,7 +1240,7 @@ Dentro del gabinete, el controlador y la computadora de video se hablan por MQTT
 | Conexiones MQTT | Unas 8.000 |
 | Mensajes | Menos de 10.000 por segundo |
 | Tráfico de toda la red de campo | Menos de 200 Mbps |
-| Telemetría | Unos 340 millones de filas por día |
+| Telemetría | Hasta unos 340 millones de filas por día |
 | Clips preservados | Unos 90 GB por día; 5,4 TB en los 60 días de la ley, y unos 22 TB de disco con las cuatro copias del modo extendido |
 | Servidores por sitio | 6 de Kubernetes, 1 de RabbitMQ, 2 de PostgreSQL, 1 de ClickHouse, 1 de OpenBao, 1 para Harbor y el servidor Git, y los de Ceph |
 
